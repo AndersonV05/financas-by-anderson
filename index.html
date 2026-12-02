@@ -12,7 +12,31 @@ menta:{n:'Menta e coral',d:'Menta, azul meia-noite e coral',def:'light',
  dark:{bg:'#0f2a47',sec:'#cde7e0',secTx:'#0f2a47',acc:'#fd6e6e',accTx:'#2a0b0b',tx:'#eaf6f2',mu:'#b0cbd1',sf:'rgba(205,231,224,.08)',ln:'rgba(205,231,224,.16)'}},
 creme:{n:'Creme e tijolo',d:'Creme, verde oliva e laranja tijolo',def:'light',
  light:{bg:'#eee4d2',sec:'#3e5428',secTx:'#f4ecdd',acc:'#c2402a',accTx:'#ffffff',tx:'#2b2a1f',mu:'#54533f',sf:'rgba(255,255,255,.5)',ln:'rgba(43,42,31,.15)'},
- dark:{bg:'#222a17',sec:'#eee4d2',secTx:'#2b3a1c',acc:'#c2402a',accTx:'#ffffff',tx:'#f4ecdd',mu:'#c6c4ab',sf:'rgba(238,228,210,.07)',ln:'rgba(238,228,210,.15)'}}};</script>
+ dark:{bg:'#222a17',sec:'#eee4d2',secTx:'#2b3a1c',acc:'#c2402a',accTx:'#ffffff',tx:'#f4ecdd',mu:'#c6c4ab',sf:'rgba(238,228,210,.07)',ln:'rgba(238,228,210,.15)'}}};
+(function(P){
+ function rgb(h){h=h.replace('#','');return[0,2,4].map(function(i){return parseInt(h.substr(i,2),16)})}
+ function hex(a){return'#'+a.map(function(v){return('0'+Math.round(v).toString(16)).slice(-2)}).join('')}
+ function mx(a,b,t){var x=rgb(a),y=rgb(b);return hex(x.map(function(v,i){return v+(y[i]-v)*t}))}
+ function L(h){return rgb(h).reduce(function(s,v,i){v/=255;return s+[.2126,.7152,.0722][i]*(v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4))},0)}
+ function cr(a,b){var x=L(a),y=L(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+ function on(c){return cr(c,'#ffffff')>=cr(c,'#16130e')?'#ffffff':'#16130e'}
+ function al(h,o){var c=rgb(h);return'rgba('+c[0]+','+c[1]+','+c[2]+','+o+')'}
+ function ink(bg,sec,dk){var t=0,c=sec;if(!dk)while(cr(c,bg)<8&&t<1){t+=.1;c=mx(sec,'#000000',t)}return c}
+ function side(bg,sec,acc,dk){var tx=ink(bg,sec,dk);return{bg:bg,sec:sec,secTx:bg,acc:acc,accTx:on(acc),tx:tx,mu:mx(tx,bg,.32),sf:dk?al(sec,.07):'rgba(255,255,255,.6)',ln:al(tx,.15)}}
+ /* regra 60/30/10: no modo padrao o fundo e a cor dominante (60%), a secundaria (30%) vira texto/realce e o destaque (10%) o acento.
+    No outro modo as cores se invertem (ibg = versao mais profunda da cor de 30% para manter contraste). */
+ function mk(k,n,d,def,c60,c30,c10,o){o=o||{};
+  P[k]={n:n,d:d,def:def};
+  P[k][def]=side(c60,c30,c10,def==='dark');
+  P[k][def==='dark'?'light':'dark']=side(o.ibg||c30,o.isec||c60,o.iacc||c10,def!=='dark')}
+ mk('piano','Piano e gravação','Preto piano, marfim tecla e vermelho gravação','dark','#0d0d0f','#f2ead3','#e03131',{iacc:'#c81e1e'});
+ mk('algodao','Algodão e jeans','Branco algodão, azul jeans e laranja tangerina','light','#fbf8f2','#3d628f','#f28a1d',{ibg:'#17283f',iacc:'#f59a3a'});
+ mk('palha','Palha e beterraba','Creme palha, verde couve e roxo beterraba','light','#efe4bd','#3f6b3a','#7a2358',{ibg:'#1f3320',iacc:'#c4609a'});
+ mk('fuligem','Fuligem e freio','Preto fuligem, branco osso e vermelho freio','dark','#151412','#ebe5d6','#d4152f',{iacc:'#c4122b'});
+ mk('nude','Nude e rosé','Nude suave, taupe moca e ouro rosé','light','#efe0d3','#7b6455','#b76e79',{ibg:'#3e302a',iacc:'#d9a091'});
+ mk('gelo','Gelo e petróleo','Branco gelo, petróleo profundo e pêssego suave','light','#eef4f6','#0f4c5c','#f2a98a',{ibg:'#0a2f39',iacc:'#f4b08f'});
+})(window.__PALS);
+</script>
 <title>Finanças By Anderson</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a0d14">
@@ -1166,7 +1190,55 @@ main.gr .ring .rf{animation:ringIn 1.1s .15s var(--e) both}@keyframes ringIn{fro
 @media(min-width:1100px){.app{width:min(100% - 4rem,1580px)!important;max-width:1580px!important}#main{width:100%;max-width:none!important}.cfg-settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1.1rem!important}.cfg-profile-topgrid{grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr)!important;gap:1rem!important}.profile-security{max-width:none}.nts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1.1rem!important}.nts-hd{padding:1.5rem!important}.nts-row:hover{background:var(--s2)}}
 @media(max-width:760px){.profile-fields{grid-template-columns:minmax(0,1fr)!important}.nts{grid-template-columns:minmax(0,1fr)!important}.nts-hd,.nts-g,.nts-g:last-child{grid-column:1!important}.nts-row{grid-template-columns:32px minmax(0,1fr) 40px!important;gap:.6rem!important;padding:.85rem .8rem!important}.nts-opt{padding:.55rem .8rem .8rem!important}.nts-tx b{font-size:.84rem!important}.nts-tx small{font-size:.73rem!important}.profile-actions .btn{flex:1 1 100%;width:100%}}
 </style>
+
+<script>(function(){try{var has=Object.keys(localStorage).some(function(k){return /^sb-.*auth-token$/.test(k)});if(has)document.documentElement.classList.add('boot')}catch(e){}})();</script>
+<style id="boot-css">
+/* ===== tela de carregamento ===== */
+#boot{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;background:radial-gradient(900px 500px at 50% 30%,var(--accent-soft,#22d3ee22),transparent 65%),var(--bg,#0a0d14);transition:opacity .35s ease,visibility .35s}
+html.boot #boot{display:flex}
+#boot.out{opacity:0;visibility:hidden;pointer-events:none}
+#boot .bt-mark{position:relative;width:92px;height:92px;display:grid;place-items:center}
+#boot .bt-ring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--ln,#ffffff1c);border-top-color:var(--accent,#22d3ee);border-right-color:var(--accent,#22d3ee);animation:btSpin 1s cubic-bezier(.55,.15,.45,.85) infinite}
+#boot .bt-ring.r2{inset:10px;border-width:2px;border-top-color:transparent;border-right-color:transparent;border-bottom-color:var(--accent,#22d3ee);border-left-color:var(--accent,#22d3ee);opacity:.6;animation-duration:1.5s;animation-direction:reverse}
+#boot .bt-bars{display:flex;align-items:flex-end;gap:4px;height:30px}
+#boot .bt-bars i{width:6px;border-radius:3px;background:var(--accent,#22d3ee);animation:btBar 1s ease-in-out infinite}
+#boot .bt-bars i:nth-child(1){height:40%}#boot .bt-bars i:nth-child(2){height:70%;animation-delay:.12s}#boot .bt-bars i:nth-child(3){height:100%;animation-delay:.24s}
+#boot .bt-name{font-family:Manrope,system-ui,sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;color:var(--tx,#e9edf5)}
+#boot .bt-name em{font-style:normal;color:var(--accent,#22d3ee)}
+#boot .bt-sub{font-size:.78rem;color:var(--mu,#8a94a8);margin-top:-1rem;animation:btPulse 1.4s ease-in-out infinite}
+@keyframes btSpin{to{transform:rotate(360deg)}}
+@keyframes btBar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+@keyframes btPulse{50%{opacity:.45}}
+/* ===== barra de progresso para qualquer espera de rede ===== */
+#netbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:10001;pointer-events:none;opacity:0;transition:opacity .25s}
+#netbar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--accent,#22d3ee),transparent);transform:translateX(-100%);animation:nbRun 1s ease-in-out infinite}
+#netbar.on{opacity:1}
+@keyframes nbRun{to{transform:translateX(260%)}}
+/* ===== esqueleto ===== */
+.sk{position:relative;overflow:hidden;background:var(--s2,#ffffff17);border-radius:10px}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tx,#fff) 14%,transparent),transparent);animation:skSh 1.2s infinite}
+@keyframes skSh{to{transform:translateX(100%)}}
+.skc{border:1px solid var(--ln);border-radius:18px;background:var(--sf);padding:12px 12px 1rem;display:flex;flex-direction:column;gap:.7rem}
+.skc .sk-card{aspect-ratio:1.78;border-radius:13px}
+.skc .sk-l{height:14px}.skc .sk-l.s{width:55%}.skc .sk-l.m{width:80%}.skc .sk-b{height:34px;border-radius:10px}
+.sk-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1.2rem;padding:1rem 1.1rem;border:1px solid var(--ln);border-radius:18px;background:var(--sf)}
+.sk-kpis .sk{height:44px}
+@media(max-width:760px){.sk-kpis{grid-template-columns:1fr 1fr}}
+/* ===== giro do cartao ===== */
+.wcx-visual{position:relative;transform-style:preserve-3d;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wcx-visual .bk{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.wcx-visual .bkback{position:absolute;inset:12px 12px 0 12px;border-radius:13px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);color:#e9edf5;border:1px solid #ffffff1f;box-shadow:0 10px 20px -12px #000,inset 0 1px 0 #ffffff33;display:flex;flex-direction:column;justify-content:space-between;padding:0 0 12px}
+.bkback::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#ffffff1f,transparent 40%,#00000030);pointer-events:none}
+.bkback .mag{height:26%;margin-top:7%;background:#0b0b0e;box-shadow:inset 0 -2px 4px #0008}
+.bkback .sig{display:flex;align-items:center;gap:8px;margin:0 14px;position:relative}
+.bkback .sig i{flex:1;height:24px;border-radius:4px;background:repeating-linear-gradient(135deg,#f6f2e6 0 6px,#e4dfcf 6px 12px)}
+.bkback .sig b{font-size:.78rem;font-style:italic;background:#fff;color:#111;padding:4px 9px;border-radius:4px;letter-spacing:.12em}
+.bkback small{display:block;margin:0 14px;font-size:.5rem;letter-spacing:.12em;opacity:.75;text-align:center;position:relative}
+@media(prefers-reduced-motion:reduce){#boot .bt-ring,#boot .bt-bars i,#netbar i,.sk::after{animation:none}}
+</style>
 </head><body>
+<div id="boot" role="status" aria-live="polite" aria-label="Carregando"><div class="bt-mark"><span class="bt-ring"></span><span class="bt-ring r2"></span><div class="bt-bars"><i></i><i></i><i></i></div></div><div class="bt-name">Finanças <em>By Anderson</em></div><div class="bt-sub">Abrindo suas contas…</div></div>
+<div id="netbar"><i></i></div>
 <div class="app"><div class="tb"><button class="mb" id="mb" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button><b class="bt">Finanças <em>By Anderson</em></b><div class="mo" id="mo"></div><div class="acc" id="acc"></div></div><main id="main"></main></div>
 <div class="scrim" id="sc"></div><aside class="side" id="nav"></aside>
 <nav class="bnav" id="bnav" aria-label="Navegação principal"><button type="button" id="bnh" data-bn="home" aria-label="Início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Início</span></button><button type="button" data-bn="cards" aria-label="Cartões"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/></svg><span>Cartões</span></button><button type="button" id="bnc" data-bn="cal" aria-label="Calendário"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendário</span></button><button type="button" id="bng" data-bn="rep" aria-label="Relatórios"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Relatórios</span></button><button type="button" id="bnm" data-bn="menu" aria-label="Mais opções" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Mais</span></button></nav>
@@ -1475,7 +1547,7 @@ function vCards(){
    const available=limit-u;
    const ob=openBill(c),tone=pct>=85?'var(--bad)':pct>=60?'var(--wr)':'var(--ok)';
    return `<article class="wcx ${active?'is-selected':''}">
-     <div class="wcx-visual"><div class="bk" style="background:${bankBg(c)}">
+     <div class="wcx-visual" data-cid="${esc(normId(c.id))}" title="Toque para girar"><div class="bkback" style="background:${bankBg(c)}"><div class="mag"></div><div class="sig"><i></i><b>•••</b></div><small>${esc(c.bank||c.name||'CARTÃO')} · FINAL ${last4}</small></div><div class="bk" style="background:${bankBg(c)}">
        <div class="bk1">${logo}<span class="cty">CRÉDITO</span></div>
        <div class="bkm"><i class="bkchip"></i><svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6c3 3.5 3 8.5 0 12M12 4c4.5 5 4.5 11 0 16M16 2c6 6.5 6 13.5 0 20"/></svg></div>
        <div class="bknum">•••• •••• •••• ${last4}</div>
@@ -2323,7 +2395,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
   document.head.appendChild(css);
   /* ---------- portao de autenticacao ---------- */
   var gate=document.createElement('div');
-  gate.id='gate';
+  gate.id='gate';gate.className='hide';
   gate.innerHTML='<div class="card">'
    +'<button type="button" id="gBackLp">\u2190 Conhecer o app</button>'
    +'<h1>Finan\u00e7as <em>By Anderson</em></h1>'
@@ -2473,6 +2545,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
   window.__supaSave=function(){
     S.peopleByOwner=S.peopleByOwner||{};S.peopleByOwner[V.acc]=S.people.map(function(p){return Object.assign({},p,{showByOwner:Object.assign({},p.showByOwner||{})})});
     if(!ME)return;
+    if(window.__synced===false){clearTimeout(savePT);savePT=setTimeout(window.__supaSave,500);return;}
     clearTimeout(savePT);
     savePT=setTimeout(function(){if(V.acc==='b'&&hasPartner)pushPartner(true);else pushMine(true);},600);
   };
@@ -2481,6 +2554,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
   async function loadAll(){
     var firstTime=false;
     var mine=await sb.from('user_data').select('doc').eq('user_id',ME).maybeSingle();
+    if(mine.error){ throw mine.error; }
     if(mine.data && mine.data.doc && mine.data.doc.a){ applyMine(mine.data.doc); }
     else{
       firstTime=true; freshMine();
@@ -2595,28 +2669,42 @@ html.lp-on,html.lp-on body{overflow:hidden}
   }
 
   /* ---------- fluxo de sessao ---------- */
+  var rtOn=false;
   async function afterLogin(session){
     USER=session.user; ME=session.user.id; MAIL=session.user.email; window.__loginEmail=MAIL;
-    try{
-      await sb.from('profiles').upsert({id:ME,email:MAIL,
-        display_name:(USER.user_metadata&&USER.user_metadata.display_name)||MAIL.split('@')[0]});
-    }catch(e){}
-    await loadAll();
+    /* "warm": ja entrou antes neste aparelho com esta mesma conta -> abre direto com os dados locais,
+       sem esperar a rede (no maximo 1s) e sem mostrar a tela de login. */
+    var warm=false;
+    try{warm=localStorage.getItem('fin-uid')===ME&&!!(S&&S.acc&&S.acc.a);}catch(e){}
+    window.__synced=false;
+    try{ sb.from('profiles').upsert({id:ME,email:MAIL,
+        display_name:(USER.user_metadata&&USER.user_metadata.display_name)||MAIL.split('@')[0]}).then(function(){},function(){}); }catch(e){}
+    var shown=false;
+    var work=loadAll().catch(function(e){console.error('loadAll',e);}).then(function(){
+      window.__synced=true;
+      try{localStorage.setItem('fin-uid',ME);}catch(e){}
+      if(shown){ try{ V.acc='a'; S.cur='a'; }catch(e){} redraw(); }
+      if(!rtOn){rtOn=true;subscribeRealtime();}
+    });
+    if(warm) await Promise.race([work,new Promise(function(r){setTimeout(r,1000);})]);
+    else await work;
     gate.classList.add('hide'); if(window.__lpHide)window.__lpHide();
     mountAcctButton();
-    booted=true;
+    booted=true; shown=true;
     try{ V.acc='a'; S.cur='a'; applySet(); draw(); }catch(e){ console.error(e); }
-    subscribeRealtime();
+    if(window.__bootDone)window.__bootDone();
   }
 
   /* ---------- inicializacao ---------- */
   if(!CFG_OK){
+    gate.classList.remove('hide');window.__bootDone&&window.__bootDone();
     gate.querySelector('.card').innerHTML='<h1>Finan\u00e7as <em>By Anderson</em></h1>'
      +'<p class="sub">Configura\u00e7\u00e3o necess\u00e1ria</p>'
      +'<p style="color:#8a94a8;font-size:14px;line-height:1.5">Edite o arquivo <b>config.js</b> e preencha a <b>URL</b> e a chave <b>anon</b> do seu projeto Supabase. Depois recarregue a p\u00e1gina.</p>';
     return;
   }
   if(!window.supabase||!window.supabase.createClient){
+    gate.classList.remove('hide');window.__bootDone&&window.__bootDone();
     gate.querySelector('.sub').textContent='Falha ao carregar a biblioteca Supabase. Verifique sua conex\u00e3o e recarregue.';
     return;
   }
@@ -2631,11 +2719,11 @@ html.lp-on,html.lp-on body{overflow:hidden}
   sb.auth.onAuthStateChange(function(evt,session){
     if(evt==='PASSWORD_RECOVERY'){ if(window.__lpHide)window.__lpHide(); gate.classList.remove('hide'); setMode('newpass'); return; }
     if(session && session.user){ if(!booted||ME!==session.user.id) afterLogin(session); }
-    else if(evt==='SIGNED_OUT'){ booted=false; ME=null; gate.classList.remove('hide'); if(window.__lpShow)window.__lpShow(); }
+    else if(evt==='SIGNED_OUT'){ booted=false; ME=null; rtOn=false; try{localStorage.removeItem('fin-uid');}catch(e){} gate.classList.remove('hide'); if(window.__lpShow)window.__lpShow(); }
   });
   sb.auth.getSession().then(function(r){
     if(r.data && r.data.session){ afterLogin(r.data.session); }
-    else { gate.classList.remove('hide'); if(window.__lpShow&&!/type=recovery/.test(location.hash))window.__lpShow(); try{var has=Object.keys(localStorage).some(function(k){return /auth-token/.test(k)});var dg=document.createElement('p');dg.style.cssText='color:#8a94a8;font-size:12px;margin-top:10px;line-height:1.4';dg.textContent=has?'Havia um login salvo, mas o servidor recusou (sessao expirada ou usada em outro lugar). Entre de novo.':'Nenhum login salvo neste endereco ('+location.origin+'). Se voce ja entrou, esta abrindo o app por outro endereco.';var cd0=gate.querySelector('.card');if(cd0)cd0.appendChild(dg)}catch(e){} }
+    else { gate.classList.remove('hide'); window.__bootDone&&window.__bootDone(); if(window.__lpShow&&!/type=recovery/.test(location.hash))window.__lpShow(); try{var has=Object.keys(localStorage).some(function(k){return /auth-token/.test(k)});var dg=document.createElement('p');dg.style.cssText='color:#8a94a8;font-size:12px;margin-top:10px;line-height:1.4';dg.textContent=has?'Havia um login salvo, mas o servidor recusou (sessao expirada ou usada em outro lugar). Entre de novo.':'Nenhum login salvo neste endereco ('+location.origin+'). Se voce ja entrou, esta abrindo o app por outro endereco.';var cd0=gate.querySelector('.card');if(cd0)cd0.appendChild(dg)}catch(e){} }
   });
 })();
 
@@ -3081,4 +3169,56 @@ document.addEventListener('click',e=>{const b=e.target.closest('.pal-card[data-p
 applySet();bnUI();
 })();
 
+</script>
+
+<script id="boot-js">
+(function(){
+ var RMq=function(){return window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches};
+ /* --- splash --- */
+ var t0=Date.now(),boot=document.getElementById('boot');
+ window.__bootDone=function(){
+  var el=document.getElementById('boot');if(!el||el.__d)return;el.__d=1;
+  var wait=Math.max(0,350-(Date.now()-t0));
+  setTimeout(function(){el.classList.add('out');document.documentElement.classList.remove('boot');setTimeout(function(){el.remove()},420)},wait)};
+ /* garantia: se algo travar, nunca prende o usuario na splash */
+ setTimeout(function(){if(window.__bootDone)window.__bootDone()},9000);
+ if(!document.documentElement.classList.contains('boot'))window.__bootDone();
+
+ /* --- barra de progresso: aparece sozinha se uma chamada de rede passar de ~150ms --- */
+ var bar=document.getElementById('netbar'),n=0,tm=null;
+ function inc(){n++;if(!tm&&n===1)tm=setTimeout(function(){tm=null;if(n>0&&bar)bar.classList.add('on')},150)}
+ function dec(){n=Math.max(0,n-1);if(n===0){clearTimeout(tm);tm=null;if(bar)bar.classList.remove('on')}}
+ if(window.fetch){var of=window.fetch;window.fetch=function(){inc();var p;try{p=of.apply(this,arguments)}catch(e){dec();throw e}
+  p.then(dec,dec);return p}}
+
+ /* --- esqueleto da aba Cartoes enquanto os dados ainda nao chegaram --- */
+ var skCard='<div class="skc"><div class="sk sk-card"></div><div class="sk sk-l m"></div><div class="sk sk-l s"></div><div class="sk sk-b"></div></div>';
+ function skel(){return'<div class="sk-kpis"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="wcx-grid">'+skCard+skCard+skCard+'</div>'}
+ window.__skeleton=skel;
+ try{
+  if(typeof VW!=='undefined'&&VW.cards){var o=VW.cards;VW.cards=function(){return window.__synced===false?skel():o.apply(this,arguments)}}
+ }catch(e){}
+
+ /* --- giro do cartao --- */
+ var spinning=new WeakSet(),seen={};
+ function spin(v,fast){
+  if(!v||spinning.has(v)||RMq()||!v.animate)return;
+  spinning.add(v);
+  var a=v.animate([{transform:'perspective(900px) rotateY(0deg) scale(1)'},{transform:'perspective(900px) rotateY(180deg) scale(1.06)',offset:.5},{transform:'perspective(900px) rotateY(360deg) scale(1)'}],
+   {duration:fast?900:1500,easing:'cubic-bezier(.45,.05,.25,1)'});
+  a.onfinish=a.oncancel=function(){spinning.delete(v)}}
+ document.addEventListener('click',function(e){var v=e.target.closest&&e.target.closest('.wcx-visual');if(v&&!e.target.closest('button,a'))spin(v,true)});
+ /* primeira vez que cada cartao aparece na tela, ele da um giro de boas-vindas */
+ var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){
+   if(!en.isIntersecting)return;var v=en.target,id=v.dataset.cid;io.unobserve(v);if(seen[id])return;seen[id]=1;
+   setTimeout(function(){spin(v,false)},250+Object.keys(seen).length%4*180)})},{threshold:.6}):null;
+ function scan(){if(!io)return;document.querySelectorAll('.wcx-visual:not([data-o])').forEach(function(v){v.dataset.o='1';io.observe(v)})}
+ var main=document.getElementById('main');
+ if(main)new MutationObserver(scan).observe(main,{childList:true,subtree:true});
+ scan();
+ /* giro ocasional para dar vida a aba (um cartao por vez, so se estiver visivel) */
+ setInterval(function(){if(document.hidden||document.querySelector('dialog[open]'))return;
+  var vis=[].filter.call(document.querySelectorAll('.wcx-visual'),function(v){var r=v.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight});
+  if(vis.length)spin(vis[Math.floor(Math.random()*vis.length)],false)},9000);
+})();
 </script>
