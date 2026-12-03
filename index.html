@@ -1290,6 +1290,39 @@ html.boot #boot{display:flex}
 @keyframes lgFade{0%,88%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#boot .bt-ico path{animation:none;stroke-dashoffset:0}#boot .bt-ico .lg-g{animation:none}}
 </style>
+
+<style id="desk-v24">
+/* ===== icones do menu inferior (no PC ficavam pretos/sem contorno) ===== */
+.bnav button svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(min-width:900px){
+ /* um unico menu de conta: o seletor antigo some, a foto abre o menu "Mais" (contas + tudo) */
+ #acc{display:none!important}
+ .profile-trigger{cursor:pointer}
+ .msh.on .msh-bg{background:transparent}
+ .msh.on .msh-p{background:var(--bg)!important;backdrop-filter:none!important;top:68px;bottom:auto;left:auto;right:max(1rem,calc((100vw - min(1580px,100vw - 4rem))/2));margin:0;width:400px;max-height:calc(100vh - 92px);border-radius:20px;padding:.8rem 1rem 1.1rem;box-shadow:0 24px 60px -18px #000c,0 0 0 1px var(--ln);animation:mxDrop .18s ease-out}
+ .msh.on .msh-h{display:none}
+ @keyframes mxDrop{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+ /* card de saldo previsto: menos bloco claro gigante */
+ body main .hx-hero{display:grid!important;flex-direction:row!important;grid-template-columns:minmax(260px,.62fr) minmax(0,1.38fr)!important;align-items:stretch;overflow:visible}
+ body main .hx-hero>*{flex:initial}
+ body main .hx-proj{min-height:0!important;padding:1.1rem 1.4rem!important}
+ body main .hx-proj strong{font-size:clamp(1.8rem,2.4vw,2.4rem)!important}
+ .hx-proj{display:flex!important;flex-direction:column;justify-content:center;gap:.35rem;min-height:0!important}
+ .hx-proj strong{font-size:clamp(1.9rem,2.6vw,2.6rem)!important;line-height:1.1}
+ body main .hx-now{min-height:0!important}
+ body main .hx-hero{align-items:start}
+ body main .hx-hero>.hx-proj{align-self:stretch}
+ /* dock mais discreto */
+ .bnav{width:min(620px,calc(100vw - 40px))!important;height:64px!important}
+ .bnav button{opacity:.78}
+}
+@media(min-width:1100px){
+ #calpage.calview,#calpage{max-width:none!important;width:100%;display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);column-gap:1.6rem;align-items:start;margin:0 auto}
+ #calpage>.cal-who,#calpage>.cal-week,#calpage>.cal-grid,#calpage>.cal-legend{grid-column:1;max-width:none!important;width:100%}
+ #calpage>.cal-day-detail{grid-column:2;grid-row:1/span 4;position:sticky;top:76px;max-width:none!important;width:100%;padding:1rem 1.1rem;border:1px solid var(--ln);border-radius:18px;background:var(--sf)}
+ #calpage .cal-day{height:78px}
+}
+</style>
 </head><body>
 <div id="boot" role="status" aria-live="polite" aria-label="Carregando"><div class="bt-mark"><span class="bt-ring"></span><span class="bt-ring r2"></span><svg class="bt-ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="lg-g"><path class="lg-a" pathLength="100" d="M21.5 48.5V17.5"/><path class="lg-b" pathLength="100" d="M21.5 34.5H36.5"/><path class="lg-c" pathLength="100" d="M21.5 24.5L41 15"/><path class="lg-d" stroke-width="4.6" pathLength="100" d="M33.5 14.5H42V23"/></g></svg></div><div class="bt-name">Finanças <em>By Anderson</em></div></div>
 <div id="netbar"><i></i></div>
@@ -2014,7 +2047,7 @@ function goTab(t,sub){if(t!==V.tab)V._prevTab=V.tab;V.tab=t;if(sub)V.sub=sub;V.c
 function sheet(o){const sh=document.getElementById('msh');if(!sh)return;
  if(o){const r=(a,t,ic,desc='',extra='')=>`<button type="button" class="msh-r msh-tile ${extra}" data-sh="${a}"><span class="msh-ico">${svg(IC[ic]||IC.set)}</span><span class="msh-copy"><span class="msh-label">${t}</span>${desc?`<small>${desc}</small>`:''}</span><b>›</b></button>`;
  const accounts=document.body.classList.contains('has-partner')?['a','b']:['a'];
-  sh.querySelector('.msh-b').innerHTML=`<div class="mx-head"><h2 class="mx-title">Mais</h2><button type="button" id="modeBtn" class="mx-mode"></button></div><div class="mx-accs">${accounts.map(k=>`<button type="button" class="mx-ac" data-p="${k}"><span class="msh-account-av">${avIn(AC(k).pf)}</span><span class="mx-acc-t"><b>${esc(AC(k).pf.dn||AC(k).pf.n)}</b><small>${V.acc===k?'Conta atual':'Alternar conta'}</small></span><span class="${V.acc===k?'mx-ok':'mx-ch'}">${V.acc===k?'✓':'›'}</span></button>`).join('')}</div>${[['Aparência',[['set:pr','Preferências','M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2']]],['Gerenciar',[['set:ct','Categorias','M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2'],['set:cd','Cartões','M2.5 5h19v14h-19z"/><path d="M2.5 10h19M6 15h4'],['set:ps','Pessoas','M9 11.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3 3 0 0 1 0 5.6M21 20c0-2.6-1.6-4.8-4-5.6']]],['Avisos e dados',[['set:nt','Notificações','M6 17v-6a6 6 0 1 1 12 0v6l1.5 2h-15zM10 21h4'],['set:sy','Sistema','M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4']]]].map(([t,rows])=>`<section class="mx-g"><h3>${t}</h3><div class="mx-list">${rows.map(([a,n,d])=>`<button type="button" class="mx-r" data-sh="${a}"><span class="mx-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></span><span class="mx-l">${n}</span><b>›</b></button>`).join('')}</div></section>`).join('')}`}
+  sh.querySelector('.msh-b').innerHTML=`<div class="mx-head"><h2 class="mx-title">Mais</h2><button type="button" id="modeBtn" class="mx-mode"></button></div><div class="mx-accs">${accounts.map(k=>`<button type="button" class="mx-ac" data-p="${k}"><span class="msh-account-av">${avIn(AC(k).pf)}</span><span class="mx-acc-t"><b>${esc(AC(k).pf.dn||AC(k).pf.n)}</b><small>${V.acc===k?'Conta atual':'Alternar conta'}</small></span><span class="${V.acc===k?'mx-ok':'mx-ch'}">${V.acc===k?'✓':'›'}</span></button>`).join('')}</div>${[['Aparência',[['set:pf','Meu perfil','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7'],['set:pr','Preferências','M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2']]],['Gerenciar',[['set:ct','Categorias','M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2'],['set:cd','Cartões','M2.5 5h19v14h-19z"/><path d="M2.5 10h19M6 15h4'],['set:ps','Pessoas','M9 11.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3 3 0 0 1 0 5.6M21 20c0-2.6-1.6-4.8-4-5.6']]],['Avisos e dados',[['set:nt','Notificações','M6 17v-6a6 6 0 1 1 12 0v6l1.5 2h-15zM10 21h4'],['set:sy','Sistema','M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4']]]].map(([t,rows])=>`<section class="mx-g"><h3>${t}</h3><div class="mx-list">${rows.map(([a,n,d])=>`<button type="button" class="mx-r" data-sh="${a}"><span class="mx-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></span><span class="mx-l">${n}</span><b>›</b></button>`).join('')}</div></section>`).join('')}`}
  sh.classList.toggle('on',!!o);if(o&&window.__moonUI)window.__moonUI();bnUI()}
 function bnUI(){const sh=document.getElementById('msh'),op=sh&&sh.classList.contains('on');document.querySelectorAll('.bnav [data-bn]').forEach(b=>{const k=b.dataset.bn;b.classList.toggle('on',k==='menu'?(op||['loans','cpl','goal','notif','set'].includes(V.tab)):(!op&&V.tab===k))});}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bn]');
@@ -3283,4 +3316,16 @@ applySet();bnUI();
   l.querySelectorAll('.pal-card').forEach(function(c){var d=c.querySelector('small');if(d)c.title=d.textContent});
   var on=l.querySelector('.pal-card.on');if(on)l.scrollLeft=on.offsetLeft-l.clientWidth/2+on.offsetWidth/2}
  new MutationObserver(fix).observe(m,{childList:true,subtree:true});fix()})();
+</script>
+
+<script id="desk-v24-js">
+(function(){
+ /* PC: clicar na foto/nome abre o menu "Mais" (contas, perfil e tudo), igual ao do celular */
+ document.addEventListener('click',function(e){
+  if(innerWidth<900)return;
+  var b=e.target.closest&&e.target.closest('#profileBtn');if(!b)return;
+  var m=document.getElementById('bnm');if(!m)return;
+  e.stopImmediatePropagation();e.preventDefault();m.click()
+ },true);
+})();
 </script>
