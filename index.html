@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- build: 2026-12-14-v22-pagina-e-login -->
-<script>(function(){var B='v26-20261214';try{if(localStorage.getItem('__bld')===B||sessionStorage.getItem('__bld')===B)return;localStorage.setItem('__bld',B);sessionStorage.setItem('__bld',B);var jobs=[];if('serviceWorker' in navigator)try{jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()})).then(function(){return rs.length})}))}catch(e){}if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)})).then(function(){return ks.length})}));Promise.all(jobs.map(function(j){return j.catch(function(){return 0})})).then(function(n){if(n.some(function(x){return x>0}))location.reload()})}catch(e){}})();</script>
+<script>(function(){var B='v24-20261214';try{if(localStorage.getItem('__bld')===B||sessionStorage.getItem('__bld')===B)return;localStorage.setItem('__bld',B);sessionStorage.setItem('__bld',B);var jobs=[];if('serviceWorker' in navigator)try{jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()})).then(function(){return rs.length})}))}catch(e){}if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)})).then(function(){return ks.length})}));Promise.all(jobs.map(function(j){return j.catch(function(){return 0})})).then(function(n){if(n.some(function(x){return x>0}))location.reload()})}catch(e){}})();</script>
 <script>window.__PALS={
 marinho:{n:'Marinho e ouro',d:'Marinho e ouro antigo',def:'dark',
  dark:{bg:'#13244a',sec:'#f1ece1',secTx:'#13244a',acc:'#b58a45',accTx:'#1b1207',tx:'#f1ece1',mu:'#bcc4d8',sf:'rgba(241,236,225,.07)',ln:'rgba(241,236,225,.15)'},
@@ -2100,7 +2100,7 @@ nv.onclick=e=>{if(e.target.closest('[data-col]')){const v=!document.documentElem
 main.onclick=e=>{
  if(e.target.closest('[data-profile-email-toggle]')){V.profileEmailOpen=!V.profileEmailOpen;draw();return}
  if(e.target.closest('[data-profile-password-toggle]')){V.profilePasswordOpen=!V.profilePasswordOpen;draw();return}
- if(e.target.closest('[data-profile-logout]')){const ab=document.getElementById('acctBtn');if(ab)ab.click();return}
+ if(e.target.closest('[data-profile-logout]')){if(window.__askLogout)window.__askLogout();return}
  if(e.target.closest('[data-profile-email-save]')){const email=main.querySelector('[name=profileEmail]')?.value.trim()||'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Informe um e-mail válido.');return}AC().pf.email=email;save();V.profileEmailOpen=false;draw();toast('E-mail atualizado neste navegador.');return}
  if(e.target.closest('[data-profile-phone-save]')){const phone=main.querySelector('[name=profilePhone]')?.value.trim()||'',name=main.querySelector('[name=profilePhoneName]')?.value.trim()||'';if(!phone){toast('Informe o número de telefone.');return}AC().pf.phone=phone;AC().pf.phoneName=name;save();draw();toast('Telefone salvo neste navegador.');return}
  if(e.target.closest('[data-profile-password-save]')){const pass=main.querySelector('[name=profilePassword]')?.value||'',confirm=main.querySelector('[name=profilePasswordConfirm]')?.value||'';if(pass.length<6){toast('A senha deve ter pelo menos 6 caracteres.');return}if(pass!==confirm){toast('As senhas não coincidem.');return}toast('A troca efetiva da senha depende da integração de autenticação.');return}
@@ -2457,20 +2457,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
   /* ---------- estilos ---------- */
   var css=document.createElement('style');
   css.textContent=''
-   +`#gate{--ink:#13244a;--ink2:#475373;--line:#13244a24;--gold:#b58a45;position:fixed;inset:0;z-index:9999;display:flex;overflow-y:auto;background:#f6f2e9;color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.45}#gate.hide{display:none}#gate *{box-sizing:border-box}#gate button{font:inherit;cursor:pointer}#gate button:disabled{opacity:.6;cursor:wait}#gate :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-#gate .gside{flex:0 0 42%;background:#13244a;display:flex;flex-direction:column;justify-content:center;padding:48px;position:sticky;top:0;height:100%}#gate .gside img{width:72px;height:72px;border-radius:18px;margin-bottom:28px}#gate .gside h2{font:600 2.7rem/1.08 'Cormorant Garamond',serif;margin:0 0 14px;color:#f1ece1}#gate .gside p{margin:0;color:#bcc4d8;max-width:28em}
-#gate .main{flex:1;display:flex;padding:24px 18px calc(24px + env(safe-area-inset-bottom,0px));position:relative;min-height:100%;height:max-content}#gate .main::before{content:"";position:fixed;inset:0;background:url(icons/icon-192.png) center/min(88vmin,580px) no-repeat;opacity:.045;filter:grayscale(1);pointer-events:none}@media(min-width:821px){#gate .main::before{left:42%}#gate .brand{display:none}}@media(max-width:820px){#gate .gside{display:none}}
-#gate .card{position:relative;width:100%;max-width:400px;margin:auto}#gate .brand{font-weight:800;font-size:14px;margin-bottom:16px}#gate .brand em{font-style:normal;color:#7d5a22}#gBackLp{background:none;border:0;color:var(--ink2);padding:0;margin:0 0 18px}
-#gate .tabs{display:flex;position:relative;background:#13244a10;border-radius:14px;padding:4px;margin-bottom:24px}#gate .tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:11px;background:#13244a;transition:transform .35s cubic-bezier(.3,.8,.3,1)}#gate .tabs.sg::before{transform:translateX(100%)}#gate .tabs button{flex:1;position:relative;border:0;background:none;padding:11px;font-weight:800;font-size:14px;color:var(--ink2);transition:color .3s}#gate .tabs button[aria-selected=true]{color:#f6f2e9}
-#gate h1{font:600 2.2rem/1.1 'Cormorant Garamond',serif;margin:0 0 6px;color:var(--ink)}#gate p.sub{margin:0 0 20px;color:var(--ink2);font-size:14px}#gform.sw{animation:gin .35s ease}@keyframes gin{from{opacity:0;transform:translateY(6px)}}
-#gate .alt{position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;margin-bottom:10px;border-radius:13px;border:1px solid var(--line);background:#fffffff0;color:var(--ink);font-weight:700;font-size:15px;transition:transform .2s,box-shadow .2s,border-color .2s}#gate .alt:hover{transform:translateY(-1px);border-color:var(--gold);box-shadow:0 8px 20px #13244a17}#gate .alt svg{width:19px;height:19px;flex:none}#gMailBtn .ch{width:14px!important;transition:transform .35s}#gMailBtn[aria-expanded=true]{border-color:var(--gold)}#gMailBtn[aria-expanded=true] .ch{transform:rotate(180deg)}
-#gate .last{position:absolute;top:-7px;right:10px;background:var(--gold);color:#1b1207;border-radius:99px;padding:1px 7px;font-size:9.5px;font-weight:800}
-#gExp{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.3,.8,.3,1),opacity .3s,visibility .45s}#gExp.open{grid-template-rows:1fr;opacity:1;visibility:visible}#gExp>div{overflow:hidden;min-height:0}#gFields{padding:2px 4px 4px}
-#gate label{display:block;color:var(--ink);font-size:13px;font-weight:700;margin:12px 0 5px}#gate input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:16px;transition:border-color .2s,box-shadow .2s}#gate input:hover{border-color:#13244a55}#gate input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 4px #b58a4530}#gate input[aria-invalid=true]{border-color:#b3261e}
-#gate .pw{position:relative}#gate .pw input{padding-right:80px}#gate .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--ink2);font-size:12px;font-weight:700;padding:8px}#gate .forgot{display:flex;justify-content:flex-end;margin-top:8px}#gate .lnk{background:none;border:0;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:4px}
-#gate .pwrap{position:relative;margin-top:16px}#gate .pbtn{width:100%;padding:14px;border:0;border-radius:13px;font-weight:800;font-size:15px;color:#f6f2e9;background:#13244a;transition:background .2s,transform .2s}#gate .pbtn:hover{background:#1d3566;transform:translateY(-1px)}
-#gate .msg{margin-top:12px;font-size:13px;font-weight:700;text-align:center;border-radius:11px}#gate .msg.err,#gate .msg.ok{padding:10px 12px}#gate .msg.err{color:#9b1c15;background:#fbe7e5}#gate .msg.ok{color:#12573d;background:#e0f1e8}#gGuestBox{text-align:center;margin-top:14px}#gate .hint{font-size:11.5px;color:var(--ink2);margin:0}#gate .legal{margin-top:12px;text-align:center;font-size:11px;color:var(--ink2)}#gate .legal button{background:none;border:0;padding:4px;font-size:11px;color:var(--ink2);text-decoration:underline}
-@media(prefers-reduced-motion:reduce){#gate *,#gate *::before{animation:none!important;transition:none!important}}`
+   +"#gate{--ink:#13244a;--ink2:#475373;--line:#13244a2b;--gold:#b58a45;position:fixed;inset:0;z-index:9999;display:flex;overflow-y:auto;overflow-x:hidden;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));background:radial-gradient(900px 500px at 50% -10%,#fffaf0,transparent),#f1ece1;color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.45}#gate.hide{display:none}#gate *{box-sizing:border-box}#gate button{font:inherit;cursor:pointer}#gate :focus-visible{outline:3px solid var(--gold);outline-offset:2px}#gate .mark{position:fixed;left:20%;top:55%;width:min(100vmin,820px);height:min(100vmin,820px);transform:translate(-50%,-50%);fill:none;stroke:var(--ink);stroke-width:11;stroke-linecap:round;stroke-linejoin:round;opacity:.055;pointer-events:none}@media(max-width:820px){#gate .mark{left:68%;top:15%;width:90vmin;height:90vmin}}#gate .card{position:relative;width:100%;max-width:420px;margin:auto;background:#fffdf8e6;border:1px solid #13244a14;border-radius:24px;padding:24px 22px 16px;box-shadow:0 30px 70px -40px #13244a66;animation:gIn .5s ease both}@keyframes gIn{from{opacity:0;transform:translateY(14px)}}#gBackLp{background:none;border:0;color:var(--ink2);font-size:13px!important;padding:0;margin:0 0 14px}#gate .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;margin-bottom:16px}#gate .brand img{width:34px;height:34px;border-radius:9px}#gate .brand em{font-style:normal;color:#7d5a22}#gate .tabs{position:relative;display:flex;background:#13244a12;border-radius:13px;padding:4px;margin-bottom:20px}#gate .tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:10px;background:var(--ink);transition:transform .35s cubic-bezier(.4,0,.2,1)}#gate .tabs.signup i{transform:translateX(100%)}#gate .tabs button{position:relative;flex:1;border:0;background:none;border-radius:10px;padding:10px;font-weight:800;font-size:14px;color:var(--ink2);transition:color .3s}#gate .tabs button[aria-selected=true]{color:#f1ece1}#gate h1{font-size:25px;letter-spacing:-.025em;margin:0 0 4px;font-weight:800;color:var(--ink)}#gate p.sub{margin:0 0 18px;color:var(--ink2);font-size:14px}#gate #gBody.swap{animation:gSwap .35s ease}@keyframes gSwap{from{opacity:0;transform:translateY(8px)}}#gate .alt{position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;margin-bottom:10px;border-radius:13px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:14.5px;transition:transform .2s,box-shadow .2s,border-color .2s}#gate .alt:hover{transform:translateY(-1px);box-shadow:0 10px 22px -14px #13244a80;border-color:var(--gold)}#gate .alt svg{width:19px;height:19px;flex:none}#gate svg.ln{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#gate .chev{transition:transform .35s}#gate [aria-expanded=true] .chev{transform:rotate(180deg)}#gate .last{position:absolute;top:-7px;right:10px;background:var(--gold);color:#1b1207;border-radius:99px;padding:1px 7px;font-size:9.5px;font-weight:800;line-height:1.5;white-space:nowrap}#gPanel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .4s cubic-bezier(.4,0,.2,1),opacity .3s,visibility .4s}#gPanel.open{grid-template-rows:1fr;opacity:1;visibility:visible}#gPanel>div{overflow:hidden;min-height:0;margin:0 -5px;padding:0 5px}#gPanel form{padding:2px 0 6px}#gate .f{margin-top:10px}#gate label{display:block;color:var(--ink);opacity:1;font-size:12.5px;font-weight:700;margin:0 0 5px}#gate input{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:16px;transition:border-color .2s,box-shadow .2s}#gate input:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 4px #b58a4533}#gate input[aria-invalid=true]{border-color:#b3261e}#gate .err{display:block;color:#b3261e;font-size:12px;margin-top:3px}#gate .err:empty{display:none}#gate .pw{position:relative}#gate .pw input{padding-right:76px}#gate .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--ink2);font-size:12px;font-weight:700;padding:6px}#gate .forgot{display:flex;justify-content:flex-end;margin-top:8px}#gate .center{text-align:center;margin-top:10px}#gate .lnk{position:relative;background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:0}#gate .pbtn{width:100%;margin-top:14px;padding:13px;border:0;border-radius:13px;font-weight:800;font-size:15px;color:#f1ece1;background:var(--ink);transition:transform .2s,background .2s}#gate .pbtn:hover{background:#1f386f;transform:translateY(-1px)}#gate button:disabled{opacity:.6;cursor:default}#gate .msg{font-size:13px;text-align:center;border-radius:11px;margin-top:10px;padding:9px 12px}#gate .msg:empty{display:none}#gate .msg.err{display:block;color:#8c1d17;background:#b3261e14;margin-top:10px}#gate .msg.ok{color:#12573c;background:#1f7a5318}#gate #gGuestBox{text-align:center;margin-top:14px}#gate .guest{font-size:12.5px;color:var(--ink2)}#gate .guest .last{top:-12px;right:-20px;text-decoration:none}#gate .legal{margin-top:12px;text-align:center;font-size:11px;color:var(--ink2)}#gate .legal button{background:none;border:0;padding:4px;font-size:11px!important;color:var(--ink2);text-decoration:underline}@media(max-width:420px){#gate .card{padding:20px 16px 14px;border-radius:20px}}@media(prefers-reduced-motion:reduce){#gate *{animation:none!important;transition:none!important}}"
    +'#acctBtn{background:#ffffff14;border:1px solid #ffffff22;color:#e9edf5;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;margin-left:8px;white-space:nowrap}'
    +'#acctDlg{border:none;border-radius:18px;background:#0e1422;color:#e9edf5;max-width:420px;width:92vw;padding:0;box-shadow:0 30px 80px #000a}'
    +'#acctDlg::backdrop{background:#000a}'
@@ -2486,54 +2473,44 @@ html.lp-on,html.lp-on body{overflow:hidden}
    +'#acctDlg .msg{font-size:13px;min-height:16px;margin-top:8px}'
    +'#acctDlg .msg.err{color:#f87171}#acctDlg .msg.ok{color:#34d399}'
    +'body:not(.has-partner) #acc [data-p="b"]{display:none!important}';
+  css.textContent+="html body dialog#acctDlg{background:#fffdf8!important;color:#13244a!important}html body dialog#acctDlg .hd{color:#13244a!important;border-color:#13244a1f!important}html body dialog#acctDlg .bd{color:#13244a!important}html body dialog#acctDlg .box{background:#f1ece1!important;border-color:#13244a26!important;color:#13244a!important}html body dialog#acctDlg .box div{color:#13244a!important}html body dialog#acctDlg .box b{color:#13244a!important}html body dialog#acctDlg .box .mini{color:#475373!important}html body dialog#acctDlg input{background:#fff!important;color:#13244a!important;border:1px solid #13244a40!important}html body dialog#acctDlg button.a{background:#13244a!important;color:#f1ece1!important;border:0!important}html body dialog#acctDlg button.g{background:#fff!important;color:#13244a!important;border:1px solid #13244a40!important}html body dialog#acctDlg .msg.err{color:#b3261e!important}html body dialog#acctDlg .msg.ok{color:#17694a!important}";
   document.head.appendChild(css);
   /* ---------- portao de autenticacao ---------- */
   var gate=document.createElement('div');
   gate.id='gate';gate.className='hide';
-  gate.innerHTML=`<div class="gside"><img src="icons/icon-192.png" alt=""><h2>Seu dinheiro organizado, mês a mês.</h2><p>Receitas, despesas, cartões e metas em um só lugar.</p></div><div class="main"><div class="card"><button type="button" id="gBackLp">← Conhecer o app</button><div class="brand">Finanças <em>By Anderson</em></div><div class="tabs" id="gTabs" role="tablist"><button type="button" role="tab" id="gTabLogin">Entrar</button><button type="button" role="tab" id="gTabSignup">Criar conta</button></div><h1 id="gTitle"></h1><p class="sub" id="gsub"></p><div id="gform"><div id="gSocial"><button type="button" class="alt" id="gGoogle" data-last="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.5 0 6.7 1.2 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M47 24.600c0-1.6-.2-3.1-.4-4.6H24v9h13c-.6 3-2.3 5.500-4.800 7.200l7.700 6C44.400 38 47 31.900 47 24.600z"/><path fill="#FBBC05" d="M10.5 28.600c-.5-1.400-.8-3-.8-4.600s.3-3.200.8-4.600l-8-6.200C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.5-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-10l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg><span></span></button><button type="button" class="alt" id="gMailBtn" data-last="email" aria-expanded="false" aria-controls="gExp"><span></span><svg class="ch" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div><div id="gExp"><div><form id="gFields" novalidate><div id="fName"><label for="gName">Nome de exibição</label><input id="gName" autocomplete="nickname" maxlength="40" placeholder="Como quer aparecer no site"></div><div id="fMail"><label for="gMail">E-mail</label><input id="gMail" type="email" autocomplete="email" placeholder="voce@email.com"></div><div id="fPass"><label for="gPass">Senha</label><div class="pw"><input id="gPass" type="password"><button type="button" data-eye="gPass">Mostrar</button></div></div><div id="fPass2"><label for="gPass2">Confirmar senha</label><div class="pw"><input id="gPass2" type="password" autocomplete="new-password" placeholder="Repita a senha"><button type="button" data-eye="gPass2">Mostrar</button></div></div><div class="forgot" id="gForgot"><button type="button" class="lnk" id="gToReset">Esqueci a senha</button></div><div class="pwrap"><button type="submit" class="pbtn" id="gGo"></button></div><div class="forgot" id="gBack" style="justify-content:center"><button type="button" class="lnk" id="gToLogin"></button></div></form></div></div><div class="msg" id="gMsg" role="status" aria-live="polite"></div><div id="gGuestBox"><button type="button" class="lnk" id="gGuest">Continuar sem conta</button><p class="hint">Os dados ficam só neste aparelho.</p></div></div><div class="legal"><button type="button" data-legal="privacy">Política de privacidade</button>·<button type="button" data-legal="terms">Termos de uso</button></div></div></div>`;
+  gate.innerHTML="<svg class=\"mark\" viewBox=\"0 0 180 180\" aria-hidden=\"true\"><path d=\"M60 45V137M60 68L118 40M96 40H118V62M60 97H104\"/></svg><div class=\"card\"><button type=\"button\" id=\"gBackLp\">\u2190 Conhecer o app</button><div class=\"brand\"><img src=\"icons/icon-192.png\" alt=\"\"><span>Finan\u00e7as <em>By Anderson</em></span></div><div class=\"tabs\" id=\"gTabs\" role=\"tablist\"><i></i><button type=\"button\" role=\"tab\" id=\"gTabLogin\">Entrar</button><button type=\"button\" role=\"tab\" id=\"gTabSignup\">Criar conta</button></div><div id=\"gBody\"><h1 id=\"gTitle\"></h1><p class=\"sub\" id=\"gsub\"></p><div id=\"gChoices\"><button type=\"button\" class=\"alt\" id=\"gGoogle\" data-last=\"google\"><svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill=\"#EA4335\" d=\"M24 9.500c3.5 0 6.7 1.2 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z\"/><path fill=\"#4285F4\" d=\"M47 24.600c0-1.6-.2-3.1-.4-4.6H24v9h13c-.6 3-2.3 5.500-4.800 7.200l7.700 6C44.400 38 47 31.900 47 24.600z\"/><path fill=\"#FBBC05\" d=\"M10.5 28.600c-.5-1.400-.8-3-.8-4.600s.3-3.200.8-4.600l-8-6.200C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800z\"/><path fill=\"#34A853\" d=\"M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.5-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-10l-8 6.200C6.500 42.600 14.600 48 24 48z\"/></svg><span></span></button><button type=\"button\" class=\"alt\" id=\"gMailBtn\" data-last=\"email\" aria-expanded=\"false\" aria-controls=\"gPanel\"><svg viewBox=\"0 0 24 24\" class=\"ln\" aria-hidden=\"true\"><path d=\"M3 6h18v12H3zM3 7l9 7 9-7\"/></svg><span></span><svg viewBox=\"0 0 24 24\" class=\"ln chev\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg></button></div><div id=\"gPanel\"><div><form id=\"gform\" novalidate><div class=\"f\" id=\"fName\"><label for=\"gName\">Nome de exibi\u00e7\u00e3o</label><input id=\"gName\" placeholder=\"Como quer ser chamado(a)\" autocomplete=\"name\" maxlength=\"40\" aria-describedby=\"gNameErr\"><small class=\"err\" id=\"gNameErr\"></small></div><div class=\"f\" id=\"fMail\"><label for=\"gMail\">E-mail</label><input id=\"gMail\" type=\"email\" autocomplete=\"email\" inputmode=\"email\" placeholder=\"voce@email.com\" aria-describedby=\"gMailErr\"><small class=\"err\" id=\"gMailErr\"></small></div><div class=\"f\" id=\"fPass\"><label for=\"gPass\">Senha</label><div class=\"pw\"><input id=\"gPass\" type=\"password\" aria-describedby=\"gPassErr\"><button type=\"button\" data-eye=\"gPass\">Mostrar</button></div><small class=\"err\" id=\"gPassErr\"></small></div><div class=\"f\" id=\"fPass2\"><label for=\"gPass2\">Confirmar senha</label><div class=\"pw\"><input id=\"gPass2\" type=\"password\" autocomplete=\"new-password\" placeholder=\"Repita a senha\" aria-describedby=\"gPass2Err\"><button type=\"button\" data-eye=\"gPass2\">Mostrar</button></div><small class=\"err\" id=\"gPass2Err\"></small></div><div class=\"forgot\"><button type=\"button\" class=\"lnk\" id=\"gToReset\">Esqueci a senha</button></div><button type=\"submit\" class=\"pbtn\" id=\"gGo\">Entrar</button><div class=\"center\"><button type=\"button\" class=\"lnk\" id=\"gToLogin\">Voltar para o login</button></div></form></div></div><form id=\"gNickForm\" novalidate><div class=\"f\" id=\"fNick\"><label for=\"gNick\">Nome de exibi\u00e7\u00e3o</label><input id=\"gNick\" autocomplete=\"nickname\" maxlength=\"40\" aria-describedby=\"gNickErr\"><small class=\"err\" id=\"gNickErr\"></small></div><button type=\"submit\" class=\"pbtn\" id=\"gNickGo\">Confirmar e continuar</button><div class=\"center\"><button type=\"button\" class=\"lnk\" id=\"gNickOut\">Cancelar e sair</button></div></form><div class=\"msg\" id=\"gMsg\" role=\"status\"></div></div><div id=\"gGuestBox\"><button type=\"button\" class=\"lnk guest\" id=\"gGuest\" data-last=\"guest\">Usar sem conta neste aparelho</button></div><div class=\"legal\"><button type=\"button\" data-legal=\"privacy\">Pol\u00edtica de privacidade</button>\u00b7<button type=\"button\" data-legal=\"terms\">Termos de uso</button></div></div>";
   document.body.appendChild(gate);
 
-  var mode='login', mailOpen=false, asking=false, nameDone=null;
-  var recovering=/type=recovery/.test(location.href);
+  var mode='login', opened=false;
+  var RECOVERY=/type=recovery/.test(location.hash);
   window.__gateMode=function(m){setMode(m);};
   function sh(id,b){var e=$(id);if(e)e.style.display=b?'':'none';}
   function gmsg(t,ok){var e=$('gMsg');if(!e)return;e.textContent=t||'';e.className='msg '+(ok===true?'ok':ok===false?'err':'');}
-  function expand(open){
-    $('gExp').classList.toggle('open',open); $('gExp').inert=!open;
-    $('gMailBtn').setAttribute('aria-expanded',String(open));
-  }
+  function ferr(id,t){var i=$(id);i.setAttribute('aria-invalid',t?'true':'false');$(id+'Err').textContent=t||'';}
+  function clearErrs(){['gName','gMail','gPass','gPass2','gNick'].forEach(function(id){ferr(id,'');});}
+  function openPanel(v){opened=v;$('gPanel').classList.toggle('open',v);$('gMailBtn').setAttribute('aria-expanded',String(v));}
   function setMode(m){
-    mode=m;
-    var login=m==='login', signup=m==='signup', reset=m==='reset', isNew=m==='newpass', isName=m==='name', main=login||signup;
-    sh('gTabs',main); sh('gSocial',main); sh('gGuestBox',main); sh('gBackLp',main&&!standalone());
-    sh('fName',signup||isName); sh('fMail',main||reset); sh('fPass',main||isNew); sh('fPass2',signup||isNew);
-    sh('gForgot',login); sh('gBack',reset||isName);
-    $('gTabs').classList.toggle('sg',signup);
-    $('gTabLogin').setAttribute('aria-selected',String(login));
-    $('gTabSignup').setAttribute('aria-selected',String(signup));
-    $('gTitle').textContent=signup?'Crie sua conta':reset?'Recuperar senha':isNew?'Nova senha':isName?'Como podemos te chamar?':'Bem-vindo de volta';
-    $('gsub').textContent=signup?'Escolha como quer se cadastrar.':reset?'Enviaremos um link para o seu e-mail.':isNew?'Defina e confirme sua nova senha.':isName?'Confirme o nome que aparecerá no site.':'Escolha como quer entrar.';
-    $('gGo').textContent=signup?'Criar conta':reset?'Enviar link':isNew?'Salvar senha':isName?'Confirmar nome':'Entrar na conta';
-    $('gToLogin').textContent=isName?'Cancelar e sair':'Voltar para o login';
-    $('gGoogle').querySelector('span').textContent=signup?'Cadastrar com Google':'Continuar com Google';
-    $('gMailBtn').querySelector('span').textContent=signup?'Cadastrar com e-mail':'Entrar com e-mail';
-    $('gPass').autocomplete=login?'current-password':'new-password';
-    $('gPass').placeholder=login?'Sua senha':'Mínimo de 6 caracteres';
-    $('gPass').value=$('gPass2').value='';
-    gate.querySelectorAll('[aria-invalid]').forEach(function(e){e.removeAttribute('aria-invalid');});
-    expand(!main||mailOpen);
-    var f=$('gform');f.classList.remove('sw');void f.offsetWidth;f.classList.add('sw');
-    markLast(main); gmsg('');
+    var changed=m!==mode;mode=m;
+    var isLogin=m==='login', isSignup=m==='signup', isReset=m==='reset', isNew=m==='newpass', isNick=m==='nick', main=isLogin||isSignup;
+    sh('gTabs',main); sh('gChoices',main); sh('gGuestBox',main); sh('gBackLp',main&&!standaloneApp());
+    sh('gPanel',!isNick); sh('gNickForm',isNick);
+    sh('fName',isSignup); sh('fMail',!isNew); sh('fPass',!isReset); sh('fPass2',isSignup||isNew);
+    sh('gToReset',isLogin); sh('gToLogin',isReset);
+    $('gTabs').classList.toggle('signup',isSignup);
+    $('gTabLogin').setAttribute('aria-selected',String(isLogin));
+    $('gTabSignup').setAttribute('aria-selected',String(isSignup));
+    $('gTitle').textContent=isSignup?'Crie sua conta':isReset?'Recuperar senha':isNew?'Nova senha':isNick?'Falta só o seu nome':'Bem-vindo de volta';
+    $('gsub').textContent=isSignup?'Escolha como quer se cadastrar.':isReset?'Enviaremos um link para o seu e-mail.':isNew?'Defina sua nova senha.':isNick?'É assim que você vai aparecer no site.':'Escolha como quer entrar.';
+    $('gGo').textContent=isSignup?'Criar conta':isReset?'Enviar link':isNew?'Salvar senha':'Entrar';
+    $('gGoogle').querySelector('span').textContent=(isSignup?'Cadastrar':'Continuar')+' com Google';
+    $('gMailBtn').querySelector('span').textContent=(isSignup?'Cadastrar':'Entrar')+' com e-mail';
+    $('gPass').autocomplete=isLogin?'current-password':'new-password';
+    $('gPass').placeholder=isLogin?'Sua senha':'Mínimo de 6 caracteres';
+    openPanel(isReset||isNew);
+    markLast(main); clearErrs(); gmsg('');
+    if(changed){var b=$('gBody');b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap');}
   }
-  function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}
-  function askName(u){
-    var md=u.user_metadata||{};
-    return new Promise(function(done){
-      nameDone=done; setMode('name');
-      $('gName').value=md.display_name||md.full_name||md.name||'';
-      if(window.__lpHide)window.__lpHide(); gate.classList.remove('hide'); if(window.__bootDone)window.__bootDone();
-    });
-  }
+  function standaloneApp(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}
 
   /* ---------- ultimo login ---------- */
   function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -2546,23 +2523,42 @@ html.lp-on,html.lp-on body{overflow:hidden}
     var b=document.createElement('span');b.className='last';b.textContent='Último login';el.appendChild(b);
   }
 
+
   /* ---------- Google ---------- */
-  async function social(provider){
+  async function social(){
     if(!sb)return;
-    var nome='Google';
-    gmsg('Abrindo o '+nome+'…');
+    var btn=$('gGoogle');btn.disabled=true;
+    gmsg('Abrindo o Google…',true);
     try{
-      /* se o provedor ainda nao foi ligado no Supabase, avisa aqui em vez de abrir uma pagina de erro */
       try{
         var st=await fetch(URL+'/auth/v1/settings',{headers:{apikey:KEY}}).then(function(r){return r.json();});
-        if(st&&st.external&&st.external[provider]===false){gmsg('O login com '+nome+' ainda não está ativado. Entre com e-mail por enquanto.',false);return;}
+        if(st&&st.external&&st.external.google===false){gmsg('O login com Google ainda não está ativado. Use o e-mail.',false);btn.disabled=false;return;}
       }catch(e){}
-      lsSet('fin-pend',provider); lsSet('fin-askname',mode==='signup'?'1':null);
-      var r=await sb.auth.signInWithOAuth({provider:provider,options:{redirectTo:location.origin+location.pathname}});
+      lsSet('fin-pend','google'); lsSet('fin-newg',mode==='signup'?'1':null);
+      var r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
       if(r.error)throw r.error;
-    }catch(e){lsSet('fin-pend',null);gmsg(traduz(e.message||String(e)),false);}
+    }catch(e){lsSet('fin-pend',null);gmsg(traduz(e.message||String(e)),false);btn.disabled=false;}
   }
+  window.addEventListener('pageshow',function(e){if(e.persisted&&$('gGoogle')){$('gGoogle').disabled=false;gmsg('');}});
 
+  /* ---------- nome de exibicao no cadastro com Google ---------- */
+  function askName(user){
+    var md=user.user_metadata||{};
+    setMode('nick'); $('gNick').value=md.display_name||md.full_name||md.name||'';
+    gate.classList.remove('hide'); if(window.__lpHide)window.__lpHide(); if(window.__bootDone)window.__bootDone();
+    return new Promise(function(done){
+      $('gNickForm').onsubmit=async function(ev){
+        ev.preventDefault();
+        var n=$('gNick').value.trim();
+        if(n.length<2){ferr('gNick','Digite pelo menos 2 letras.');return;}
+        ferr('gNick','');$('gNickGo').disabled=true;
+        var r=await sb.auth.updateUser({data:{display_name:n,name_ok:true}});
+        $('gNickGo').disabled=false;
+        if(r.error){gmsg(traduz(r.error.message),false);return;}
+        gmsg('Tudo certo, '+n+'!',true); lsSet('fin-newg',null); done(n);
+      };
+    });
+  }
   /* ---------- uso sem e-mail (somente neste aparelho) ---------- */
   var GUEST=false;
   function guestRead(){try{return JSON.parse(lsGet('fin-guest'));}catch(e){return null;}}
@@ -2605,46 +2601,46 @@ html.lp-on,html.lp-on body{overflow:hidden}
     if(/should be at least 6/i.test(m))return 'A senha deve ter ao menos 6 caracteres.';
     return m;}
 
+  function validate(email,pass,pass2,name){
+    var bad=null;
+    function chk(id,msg){ferr(id,msg);if(msg&&!bad)bad=id;}
+    if(mode==='signup')chk('gName',name.length<2?'Digite seu nome (pelo menos 2 letras).':'');
+    if(mode!=='newpass')chk('gMail',!email?'Digite seu e-mail.':!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?'E-mail inválido.':'');
+    if(mode!=='reset')chk('gPass',!pass?'Digite sua senha.':(mode!=='login'&&pass.length<6)?'Use pelo menos 6 caracteres.':'');
+    if(mode==='signup'||mode==='newpass')chk('gPass2',pass2!==pass?'As senhas não são iguais.':'');
+    if(bad)$(bad).focus();
+    return !bad;
+  }
   async function doGo(){
-    if(!sb||$('gGo').disabled)return;
-    var email=$('gMail').value.trim(), pass=$('gPass').value, name=$('gName').value.trim(), m=mode;
-    gate.querySelectorAll('[aria-invalid]').forEach(function(e){e.removeAttribute('aria-invalid');});
-    function bad(id,t){$(id).setAttribute('aria-invalid','true');$(id).focus();gmsg(t,false);return true;}
-    if((m==='signup'||m==='name')&&name.length<2&&bad('gName','Informe um nome com pelo menos 2 letras.'))return;
-    if((m==='login'||m==='signup'||m==='reset')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&bad('gMail','Digite um e-mail válido.'))return;
-    if(m==='login'&&!pass&&bad('gPass','Digite sua senha.'))return;
-    if((m==='signup'||m==='newpass')&&pass.length<6&&bad('gPass','A senha deve ter ao menos 6 caracteres.'))return;
-    if((m==='signup'||m==='newpass')&&pass!==$('gPass2').value&&bad('gPass2','As senhas não são iguais.'))return;
-    var back=location.origin+location.pathname;
-    $('gGo').disabled=true; gmsg('Aguarde…');
+    if(!sb)return;
+    var email=($('gMail').value||'').trim(), pass=$('gPass').value||'', pass2=$('gPass2').value||'', name=($('gName').value||'').trim();
+    gmsg('');
+    if(!validate(email,pass,pass2,name))return;
+    if(mode==='login'||mode==='signup'){lsSet('fin-pend','email');lsSet('fin-newg',null);}
+    var label=$('gGo').textContent;$('gGo').disabled=true;$('gGo').textContent='Aguarde…';
     try{
-      if(m==='login'||m==='signup'){lsSet('fin-pend','email');lsSet('fin-askname',null);}
-      if(m==='signup'){
-        var r=await sb.auth.signUp({email:email,password:pass,options:{emailRedirectTo:back,data:{display_name:name}}});
+      if(mode==='signup'){
+        var r=await sb.auth.signUp({email:email,password:pass,options:{data:{display_name:name,name_ok:true},emailRedirectTo:location.origin+location.pathname}});
         if(r.error)throw r.error;
         if(r.data.user&&r.data.user.identities&&!r.data.user.identities.length)throw new Error('User already registered');
-        if(!r.data.session){setMode('login');gmsg('Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre.',true);return;}
+        if(!r.data.session){setMode('login');openPanel(true);gmsg('Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre.',true);return;}
         gmsg('Conta criada! Entrando…',true);
-      }else if(m==='reset'){
-        var rr=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});
+      }else if(mode==='reset'){
+        var rr=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
         if(rr.error)throw rr.error;
         gmsg('Se houver uma conta com esse e-mail, o link chegará em instantes.',true);
-      }else if(m==='newpass'){
+      }else if(mode==='newpass'){
         var rn=await sb.auth.updateUser({password:pass});
         if(rn.error)throw rn.error;
-        gmsg('Senha atualizada!',true); recovering=false; history.replaceState(null,'',back);
-        var gs=await sb.auth.getSession(); if(gs.data.session)afterLogin(gs.data.session);
-      }else if(m==='name'){
-        var ru=await sb.auth.updateUser({data:{display_name:name}});
-        if(ru.error)throw ru.error;
-        lsSet('fin-askname',null); gmsg('Nome salvo! Entrando…',true); nameDone(ru.data.user);
+        gmsg('Senha atualizada!',true);
+        setTimeout(function(){location.replace(location.origin+location.pathname);},1200);
       }else{
         var rl=await sb.auth.signInWithPassword({email:email,password:pass});
         if(rl.error)throw rl.error;
-        gmsg('Tudo certo! Entrando…',true);
+        gmsg('Login feito! Entrando…',true);
       }
-    }catch(e){lsSet('fin-pend',null);var t=e.message||String(e);gmsg(/fetch|network/i.test(t)?'Sem conexão. Verifique a internet.':traduz(t),false);}
-    finally{$('gGo').disabled=false;}
+    }catch(e){gmsg(traduz(e.message||String(e)),false);}
+    finally{$('gGo').disabled=false;if($('gGo').textContent==='Aguarde…')$('gGo').textContent=label;}
   }
   /* ---------- sincronizacao de dados ---------- */
   function f(o){return function(x){return x.owner===o;};}
@@ -2783,6 +2779,44 @@ html.lp-on,html.lp-on body{overflow:hidden}
       window.__mo.observe(main,{childList:true});
     }
   }
+  /* ---------- sair da conta: confirmar e mostrar que deu certo ---------- */
+  function askLogout(){
+    var d=$('outDlg');
+    if(!d){
+      var st=document.createElement('style');
+      st.textContent='#outDlg{border:0;border-radius:22px;padding:26px 22px 20px;width:min(340px,90vw);background:#fffdf8!important;color:#13244a!important;text-align:center;font-family:Manrope,system-ui,sans-serif;box-shadow:0 30px 80px #0009}'
+        +'#outDlg::backdrop{background:#060b18cc}'
+        +'#outDlg h3{margin:0 0 6px;font-size:1.2rem;color:#13244a!important}'
+        +'#outDlg p{margin:0;font-size:.9rem;line-height:1.5;color:#475373!important}'
+        +'#outDlg .row{display:flex;gap:10px;margin-top:20px}'
+        +'#outDlg button{flex:1;border-radius:12px;padding:12px;font:inherit;font-weight:800;cursor:pointer;border:1px solid #13244a40;background:#fff!important;color:#13244a!important}'
+        +'#outDlg button.go{background:#b3261e!important;border-color:#b3261e;color:#fff!important}'
+        +'#outDlg button:disabled{opacity:.6}'
+        +'#outDlg svg{width:76px;height:76px;display:block;margin:4px auto 14px;fill:none;stroke:#1f7a53;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}'
+        +'#outDlg circle{stroke-dasharray:151;stroke-dashoffset:151;animation:outDraw .5s ease forwards}'
+        +'#outDlg path{stroke-dasharray:40;stroke-dashoffset:40;animation:outDraw .35s .45s ease forwards}'
+        +'@keyframes outDraw{to{stroke-dashoffset:0}}'
+        +'@media(prefers-reduced-motion:reduce){#outDlg circle,#outDlg path{animation:none;stroke-dashoffset:0}}';
+      document.head.appendChild(st);
+      d=document.createElement('dialog');d.id='outDlg';document.body.appendChild(d);
+      d.addEventListener('cancel',function(e){if(d.dataset.busy)e.preventDefault();});
+    }
+    delete d.dataset.busy;
+    d.innerHTML='<h3>Sair da conta?</h3><p>'+(GUEST?'Seus lançamentos continuam salvos neste aparelho.':'Você vai precisar entrar de novo para ver seus dados.')+'</p>'
+      +'<div class="row"><button type="button" class="no">Cancelar</button><button type="button" class="go">Sair</button></div>';
+    d.querySelector('.no').onclick=function(){d.close();};
+    d.querySelector('.go').onclick=async function(){
+      var b=this;b.disabled=true;d.dataset.busy='1';
+      if(!GUEST){
+        var err=null;try{err=(await sb.auth.signOut()).error;}catch(e){err=e;}
+        if(err){delete d.dataset.busy;b.disabled=false;d.querySelector('p').textContent='Não foi possível sair. Verifique a internet e tente de novo.';return;}
+      }
+      d.innerHTML='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><h3 role="status">Você saiu da conta</h3><p>Até logo!</p>';
+      setTimeout(function(){if(GUEST)leaveGuest('login');else location.reload();},1600);
+    };
+    if(!d.open)d.showModal();
+  }
+  window.__askLogout=askLogout;
   async function openAcct(){
     if(GUEST){
       var d=window.__acctDlg;
@@ -2816,10 +2850,8 @@ html.lp-on,html.lp-on body{overflow:hidden}
         +'<button class="a" data-act="invite">Enviar convite</button></div>';
     }
     var migr = '';
-    window.__acctDlg.innerHTML='<div class="hd">Compartilhamento</div><div class="bd">'
-      +'<h4>Sess\u00e3o</h4><div class="box"><div>'+esc(MAIL||'')+'</div>'
-      +'<button class="g" data-act="logout" style="margin-top:10px">Sair</button></div>'
-      +'<h4>Compartilhamento</h4>'+share+migr
+    window.__acctDlg.innerHTML='<div class="hd">Compartilhar finanças</div><div class="bd">'
+      +share+migr
       +'<div class="msg" id="acctMsg"></div>'
       +'<div style="text-align:right;margin-top:14px"><button class="g" data-act="close">Fechar</button></div></div>';
     window.__acctDlg.querySelectorAll('[data-act]').forEach(function(b){
@@ -2830,7 +2862,6 @@ html.lp-on,html.lp-on body{overflow:hidden}
   async function handleAcct(act,id){
     try{
       if(act==='close'){window.__acctDlg.close();return;}
-      if(act==='logout'){await sb.auth.signOut();location.reload();return;}
       if(act==='invite'){
         var em=($('invMail')||{}).value||'';
         var r=await sb.rpc('send_invite',{p_email:em}); if(r.error)throw r.error;
@@ -2860,10 +2891,16 @@ html.lp-on,html.lp-on body{overflow:hidden}
   }
 
   /* ---------- fluxo de sessao ---------- */
-  var rtOn=false;
+  var rtOn=false, entering=null;
   async function afterLogin(session){
-    if(recovering||asking)return;
-    if(lsGet('fin-askname')){asking=true; var nu=await askName(session.user); session={user:nu}; asking=false;}
+    if(RECOVERY||entering===session.user.id)return;
+    entering=session.user.id;
+    var chosen=null;
+    if(lsGet('fin-newg')&&!(session.user.user_metadata||{}).name_ok){
+      chosen=await askName(session.user);
+      session.user.user_metadata=Object.assign({},session.user.user_metadata,{display_name:chosen,name_ok:true});
+    }
+    lsSet('fin-newg',null);
     GUEST=false; lsSet('fin-mode',null);
     var pend=lsGet('fin-pend'); if(pend){lsSet('fin-last',pend);lsSet('fin-pend',null);}
     USER=session.user; ME=session.user.id; MAIL=session.user.email||''; window.__loginEmail=MAIL;
@@ -2878,6 +2915,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
     var shown=false;
     var work=loadAll().catch(function(e){console.error('loadAll',e);}).then(function(){
       window.__synced=true;
+      if(chosen&&S.acc.a&&S.acc.a.pf){S.acc.a.pf.n=S.acc.a.pf.dn=chosen;setTimeout(save,0);}
       try{localStorage.setItem('fin-uid',ME);}catch(e){}
       if(shown){ try{ V.acc='a'; S.cur='a'; }catch(e){} redraw(); }
       if(!rtOn){rtOn=true;subscribeRealtime();}
@@ -2906,33 +2944,33 @@ html.lp-on,html.lp-on body{overflow:hidden}
   }
   sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='visible'){sb.auth.startAutoRefresh();sb.auth.getSession()}else sb.auth.stopAutoRefresh()}catch(e){}});
   setMode('login');
-  $('gFields').onsubmit=function(ev){ev.preventDefault();doGo();};
-  $('gMailBtn').onclick=function(){mailOpen=!mailOpen;expand(mailOpen);gmsg('');};
-  $('gBackLp').onclick=function(){if(window.__lpShow)window.__lpShow();};
+  $('gform').onsubmit=function(e){e.preventDefault();doGo();};
+  (function(){var b=$('gBackLp');var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;if(!b)return;if(sa){b.style.display='none';return;}b.onclick=function(){if(window.__lpShow)window.__lpShow();};})();
   $('gTabLogin').onclick=function(){setMode('login');};
   $('gTabSignup').onclick=function(){setMode('signup');};
   $('gToReset').onclick=function(){setMode('reset');};
-  $('gToLogin').onclick=async function(){if(mode==='name'){lsSet('fin-askname',null);await sb.auth.signOut();location.reload();return;}setMode('login');};
+  $('gToLogin').onclick=function(){setMode('login');openPanel(true);};
+  $('gMailBtn').onclick=function(){openPanel(!opened);gmsg('');if(opened)setTimeout(function(){$(mode==='signup'?'gName':'gMail').focus({preventScroll:true});},420);};
   gate.querySelectorAll('[data-eye]').forEach(function(b){b.onclick=function(){var p=$(b.dataset.eye),v=p.type==='password';p.type=v?'text':'password';b.textContent=v?'Ocultar':'Mostrar';};});
-  $('gGoogle').onclick=function(){social('google');};
+  gate.addEventListener('input',function(e){if(e.target.tagName==='INPUT'&&e.target.getAttribute('aria-invalid')==='true')ferr(e.target.id,'');});
+  $('gNickOut').onclick=async function(){lsSet('fin-newg',null);await sb.auth.signOut();location.reload();};
+  $('gGoogle').onclick=social;
   $('gGuest').onclick=enterGuest;
   var oauthErr=/[#?&]error_description=/.test(location.href);
+  ['gMail','gPass','gName'].forEach(function(id){var e=$(id);if(e)e.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();doGo();}});});
 
   sb.auth.onAuthStateChange(function(evt,session){
-    if(evt==='PASSWORD_RECOVERY'){ recovering=true; if(window.__lpHide)window.__lpHide(); gate.classList.remove('hide'); setMode('newpass'); return; }
+    if(evt==='PASSWORD_RECOVERY'){ RECOVERY=true; if(window.__lpHide)window.__lpHide(); gate.classList.remove('hide'); setMode('newpass'); return; }
     if(session && session.user){ if(!booted||ME!==session.user.id) afterLogin(session); }
-    else if(evt==='SIGNED_OUT'&&!GUEST){ booted=false; ME=null; rtOn=false; try{localStorage.removeItem('fin-uid');}catch(e){} gate.classList.remove('hide'); if(window.__lpShow)window.__lpShow(); }
+    else if(evt==='SIGNED_OUT'&&!GUEST){ entering=null; booted=false; ME=null; rtOn=false; try{localStorage.removeItem('fin-uid');}catch(e){} gate.classList.remove('hide'); if(window.__lpShow)window.__lpShow(); }
   });
   sb.auth.getSession().then(function(r){
-    if(r.data && r.data.session){
-      if(recovering){ if(window.__lpHide)window.__lpHide(); gate.classList.remove('hide'); setMode('newpass'); window.__bootDone&&window.__bootDone(); return; }
-      afterLogin(r.data.session); return; }
-    recovering=false;
+    if(r.data && r.data.session){ afterLogin(r.data.session); return; }
     var go=null;try{go=sessionStorage.getItem('fin-go');sessionStorage.removeItem('fin-go');}catch(e){}
     if(!go&&!oauthErr&&lsGet('fin-mode')==='guest'){ enterGuest(); return; }
     gate.classList.remove('hide'); window.__bootDone&&window.__bootDone();
     if(go){setMode(go);return;}
-    if(oauthErr){lsSet('fin-askname',null);setMode('login');gmsg('Não foi possível entrar. Tente de novo ou use o e-mail.',false);lsSet('fin-pend',null);return;}
+    if(oauthErr){setMode('login');gmsg('Não foi possível entrar. Tente de novo ou use o e-mail.',false);lsSet('fin-pend',null);return;}
     if(window.__lpShow&&!/type=recovery/.test(location.hash))window.__lpShow();
     var had=false;try{had=Object.keys(localStorage).some(function(k){return /auth-token/.test(k);});}catch(e){}
     if(had)gmsg('Sua sessão expirou. Entre de novo.',false);
