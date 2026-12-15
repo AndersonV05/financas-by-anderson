@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- build: 2026-12-14-v22-pagina-e-login -->
-<script>(function(){var B='v25-20261214';try{if(localStorage.getItem('__bld')===B||sessionStorage.getItem('__bld')===B)return;localStorage.setItem('__bld',B);sessionStorage.setItem('__bld',B);var jobs=[];if('serviceWorker' in navigator)try{jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()})).then(function(){return rs.length})}))}catch(e){}if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)})).then(function(){return ks.length})}));Promise.all(jobs.map(function(j){return j.catch(function(){return 0})})).then(function(n){if(n.some(function(x){return x>0}))location.reload()})}catch(e){}})();</script>
+<script>(function(){var B='v26-20261214';try{if(localStorage.getItem('__bld')===B||sessionStorage.getItem('__bld')===B)return;localStorage.setItem('__bld',B);sessionStorage.setItem('__bld',B);var jobs=[];if('serviceWorker' in navigator)try{jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()})).then(function(){return rs.length})}))}catch(e){}if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)})).then(function(){return ks.length})}));Promise.all(jobs.map(function(j){return j.catch(function(){return 0})})).then(function(n){if(n.some(function(x){return x>0}))location.reload()})}catch(e){}})();</script>
 <script>window.__PALS={
 marinho:{n:'Marinho e ouro',d:'Marinho e ouro antigo',def:'dark',
  dark:{bg:'#13244a',sec:'#f1ece1',secTx:'#13244a',acc:'#b58a45',accTx:'#1b1207',tx:'#f1ece1',mu:'#bcc4d8',sf:'rgba(241,236,225,.07)',ln:'rgba(241,236,225,.15)'},
@@ -1503,8 +1503,13 @@ function hxStrip(){const w=V.acc,t=td(),ym=V.mode==='d'?cur:V.ym,isCur=ym===cur&
  const strip=`<div class="hx-two"><article class="hx-box hx-compact"><div class="hx-bh"><b>Ritmo de gastos</b><small>vs. mês anterior</small></div><div class="hx-line">${paceH}</div></article><article class="hx-box hx-compact"><div class="hx-bh"><b>Parcelas comprometidas</b><small>cartões e empréstimos · próximos 6 meses</small></div>${commit}</article></div>`;
  return strip}
 // Lista unica de proximos pagamentos (usada no Início e na aba Avisos)
-function upList(w){const t=td(),ym=V.mode==='d'?cur:V.ym,yl=V.mode==='t'?rg().y:[ym],
- up=hxBills(items([addM(yl[0],-3),addM(yl[0],-2),addM(yl[0],-1),...yl]).filter(i=>i.p===w&&pOK(i,w,'panel')&&i.k!=='inc'&&!i.paid&&i.cat!=='Dinheiro guardado'&&(isLate(i)||yl.includes(i.date.slice(0,7))||(yl.includes(cur)&&rd(i).slice(0,7)===cur)))).sort((a,b)=>rd(a)<rd(b)?-1:1),wk=dateAdd(t,7),
+function upItems(w){const ym=V.mode==='d'?cur:V.ym,yl=V.mode==='t'?rg().y:[ym];return hxBills(items([addM(yl[0],-3),addM(yl[0],-2),addM(yl[0],-1),...yl]).filter(i=>i.p===w&&pOK(i,w,'panel')&&i.k!=='inc'&&!i.paid&&i.cat!=='Dinheiro guardado'&&(isLate(i)||yl.includes(i.date.slice(0,7))||(yl.includes(cur)&&rd(i).slice(0,7)===cur)))).sort((a,b)=>rd(a)<rd(b)?-1:1);}
+function urgent(w){const wk=dateAdd(td(),7),keep=V.notes,a=AC(w);
+ const pay=upItems(w).filter(i=>isLate(i)||rd(i)<=wk).length;
+ let other=0;try{vNotif();other=V.notes.filter(n=>!(a.read||{})[n.id]).length}catch(e){}V.notes=keep;
+ return pay+other}
+function upList(w){const t=td(),
+ up=upItems(w),wk=dateAdd(t,7),
  grp=[['Atrasados','bad',up.filter(isLate)],['Hoje','ok',up.filter(i=>!isLate(i)&&rd(i)<=t)],['Esta semana','wr',up.filter(i=>!isLate(i)&&rd(i)>t&&rd(i)<=wk)],['Depois','',up.filter(i=>!isLate(i)&&rd(i)>wk)]].filter(g=>g[2].length);
  return grp.length?grp.map(g=>`<div class="hx-grp"><div class="hx-gh ${g[1]}"><b>${g[0]}</b><span>${g[2].length} · ${R(sum(g[2],i=>i.amt))}</span></div>${(V.hxMore&&V.hxMore[g[0]]?g[2]:g[2].slice(0,3)).map(homeRow).join('')}${g[2].length>3&&!(V.hxMore&&V.hxMore[g[0]])?`<button type="button" class="hx-more" data-a="more" data-v="${g[0]}">+ ${g[2].length-3} outros · ver todos</button>`:''}</div>`).join(''):'<div class="empty">Nada pendente. 🎉</div>'}
 const upBox=(w,extra)=>`<article class="hx-box hx-notices"><div class="hx-bh"><b>Avisos</b><small>próximos pagamentos · toque no status para marcar como pago</small></div>${extra||''}${upList(w)}</article>`;
@@ -1513,12 +1518,10 @@ function vHome(){
  vf=i=>pOK(i,w,'panel')?scv(i,w):0,its=items(yl),T=tot(its,w,vf),proj=T.saldo+T.pend-T.ap,mine=its.filter(i=>i.p===w&&pOK(i,w,'panel')),
  mname=V.mode==='t'?r.l:MN[+ym.slice(5)-1],last=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),dn=+t.slice(8),dl=last-dn+1;
  const pct=T.desp?Math.round(T.pg/T.desp*100):0;
- const hero=`<section class="hx-hero"><div class="hx-proj ${proj<0?'is-neg':''}"><small>SALDO PREVISTO · FIM DE ${esc(mname.toUpperCase())}</small><strong data-count="${proj}">${R(proj)}</strong></div><div class="hx-now"><div class="hx-nowh"><div><small>Saldo atual · ${esc(AC().pf.dn||AC().pf.n)}</small><b class="${T.saldo<0?'bad':''}" data-count="${T.saldo}">${R(T.saldo)}</b></div><span class="hx-pct">${pct}% das despesas pagas</span></div><div class="hx-bar"><i style="width:${pct}%"></i></div><div class="hx-stats"><div><small>Entrou</small><b class="ok">${R(T.rec)}</b></div><div><small>A receber</small><b>${R(T.pend)}</b></div><div><small>Saiu</small><b class="bad">${R(T.pg)}</b></div><div><small>A pagar</small><b class="wr">${R(T.ap)}</b></div></div></div></section>`;
+ const hero=`<section class="hx-hero"><div class="hx-proj ${proj<0?'is-neg':''}">${!isCur?`<small>SALDO PREVISTO · FIM DE ${esc(mname.toUpperCase())}</small><strong data-count="${proj}">${R(proj)}</strong>`:proj<0?`<small>FALTAM PARA FECHAR O MÊS</small><strong data-count="${-proj}">${R(-proj)}</strong>`:`<small>PODE GASTAR POR DIA</small><strong data-count="${Math.floor(proj/dl)}">${R(Math.floor(proj/dl))}</strong><span class="hx-days">${dl===1?'último dia do mês':'até o fim do mês · '+dl+' dias'}</span>`}</div><div class="hx-now"><div class="hx-nowh"><div><small>Saldo atual · ${esc(AC().pf.dn||AC().pf.n)}</small><b class="${T.saldo<0?'bad':''}" data-count="${T.saldo}">${R(T.saldo)}</b></div><span class="hx-pct">${pct}% das despesas pagas</span></div><div class="hx-bar"><i style="width:${pct}%"></i></div><div class="hx-stats"><div><small>Entrou</small><b class="ok">${R(T.rec)}</b></div><div><small>A receber</small><b>${R(T.pend)}</b></div><div><small>Saiu</small><b class="bad">${R(T.pg)}</b></div><div><small>A pagar</small><b class="wr">${R(T.ap)}</b></div></div></div></section>`;
  // atenção
- const chips=[],mr=mine.filter(i=>i.k==='inc'&&!i.paid&&i.date<t).length;
- if(mr&&nt(w,'rec'))chips.push(['wr','🔔',pl(mr,'receita não recebida','receitas não recebidas'),'inc']);
- {const NN=AC(w).set.n||{},nd=+NN.soond||3,lim=dateAdd(t,nd);if(NN.incsoon===1){const ni=mine.filter(i=>i.k==='inc'&&!i.paid&&i.date>=t&&i.date<=lim).length;if(ni)chips.push(['ok','💰',`${pl(ni,'receita prevista','receitas previstas')} em até ${nd} dias`,'inc'])}}
- const att=upBox(w,chips.length?`<div class="hx-att" style="margin-bottom:.6rem">${chips.map(c=>`<button type="button" class="hx-chip ${c[0]}" data-a="go" data-v="${c[3]}">${c[1]} ${c[2]}</button>`).join('')}</div>`:'');
+ const nAv=urgent(w);
+ const att=`<button type="button" class="hx-box hx-avres ${nAv?'has':''}" data-a="go" data-v="notif"><span aria-hidden="true">${nAv?'🔔':'✓'}</span><b>${nAv?pl(nAv,'aviso pendente','avisos pendentes'):'Tudo em dia'}</b><i aria-hidden="true">›</i></button>`;
  const recent=hxBills(items([addM(ym,-2),addM(ym,-1),...yl])).filter(i=>i.p===w&&pOK(i,w,'panel')&&i.paid===true).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,5);
  const recentHtml=recent.length?recent.map(homeRow).join(''):'<div class="empty">Nenhuma movimentação recente.</div>';
  const movements=`<article class="hx-box hx-movements"><div class="hx-bh"><b>Movimentações recentes</b><small>Últimos lançamentos</small></div>${recentHtml}</article>`;
@@ -3180,6 +3183,9 @@ body[data-tab=home] #tbBack{display:none!important}
 .hx-ra{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem;flex:none}
 .hx-ra .a{font-size:.95rem}
 .hx-ra .tag{font-size:.68rem!important;padding:.22rem .5rem!important;white-space:nowrap}
+.hx-days{display:block;margin-top:.3rem;font-size:.76rem;font-weight:600;opacity:.75}
+button.hx-avres{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;font:inherit;color:var(--tx);cursor:pointer}
+.hx-avres b{flex:1;font-size:.95rem}.hx-avres i{font-style:normal;font-size:1.4rem;color:var(--mu)}.hx-avres.has{border-color:#b58a45}
 </style>
 
 <style id="fba-phase123-tune">
@@ -3475,18 +3481,6 @@ applySet();bnUI();
   l.querySelectorAll('.pal-card').forEach(function(c){var d=c.querySelector('small');if(d)c.title=d.textContent});
   var on=l.querySelector('.pal-card.on');if(on)l.scrollLeft=on.offsetLeft-l.clientWidth/2+on.offsetWidth/2}
  new MutationObserver(fix).observe(m,{childList:true,subtree:true});fix()})();
-</script>
-
-<script id="desk-v24-js">
-(function(){
- /* PC: clicar na foto/nome abre o menu "Mais" (contas, perfil e tudo), igual ao do celular */
- document.addEventListener('click',function(e){
-  if(innerWidth<900)return;
-  var b=e.target.closest&&e.target.closest('#profileBtn');if(!b)return;
-  var m=document.getElementById('bnm');if(!m)return;
-  e.stopImmediatePropagation();e.preventDefault();m.click()
- },true);
-})();
 </script>
 
 <script id="pdf-v25">
