@@ -1682,20 +1682,20 @@ function vLoans(){const w=V.acc,t=td(),all=S.loans.filter(l=>l.owner===w),fl=V.l
  const act=all.filter(l=>!info(l).done),mo=all.map(l=>{let a=0,o=0;for(let i=0;i<l.n;i++)if(dueOf(l,i).slice(0,7)===V.ym){a+=val(l);if(!l.pd.includes(i))o+=val(l)}return[a,o]});
  const tLeft=sum(all,l=>info(l).left),tPaid=sum(all,l=>info(l).paid),mOpen=sum(mo,x=>x[1]),mAll=sum(mo,x=>x[0]),tLate=sum(all,l=>info(l).late);
  const kp=(l,v,c)=>`<div class="ln-kpi ${c||''}"><small>${l}</small><b data-count="${v}">${R(v)}</b></div>`;
- const kpis=`<div class="ln-kpis">${kp('Restante a pagar',tLeft)}${kp('Já pago',tPaid,'ok')}${kp('Parcelas de '+MN[+V.ym.slice(5)-1].toLowerCase(),mAll)}${kp('Em aberto no mês',mOpen,mOpen?'bad':'ok')}</div>`;
- const chips=[['all','Todos ('+all.length+')'],['act','Em andamento ('+act.length+')'],['done','Quitados ('+(all.length-act.length)+')']];
+ const kpis=`<section class="lx-top"><div><small>Falta pagar</small><b data-count="${tLeft}">${R(tLeft)}</b></div><div><small>Em aberto em ${MN[+V.ym.slice(5)-1].toLowerCase()}</small><b data-count="${mOpen}" class="${mOpen?'bad':'ok'}">${R(mOpen)}</b></div><div class="lx-bar"><i style="width:${tPaid+tLeft?Math.round(tPaid/(tPaid+tLeft)*100):0}%"></i></div><span>${R(tPaid)} já pagos de ${R(tPaid+tLeft)}</span></section>`;const chips=[['all','Todos ('+all.length+')'],['act','Em andamento ('+act.length+')'],['done','Quitados ('+(all.length-act.length)+')']];
  const bar=`<div class="ln-bar"><div class="chips">${chips.map(c=>`<button class="${fl===c[0]?'on':''}" data-a="lnf" data-v="${c[0]}">${c[1]}</button>`).join('')}</div><button class="btn" data-a="al">+ Novo empréstimo</button></div>`;
  let ls=all.filter(l=>fl==='all'||(fl==='act'?!info(l).done:info(l).done));
  ls.sort((a,b)=>{const x=nx(a),y=nx(b);return(x<0)-(y<0)||(x<0?0:(dueOf(a,x)<dueOf(b,y)?-1:1))});
  if(!all.length)return kpis+`<div class="box ln-empty"><span>🏦</span><b>Nenhum empréstimo cadastrado</b><p class="k">Cadastre o valor da parcela, a quantidade e o primeiro vencimento. Você acompanha e marca cada parcela paga aqui.</p><button class="btn" data-a="al">+ Novo empréstimo</button></div>`;
  const card=(l,ix)=>{const f=info(l),cd=S.cards.find(c=>c.id===l.card),cls=f.done?'done':f.late?'late':'',pill=f.done?'✓ Quitado':f.late?'⚠ '+f.late+' em atraso':'● Em dia',
-  op=V.lnx&&V.lnx[l.id]!==undefined?V.lnx[l.id]:all.length===1,end=dueOf(l,l.n-1),nd=f.n>=0?dueOf(l,f.n):null;
+  op=!!(V.lnx&&V.lnx[l.id]),end=dueOf(l,l.n-1),nd=f.n>=0?dueOf(l,f.n):null;
   const grid=[...Array(l.n).keys()].map(i=>{const d=dueOf(l,i),p=l.pd.includes(i),lt=!p&&d<t,isN=!p&&i===f.n&&!lt,st=p?'paid':lt?'late':isN?'next':'',lb=p?'✓ Paga':lt?'Atrasada':isN?'Próxima':'Em aberto';
    return`<button type="button" class="ln-p ${st}${d.slice(0,7)===V.ym?' cur':''}" data-a="tg" data-k="loan" data-id="${l.id}" data-v="${i}" title="${p?'Toque para desmarcar':'Toque para marcar como paga'}"><em>Parcela ${i+1}/${l.n}</em><b>${R(val(l))}</b><em>${fd(d)}</em><span>${lb}</span></button>`}).join('');
-  return`<article class="ln-card ${cls}" style="--i:${ix}"><div class="ln-head"><div class="ln-ring"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15.9155"/><circle class="f" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="${f.pct} 100"/></svg><span>${f.pct}%</span></div><div class="ln-t"><b>🏦 ${esc(l.name)}</b><small>${cd?'💳 '+esc(cd.name)+' · ':''}${f.pd}/${l.n} parcelas pagas${l.obs?' · '+esc(l.obs):''}</small></div><span class="ln-pill">${pill}</span></div>
-  <div class="ln-stats"><div><small>Parcela</small><b>${R(val(l))}</b></div><div><small>Restante</small><b>${R(f.left)}</b></div><div><small>Já pago</small><b>${R(f.paid)}</b></div><div><small>${nd?'Próx. vencimento':'Situação'}</small><b>${nd?fd(nd):'Quitado'}</b></div><div><small>Última parcela</small><b>${MN[+end.slice(5,7)-1].slice(0,3)}/${end.slice(0,4)}</b></div></div>
+  return`<article class="ln-card ${cls}" style="--i:${ix}"><div class="lx-h"><div><b>${esc(l.name)}</b><small>${cd?'💳 '+esc(cd.name)+' · ':''}${l.obs?esc(l.obs):'termina em '+fd(end)}</small></div><span class="ln-pill">${pill}</span></div>
+  <div class="lx-v"><b>${R(val(l))}</b><small>${nd?'vence '+fd(nd):'quitado'}</small><strong>${f.pd}/${l.n} pagas</strong></div>
   <div class="ln-prog"><i style="width:${f.pct}%"></i></div>
-  <div class="ln-act">${f.done?'':`<button class="btn s" data-a="lnn" data-v="${l.id}">Pagar parcela ${f.n+1}</button>`}<button class="btn s g" data-a="lnx" data-v="${l.id}" aria-expanded="${op}">${op?'Ocultar parcelas ▴':'Ver parcelas ▾'}</button><button class="btn s g" data-a="el" data-v="${l.id}">Editar</button></div>
+  <div class="ln-act">${f.done?'':`<button class="btn s" data-a="lnn" data-v="${l.id}">Pagar parcela ${f.n+1}</button>`}<button class="btn s g" data-a="lnx" data-v="${l.id}" aria-expanded="${op}">${op?'Fechar ▴':'Detalhes ▾'}</button></div>
+  ${op?`<div class="lx-d"><span>Restante <b>${R(f.left)}</b></span><span>Já pago <b>${R(f.paid)}</b></span><button class="tag" data-a="el" data-v="${l.id}">Editar</button></div>`:''}
   ${op?`<div class="ln-par"><div class="ln-parh"><span class="k">Toque numa parcela para marcar ou desmarcar como paga</span><span class="chips"><button class="tag" data-a="lnall" data-v="${l.id}">✓ Marcar vencidas como pagas</button><button class="tag" data-a="lnclr" data-v="${l.id}">↺ Limpar</button></span></div><div class="ln-grid">${grid}</div></div>`:''}</article>`};
  return kpis+bar+(ls.length?`<div class="ln-list">${ls.map(card).join('')}</div>`:`<div class="box ln-empty"><span>🎉</span><b>Nada por aqui neste filtro</b></div>`)}
 // ================= ABA: Relatórios =================
@@ -1804,8 +1804,7 @@ function vCpl(){
   const splitRows=dv.slice(0,8).map(i=>`<div class="cpx-row"><span class="cpx-ico">${ct(i.cat,i.p).e}</span><div class="cpx-rm"><b>${esc(i.desc)}</b><small>${D(i.date)} · ${esc(i.cat||'Sem categoria')} · pago por ${pn(i.p)}</small></div><span class="cpx-split">${i.sp}/${100-i.sp}</span><b class="cpx-val">${R(i.amt)}</b><button class="tag ${i.ac?'p':''}" data-a="stl" data-id="${i.id}">${i.ac?'✓ Acertado':'Acertar'}</button></div>`).join('');
   const progress=all.desp?Math.min(100,all.paid/all.desp*100):0;
   const nA=esc(AC('a').pf.dn||AC('a').pf.n),nB=esc(AC('b').pf.dn||AC('b').pf.n);
-  return ctl()+`<section class="cpx-settle ${net?'':'is-even'}"><div><small>ACERTO ENTRE VOCÊS</small>${net?`<h2>${esc(pn(who))} deve <em>${R(Math.abs(net))}</em> a ${esc(pn(who==='a'?'b':'a'))}</h2><p>Para equilibrar as despesas divididas deste período.</p>`:'<h2><em>Tudo em equilíbrio</em></h2><p>Não há valores pendentes de acerto.</p>'}</div><div class="cpx-sfoot"><span>Dividido <b>${R(totalShared)}</b></span><span>Em aberto <b>${R(openShared)}</b></span></div></section>
-  <section class="cpx-strip">${[['Saldo combinado',all.saldo,'',all.saldo<0?'bad':'ok'],['Receitas recebidas',all.rec,duo(A.rec,B.rec),'ok'],['Despesas comuns',all.desp,duo(A.desp,B.desp),''],['Compras no cartão',all.cd,duo(A.cd,B.cd),'']].map(x=>`<div class="cpx-kpi"><small>${x[0]}</small><b class="${x[3]}">${R(x[1])}</b>${x[2]}</div>`).join('')}</section>
+  return ctl()+`<section class="cx-top"><small>Acerto entre vocês</small>${net?`<h2>${esc(pn(who))} deve <em>${R(Math.abs(net))}</em> a ${esc(pn(who==='a'?'b':'a'))}</h2>`:'<h2><em>✓ Tudo em equilíbrio</em></h2>'}<div class="cx-row"><span>Saldo dos dois <b class="${all.saldo<0?'bad':'ok'}">${R(all.saldo)}</b></span><span>Despesas divididas <b>${R(totalShared)}</b></span><span>Falta acertar <b>${R(openShared)}</b></span></div></section>
   <div class="cpx-people">${personCard('a',A)}${personCard('b',B)}</div>
   <section class="cpx-list"><div class="cpx-lh"><h3>Despesas divididas</h3><span>${dv.length} registro${dv.length===1?'':'s'}</span></div>${splitRows||'<div class="cpx-empty">Nenhuma despesa dividida neste período. Ao registrar uma despesa, escolha “Dividir com o casal”.</div>'}</section>`;
 }
@@ -2254,7 +2253,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
 #landing .lp-dl.done{background:#1f6b4a}
 #landing .lp-web{display:block;margin:10px auto 0;border:0;background:none;color:var(--ink2);font-size:.84rem;text-decoration:underline;text-underline-offset:3px}
 #landing .lp-phone{justify-self:center;width:min(280px,72vw);aspect-ratio:390/700;border-radius:36px;padding:8px;background:var(--ink);box-shadow:0 30px 60px -30px #13244a80}
-#landing .lp-phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:29px;display:block;background:#0b1630}
+#landing .lp-phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:29px;display:block;background:#f0ece2}
 #landing .lp-sec{padding:48px 0;border-top:1px solid var(--line)}
 #landing .lp-feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:22px}
 #landing .lp-feat{display:flex;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
@@ -2313,7 +2312,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
   +[['android','Android'],['ios','iPhone'],['pc','Computador']].map(function(d){return '<button type="button" role="tab" data-dev="'+d[0]+'">'+d[1]+'</button>';}).join('')
   +'</div><ol id="lpSteps"></ol><button type="button" class="lp-dl" data-lp="install">'+ICON_DL+'<span></span></button>'
   +'<button type="button" class="lp-web" data-lp="login">Usar direto pelo navegador</button></div>'
-  +'</div><div class="lp-phone"><img src="landing/app-inicio.webp" alt="Tela inicial do app"></div></div></section>'
+  +'</div><div class="lp-phone"><img src="landing/app-inicio.webp?v=2" alt="Tela inicial do app"></div></div></section>'
   +'<section class="lp-sec"><div class="lp-wrap"><h2>O que o app faz</h2><div class="lp-feats">'
   +feat('M4 17l5-6 4 3 7-9M15 5h5v5','Saldo previsto','Já conta o que ainda vai entrar e sair.')
   +feat('M3 6h18v12H3zM3 10h18','Cartões e faturas','Limite disponível e parcelas de cada cartão.')
@@ -2324,7 +2323,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
   +'</div></div></section>'
   +'<section class="lp-sec lp-inside"><div class="lp-wrap"><div><h2>Por dentro do app</h2><p>Escolha uma tela para ver.</p><div class="lp-views" role="tablist">'
   +VIEWS.map(function(v,i){return '<button type="button" role="tab" data-view="'+i+'" aria-selected="'+(!i)+'"><b>'+v[1]+'</b><span>'+v[2]+'</span></button>';}).join('')
-  +'</div></div><div class="lp-phone"><img id="lpView" src="landing/app-inicio.webp" alt="Tela Início do app" loading="lazy"></div></div></section>'
+  +'</div></div><div class="lp-phone"><img id="lpView" src="landing/app-inicio.webp?v=2" alt="Tela Início do app" loading="lazy"></div></div></section>'
   +'</main><footer><div class="lp-wrap"><span>© '+new Date().getFullYear()+' Finanças By Anderson</span><span><button type="button" data-legal="privacy">Política de privacidade</button><button type="button" data-legal="terms">Termos de uso</button></span></div></footer>';
   document.body.appendChild(lp);
 
@@ -2351,7 +2350,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
   lp.addEventListener('click',function(e){
     var d=e.target.closest('[data-dev]');if(d){setDev(d.dataset.dev);return;}
     var v=e.target.closest('[data-view]');
-    if(v){var i=+v.dataset.view,img=lp.querySelector('#lpView');img.src='landing/'+VIEWS[i][0]+'.webp';img.alt='Tela '+VIEWS[i][1]+' do app';
+    if(v){var i=+v.dataset.view,img=lp.querySelector('#lpView');img.src='landing/'+VIEWS[i][0]+'.webp?v=2';img.alt='Tela '+VIEWS[i][1]+' do app';
       lp.querySelectorAll('[data-view]').forEach(function(x){x.setAttribute('aria-selected',String(x===v));});return;}
     var b=e.target.closest('[data-lp]');if(!b)return;var a=b.dataset.lp;
     if(a==='install'){install();return;}
@@ -2388,6 +2387,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
 })();
 </script>
 
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
@@ -2683,6 +2683,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
 
   async function loadAll(){
     var firstTime=false;
+    var shareReq=sb.rpc('my_share_state').then(function(x){return x},function(){return {}});
     var mine=await sb.from('user_data').select('doc').eq('user_id',ME).maybeSingle();
     if(mine.error){ throw mine.error; }
     if(mine.data && mine.data.doc && mine.data.doc.a){ applyMine(mine.data.doc); }
@@ -2692,15 +2693,15 @@ html.lp-on,html.lp-on body{overflow:hidden}
       await pushMine(true);
       await importGuest();
     }
-    await loadPartner();
+    await loadPartner(shareReq);
     S.peopleByOwner=S.peopleByOwner||{};S.people=(S.peopleByOwner[V.acc]||S.peopleByOwner.a||S.people||[]).map(function(p){return Object.assign({},p,{showByOwner:Object.assign({},p.showByOwner||{})})});
     cacheLocal();
   }
   function cacheLocal(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
-  async function loadPartner(){
+  async function loadPartner(req){
     hasPartner=false; PARTNER=null;
     try{
-      var st=await sb.rpc('my_share_state'); SHARE_STATE=st.data||{};
+      var st=await (req||sb.rpc('my_share_state')); SHARE_STATE=st.data||{};
       if(SHARE_STATE.partner){
         PARTNER=SHARE_STATE.partner.id; hasPartner=true;
         var pd=await sb.from('user_data').select('doc').eq('user_id',PARTNER).maybeSingle();
@@ -3388,6 +3389,25 @@ body[data-tab=goal] .gl-card{padding:0!important;overflow:hidden;border-radius:2
 .mt-body{padding:1.1rem 1.5rem 1.3rem}
 .mt-body .gl-st{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.8rem 0 1rem}
 .mt-body .gl-st>div{background:color-mix(in srgb,var(--tx) 6%,transparent);border-radius:12px;padding:.7rem .8rem}
+/* ===== Desfazer acima da barra ===== */
+#toasts{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;z-index:10000!important}
+#toasts .toast2{pointer-events:auto}
+/* ===== Empréstimo e Compartilhado ===== */
+body[data-tab=loans] #main,body[data-tab=cpl] #main{max-width:1000px!important;margin-inline:auto!important;padding-bottom:110px}
+.lx-top,.cx-top{background:var(--psec,#13244a);color:var(--psecTx,#fff);border-radius:20px;padding:1.2rem 1.4rem;margin-bottom:.9rem}
+.lx-top{display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem}
+.lx-top small,.cx-top small,.lx-top span,.cx-row span{opacity:.78;font-size:.8rem}
+.lx-top b{display:block;font-size:1.7rem}.lx-top>div:nth-child(2){text-align:right}.lx-top b.bad,.lx-top b.ok{color:inherit}
+.lx-bar{grid-column:1/-1;height:10px;background:#ffffff2e;border-radius:99px;overflow:hidden}.lx-bar i{display:block;height:100%;background:var(--accent)}
+.lx-top>span{grid-column:1/-1}
+body[data-tab=loans] .ln-list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:.8rem;align-items:start}
+body[data-tab=loans] .ln-card{padding:1rem 1.1rem!important;margin:0!important}
+.lx-h{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem}.lx-h b{font-size:1.05rem}.lx-h small{display:block;color:var(--mu);font-size:.76rem}
+.lx-v{display:flex;align-items:baseline;gap:.5rem;margin:.7rem 0 .45rem}.lx-v{flex-wrap:wrap}.lx-v b{font-size:1.45rem;white-space:nowrap}.lx-v small{color:var(--mu)}.lx-v strong{margin-left:auto;font-size:.85rem}
+.lx-d{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:.8rem;font-size:.82rem}.lx-d .tag{margin-left:auto}
+.cx-top h2{margin:.25rem 0 .8rem;color:inherit;font-size:1.4rem}.cx-top em{font-style:normal;color:inherit}
+.cx-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;border-top:1px solid #ffffff2b;padding-top:.7rem}.cx-row b{display:block;font-size:1.05rem;color:var(--psecTx,#fff)}
+@media(max-width:620px){body[data-tab=loans] .ln-par [class*=grid]{grid-template-columns:repeat(3,minmax(0,1fr))!important}.lx-top b{font-size:1.35rem}.cx-row b{font-size:.9rem}}
 </style>
 <script id="v20js">
 (function(){
