@@ -1718,9 +1718,9 @@ function vRep(){
  const strip=`<section class="rpx-strip">${kp('Receitas',T.rec+T.pend,P&&P.rec+P.pend,true,'rep-good')}${kp('Despesas',paidExpenses,prevPaidExpenses,false)}${kp('Compras no cartão',T.cd,P&&P.cd,false)}${kp('Empréstimos',T.ln,P&&P.ln,false,'wr')}${kp('Dívidas totais',debts,prevDebts,false,debts?'bad':'ok')}${kp('Saldo do período',T.saldo,P&&P.saldo,true,T.saldo<0?'bad':'ok')}</section>`;
  // categorias com % e "Outras"
  const cm={};its.filter(i=>i.k!=='inc'&&i.cat!=='Dinheiro guardado').forEach(i=>{const v=cv(i);if(v)cm[i.cat]=(cm[i.cat]||0)+v});
- const ce=Object.entries(cm).sort((a,b)=>b[1]-a[1]),tc=sum(ce,x=>x[1]),rows=ce.slice(0,6).map(([n,v])=>({l:ct(n,s).e+' '+esc(n),v,c:ct(n,s).c,k:n}));
- if(ce.length>6)rows.push({l:'📦 Outras ('+(ce.length-6)+')',v:sum(ce.slice(6),x=>x[1]),c:'#94a3b8'});
- const mxc=Math.max(1,...rows.map(x=>x.v)),catHtml=rows.length?rows.map(x=>`<div class="br"${x.k?` data-a="gc" data-v="${esc(x.k)}" style="cursor:pointer" title="Ver despesas desta categoria"`:''}><span>${x.l}</span><div><i style="width:${x.v/mxc*100}%;background:${x.c}"></i></div><b>${R(x.v)} · ${tc?Math.round(x.v/tc*100):0}%</b></div>`).join(''):'<div class="k">Sem dados no período.</div>';
+ const ce=Object.entries(cm).sort((a,b)=>b[1]-a[1]),tc=sum(ce,x=>x[1]),rows=ce.map(([n,v],ix)=>({l:ct(n,s).e+' '+esc(n),v,c:ct(n,s).c,k:n,x:ix>=6}));
+ if(ce.length>6)rows.push({l:'📦 Outras ('+(ce.length-6)+')',v:sum(ce.slice(6),x=>x[1]),c:'#94a3b8',o:1});
+ const mxc=Math.max(1,...rows.map(x=>x.v)),catHtml=rows.length?rows.map(x=>`<div class="br"${x.x?` data-x="${x.v}" hidden`:''}${x.o?` data-o="${mxc}" data-t="${tc}"`:''}${x.k?` data-a="gc" data-v="${esc(x.k)}" style="cursor:pointer" title="Ver despesas desta categoria"`:''}><span>${x.l}</span><div><i style="width:${x.v/mxc*100}%;background:${x.c}"></i></div><b>${R(x.v)} · ${tc?Math.round(x.v/tc*100):0}%</b></div>`).join(''):'<div class="k">Sem dados no período.</div>';
  window.__repPdf={l:r.l,kpis:[['Receitas',T.rec+T.pend],['Despesas',paidExpenses],['Compras no cartão',T.cd],['Empréstimos',T.ln],['Dívidas totais',debts],['Saldo do período',T.saldo]],cats:ce,tc:tc,totOp:totOp};
  // evolução com valores, saldo e 6/12 meses
  const N=V.repN===12?12:6,ms=[...Array(N).keys()].map(k=>addM(V.ym,k-N+1)),d=ms.map(m=>{const t=tot(items([m]),s,cv);return[t.rec,t.pg]}),sal=d.map(x=>x[0]-x[1]),
@@ -3036,8 +3036,8 @@ body[data-tab=home] #tbBack{display:none!important}
 })();
 </script>
 <style id="gasto-rapido">
-#gr-fab{position:fixed;z-index:90;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#111;font-size:1.2rem;box-shadow:0 6px 18px #0005;cursor:grab;touch-action:none;left:0;top:0;transition:scale .18s;will-change:transform;user-select:none;-webkit-user-select:none}
-#gr-fab[hidden]{display:none}#gr-fab.drag{cursor:grabbing;scale:1.15}
+#gr-fab{position:fixed;z-index:90;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#111;font-size:1.2rem;box-shadow:0 6px 18px #0005;cursor:grab;touch-action:none;left:0;top:0;transition:scale .18s;will-change:translate;user-select:none;-webkit-user-select:none}
+#gr-fab[hidden]{display:none}.rpx-two .br[hidden]{display:none!important}#gr-fab.drag{cursor:grabbing;scale:1.15}
 #gr-dlg{border:1px solid var(--ln);border-radius:20px;background:var(--bg);color:var(--tx);width:min(92vw,360px);padding:1.1rem}
 #gr-dlg::backdrop{background:#0007}#gr-dlg[open]{animation:grin .22s ease-out}
 @keyframes grin{from{opacity:0;transform:translateY(16px) scale(.96)}}
@@ -3057,7 +3057,7 @@ body[data-tab=home] #tbBack{display:none!important}
   const tb=document.querySelector('.tb'),bn=document.getElementById('bnav'),nr=bn&&bn.getBoundingClientRect(),w=document.documentElement.clientWidth;
   return{l:8,r:w-52,t:Math.max(8,tb?tb.getBoundingClientRect().bottom+8:8),b:(nr&&nr.height?nr.top:innerHeight)-54};
  }
- const move=()=>{fab.style.transform=`translate3d(${x}px,${y}px,0)`};
+ const move=()=>{fab.style.translate=`${x}px ${y}px`};
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  function keep(){const L=limits();pos={x:x/(L.r||1),y:y/innerHeight};try{localStorage.setItem('gr-pos',JSON.stringify(pos))}catch(e){}}
  function place(){
@@ -3104,6 +3104,19 @@ body[data-tab=home] #tbBack{display:none!important}
  }
  const d0=draw;draw=function(){d0.apply(this,arguments);place()};
  addEventListener('resize',place);setInterval(()=>{if(!start)place()},800);
+ /* relatório: mostra mais categorias até alinhar com "Evolução mensal" */
+ function fill(){
+  if(V.tab!=='rep')return;const two=main.querySelector('.rpx-two');if(!two||two.children.length<2)return;
+  const [a,b]=two.children,o=a.querySelector('.br[data-o]');if(!o)return;
+  const extra=[...a.querySelectorAll('.br[data-x]')];extra.forEach(e=>e.hidden=true);o.hidden=false;
+  const set=()=>{const rest=extra.filter(e=>e.hidden),v=rest.reduce((t,e)=>t+ +e.dataset.x,0);o.hidden=!rest.length;
+   o.querySelector('span').textContent='📦 Outras ('+rest.length+')';o.querySelector('i').style.width=Math.min(100,v/o.dataset.o*100)+'%';o.querySelector('b').textContent=R(v)+' · '+Math.round(v/o.dataset.t*100)+'%'};
+  set();if(Math.abs(a.offsetTop-b.offsetTop)>4)return;
+  two.style.alignItems='start';const max=b.offsetHeight;
+  for(const e of extra){e.hidden=false;set();if(a.offsetHeight>max){e.hidden=true;set();break}}
+  two.style.alignItems='';
+ }
+ const d1=draw;draw=function(){d1.apply(this,arguments);fill()};addEventListener('resize',fill);
  /* menu de baixo: desliza só entre abas vizinhas */
  const ORDER=['home','cards','cal','rep'];let from=null;
  document.addEventListener('click',e=>{if(e.target.closest('.bnav [data-bn]'))from=V.tab},true);
