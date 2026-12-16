@@ -3029,6 +3029,75 @@ body[data-tab=home] #tbBack{display:none!important}
   tb.insertBefore(b,mo);
 })();
 </script>
+<style id="gasto-rapido">
+#gr-fab{position:fixed;z-index:90;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#111;font-size:1.2rem;box-shadow:0 6px 18px #0005;cursor:grab;touch-action:none;transition:transform .15s}
+#gr-fab[hidden]{display:none}#gr-fab.drag{cursor:grabbing;transform:scale(1.15)}
+#gr-dlg{border:1px solid var(--ln);border-radius:20px;background:var(--bg);color:var(--tx);width:min(92vw,360px);padding:1.1rem}
+#gr-dlg::backdrop{background:#0007}#gr-dlg[open]{animation:grin .22s ease-out}
+@keyframes grin{from{opacity:0;transform:translateY(16px) scale(.96)}}
+#gr-dlg input{width:100%;box-sizing:border-box;margin:.35rem 0;padding:.7rem .8rem;border-radius:12px;border:1px solid var(--ln);background:var(--s2);color:var(--tx);font:inherit}
+#gr-val{font-size:1.7rem!important;font-weight:800}
+.gr-cats{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0;max-height:130px;overflow:auto}.gr-cats button.on{background:var(--accent);color:#111}
+.gr-act{display:flex;gap:.5rem;justify-content:space-between;margin-top:.6rem}
+.mt-pulse{animation:mtp .7s ease-out}@keyframes mtp{30%{transform:scale(.985);box-shadow:0 0 0 4px var(--accent)}}
+</style>
+<script>
+(function(){
+ const fab=document.createElement('button');fab.id='gr-fab';fab.type='button';fab.textContent='⚡';fab.hidden=true;fab.title='Gasto rápido';fab.setAttribute('aria-label','Gasto rápido');document.body.append(fab);
+ const dlg=document.createElement('dialog');dlg.id='gr-dlg';document.body.append(dlg);
+ let pos=null;try{pos=JSON.parse(localStorage.getItem('gr-pos'))}catch(e){}
+ function place(){
+  const g=document.getElementById('gate'),lp=document.getElementById('landing');
+  fab.hidden=!(['home','exp'].includes(V.tab)&&(!g||g.classList.contains('hide'))&&(!lp||lp.hidden));
+  if(fab.hidden)return;
+  const tb=document.querySelector('.tb'),bn=document.getElementById('bnm'),nav=bn&&bn.parentElement;
+  const top=Math.max(8,tb?tb.getBoundingClientRect().bottom+8:8),nr=nav&&nav.getBoundingClientRect();
+  const bottom=(nr&&nr.height?nr.top:innerHeight)-54;
+  const p=pos||{x:1,y:1};
+  fab.style.left=Math.min(innerWidth-52,Math.max(8,p.x*(innerWidth-52)))+'px';
+  fab.style.top=Math.min(bottom,Math.max(top,p.y*innerHeight))+'px';
+ }
+ let start=null,moved=false;
+ fab.onpointerdown=e=>{start={x:e.clientX,y:e.clientY,l:fab.offsetLeft,t:fab.offsetTop};moved=false;fab.setPointerCapture(e.pointerId)};
+ fab.onpointermove=e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;fab.classList.add('drag');
+  pos={x:(start.l+dx)/(innerWidth-52),y:(start.t+dy)/innerHeight};place()};
+ fab.onpointerup=fab.onpointercancel=()=>{start=null;fab.classList.remove('drag');if(moved){pos={x:fab.offsetLeft/(innerWidth-52),y:fab.offsetTop/innerHeight};try{localStorage.setItem('gr-pos',JSON.stringify(pos))}catch(e){}}};
+ fab.onclick=()=>{if(moved){moved=false;return}open()};
+ function open(){
+  const cats=AC().cats.filter(c=>c.on!==0);let cat='';
+  dlg.innerHTML=`<b>⚡ Gasto rápido</b><input id="gr-val" inputmode="decimal" placeholder="R$ 0,00" aria-label="Valor"><input id="gr-desc" placeholder="O que foi? (opcional)" aria-label="Descrição"><div class="gr-cats">${cats.map(c=>`<button type="button" class="tag" data-c="${esc(c.n)}">${c.e} ${esc(c.n)}</button>`).join('')}</div><small class="k">Hoje · já pago · só seu</small><div class="gr-act"><button type="button" class="btn g s" id="gr-more">Mais detalhes</button><button type="button" class="btn" id="gr-ok">Salvar</button></div>`;
+  dlg.querySelector('.gr-cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;dlg.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))};
+  dlg.querySelector('#gr-more').onclick=()=>{dlg.close();txForm('exp',{})};
+  const ok=()=>{
+   let v=dlg.querySelector('#gr-val').value.replace(/[^\d.,]/g,'');v=v.includes(',')?v.replace(/\./g,'').replace(',','.'):v;
+   const amount=Math.round(parseFloat(v)*100);if(!(amount>0)){toast('Valor inválido');return}
+   const c=cat||(cats.find(x=>x.n==='Outros')||cats[0]||{n:'Outros'}).n;
+   const last=[...S.tx].reverse().find(x=>x.owner===V.acc&&x.kind==='exp'&&x.pay),d=td();
+   addTx('exp',{desc:dlg.querySelector('#gr-desc').value.trim()||c,amount,date:d,due:d,cat:c,person:'eu',pay:last?last.pay:(PAYO().find(o=>/pix/i.test(o[0]))||PAYO()[0])[0],shr:'',status:'paid',obs:''});
+   const id=S.tx[S.tx.length-1].id;save();dlg.close();draw();
+   toast('Gasto salvo',()=>{S.tx=S.tx.filter(x=>x.id!==id);save();draw()});
+  };
+  dlg.querySelector('#gr-ok').onclick=ok;dlg.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();ok()}};
+  dlg.onclick=e=>{if(e.target===dlg)dlg.close()};dlg.showModal();dlg.querySelector('#gr-val').focus();
+ }
+ const d0=draw;draw=function(){d0.apply(this,arguments);place()};
+ addEventListener('resize',place);setInterval(()=>{if(!start)place()},800);
+ /* Desfazer na aba Metas: valores e barras voltam contando, sem piscar */
+ const t0=toast,Q='.mt-val b,.mt-head b',B='.mt-bar i';
+ toast=function(msg,undo){
+  if(typeof undo!=='function')return t0(msg,undo);
+  return t0(msg,()=>{
+   if(V.tab!=='goal'||matchMedia('(prefers-reduced-motion:reduce)').matches)return undo();
+   const num=e=>+e.textContent.replace(/[^\d]/g,''),vals=[...main.querySelectorAll(Q)].map(num),bars=[...main.querySelectorAll(B)].map(e=>e.style.width);
+   anim=0;undo();anim=0;document.querySelectorAll('.ghost').forEach(g=>g.remove());main.classList.remove('fx','gr');
+   main.querySelectorAll(B).forEach((e,i)=>bars[i]&&e.animate([{width:bars[i]},{width:e.style.width}],{duration:700,easing:'ease-out'}));
+   main.querySelectorAll(Q).forEach((e,i)=>{const a=vals[i],z=num(e);if(a===undefined||a===z)return;const s=performance.now(),end=R(z);
+    const step=n=>{const k=Math.min(1,(n-s)/700);e.textContent=k<1?R(Math.round(a+(z-a)*(1-(1-k)**3))):end;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+    const card=e.closest('.gl-card');if(card)card.classList.add('mt-pulse')});
+  });
+ };
+})();
+</script>
 </body></html>
 
 <style>
