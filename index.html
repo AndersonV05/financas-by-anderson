@@ -3382,6 +3382,22 @@ dialog,.bd-actions,.bd-dialog{background:var(--bg)!important;color:var(--tx)}
 #acctDlg small,#acctDlg p{color:var(--mu)!important}#acctDlg .msg.err{color:var(--bad)!important}
 #acctBtn{color:var(--tx)!important}
 </style>
+<style id="ajustes-v25">
+/* Início no PC: coluna central, como no celular */
+@media(min-width:900px){
+ body[data-tab=home] #main{max-width:600px!important;margin-inline:auto!important}
+ body[data-tab=home] .qa{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}
+}
+/* Modo claro: contornos e barras visíveis */
+:root[data-theme=light] .picons i.is-paid{color:#087a55!important;background:#d5f3e6!important;border:1.5px solid #0f9d6a!important}
+:root[data-theme=light] .picons i.is-pending{color:#475569!important;background:#fff!important;border:1.5px solid #8793a8!important}
+:root[data-theme=light] :is(.br div,.wcx-bar,.rpx-fb,.cv-progress>i,.hx-bar,.hx-mb,.rep-progress,.txbar,.bar2,.cp-progress){background:#cfd6e3!important}
+:root[data-theme=light] .pdots i:not(.on){background:#cfd6e3!important;border-color:#8793a8!important}
+:root[data-theme=light] :is(.wcx,.wcx-top,.wcx-stats>div,.wcx-btn:not(.is-pay),.box,.rpx-box,.hx-box){border:1px solid #bcc5d6!important}
+:root[data-theme=light] .wcx-stats>div{background:#f3f5f9!important}
+:root[data-theme=light] :is(.wcx-kpi+.wcx-kpi,.wcx-dates){border-color:#bcc5d6!important}
+:root[data-theme=light] .wcx.is-selected{border-color:var(--accent)!important}
+</style>
 <script id="v20js">
 (function(){
 const P=window.__PALS;if(!P)return;
