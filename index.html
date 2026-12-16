@@ -1751,7 +1751,7 @@ function vNotif(){const t=td(),w=V.acc,r=rg(),a=AC(),pk=r.y.join();a.read=a.read
  const body=view==='rd'?(Rd.length?`<div class="alc-wrap">${Rd.map(n=>card(n,1)).join('')}</div>`:'<div class="box alok"><div class="aok">📭</div><div><b>Histórico vazio</b><div class="k">As notificações lidas aparecem aqui.</div></div></div>'):(U.length?`<div class="alc-wrap">${U.map(n=>card(n,0)).join('')}</div>`:'<div class="box alok"><div class="aok">✅</div><div><b>Tudo sob controle</b><div class="k">Nenhuma notificação pendente neste período. 🎉</div></div></div>');
  const due=upItems(w),late=due.filter(isLate),wk=due.filter(i=>!isLate(i)&&rd(i)<=dateAdd(t,7));
  const kp=(l,v,d,c)=>`<div class="av-kp ${c}"><small>${l}</small><b>${v}</b><span>${d}</span></div>`;
- return `<div class="av"><div class="av-top">${kp('Total a pagar',R(sum(due,i=>i.amt)),pl(due.length,'conta','contas')+' · '+r.l,'main')}${kp('Atrasadas',late.length,R(sum(late,i=>i.amt)),late.length?'bad':'ok')}${kp('Próximos 7 dias',wk.length,R(sum(wk,i=>i.amt)),wk.length?'wr':'ok')}</div>`+upBox(w)+(vis.length?`<div class="av-h"><h3>Alertas</h3>${view==='pend'&&U.length>1?'<button class="btn g s" data-a="rda">✓ Marcar todos como lidos</button>':''}</div>`+seg2+body:'')+'</div>'}
+ return `<div class="avisos"><div class="av-top">${kp('Total a pagar',R(sum(due,i=>i.amt)),pl(due.length,'conta','contas')+' · '+r.l,'main')}${kp('Atrasadas',late.length,R(sum(late,i=>i.amt)),late.length?'bad':'ok')}${kp('Próximos 7 dias',wk.length,R(sum(wk,i=>i.amt)),wk.length?'wr':'ok')}</div>`+upBox(w)+(vis.length?`<div class="av-h"><h3>Alertas</h3>${view==='pend'&&U.length>1?'<button class="btn g s" data-a="rda">✓ Marcar todos como lidos</button>':''}</div>`+seg2+body:'')+'</div>'}
 const mine=()=>{const w=V.acc,o={v:2,who:w,a:AC()};['tx','cards','buys','loans'].forEach(n=>o[n]=S[n].filter(x=>x.owner===w));return o};
 const SUG={'Alimentação':'🍔🍕🍟🌭🌮🌯🥪🍗🍖🍳🥗🍎🍌🍓🍰☕🥤',Transporte:'🚗🚕🚌🚎🏍️🛵🚲✈️🚆🚇🚢',Casa:'🏠🏡🏢🛋️🛏️🚿🛁🪑🧹🧺💡🔑','Saúde':'💊🏥❤️🩺🩹🚑',Faculdade:'🎓📚📖📝🖊️💻🏫',Cursos:'🎓📚📖📝🖊️💻🏫',Lazer:'🎮🎬🎵🎸🎯🎨🎉',Compras:'🛍️🛒👕👟🎁📦',Viagem:'✈️🚗🧳🗺️🏨🚢',Academia:'🏋️💪🏃🚴🏊','Animais de estimação':'🐶🐱🐹🐰🐦🐠🐾'};
 const PSUG={Dinheiro:'💵💶💷💴🪙💰',PIX:'📱💸⚡🔄💰','Crédito':'💳💰🪪','Débito':'🏦💳💰',Boleto:'🧾📄💰'};
@@ -1828,14 +1828,14 @@ function vGoal(){const a=AC(),g=a.goals=a.goals||[],fl=V.gf||'all',fd=d=>d.slice
   else if(x.date){if(c.mo){if(c.dm-c.n>=0){bd=['ok','No prazo'];tn='';note=(c.dm-c.n>0?`✓ ${pl(c.dm-c.n,'mês','meses')} de folga`:'✓ Fecha em cima do prazo')+` · conclui em ${ends(c.n)}`}else{bd=['bad','Atrasada'];tn='bad';note=`⚠️ ${pl(c.n-c.dm,'mês','meses')} após o prazo · precisaria de ${R(c.need)}/mês`}}else{bd=['wr','Sem aporte'];tn='wr';note=c.need?`Para cumprir o prazo: ${R(c.need)}/mês`:'Defina um aporte para projetar.'}}
   else if(c.mo){bd=['',c.n+(c.n===1?' mês':' meses')];note=`Com ${R(c.mo)}/mês, conclui em ${ends(c.n)}`}else{bd=['wr','Sem aporte'];tn='wr';note='Defina um aporte mensal para projetar o prazo.'}
   const op=V.gx&&V.gx[x.id],H=x.hist||[],h=H.map((e,i)=>[e,i]).reverse(),ini=(+x.saved||0)-sum(H,e=>e.v),st=[['Aporte mensal',c.mo?R(c.mo):'—'],['Previsão',c.done?'Concluída':c.mo?sh(c.n):'—'],['Prazo',x.date?fd(x.date):'Sem prazo']];
-  return`<article class="gl-card${c.done?' done':''}" style="--i:${Math.min(ix,8)};--gc:${c.done?'var(--ok)':tn==='bad'?'var(--bad)':tn==='wr'?'var(--wr)':'var(--c1)'}"><div class="gl-h"><span class="gl-e">${esc(x.e||'🎯')}</span><div class="gl-n"><b>${esc(x.name)}</b><small>${c.done?'Objetivo alcançado':'Em andamento'}</small></div><span class="ln-pill gl-b">${bd[1]}</span></div>
+  return`<article class="gl-card${c.done?' done':''}" style="--i:${Math.min(ix,8)};--gc:${c.done?'var(--ok)':tn==='bad'?'var(--bad)':tn==='wr'?'var(--wr)':'var(--c1)'}"><div class="mt-hero"><div class="gl-h"><span class="gl-e">${esc(x.e||'🎯')}</span><div class="gl-n"><b>${esc(x.name)}</b><small>${c.done?'Objetivo alcançado':'Em andamento'}</small></div><span class="ln-pill gl-b">${bd[1]}</span></div>
   <div class="mt-val"><b>${R(c.sv)}</b><small>de ${R(c.tgt)}</small><strong>${Math.round(c.q)}%</strong></div>
   <div class="mt-bar"><i style="width:${c.q}%"></i></div><div class="mt-left">${c.done?'Objetivo completo':'Faltam '+R(c.left)}</div>
-  <p class="gl-note">${note}</p><div class="gl-st">${st.map(s=>`<div><small>${s[0]}</small><b>${s[1]}</b></div>`).join('')}</div>
+  </div><div class="mt-body"><p class="gl-note">${note}</p><div class="gl-st">${st.map(s=>`<div><small>${s[0]}</small><b>${s[1]}</b></div>`).join('')}</div>
   <div class="gl-q">${c.done?'':`<button type="button" class="btn s" data-a="gd" data-v="${x.id}">+ Aportar</button>${[5000,10000,50000].map(v=>`<button type="button" class="tag" data-a="gq" data-v="${x.id}" data-k="${v}" title="Aportar ${R(v)}">+${v/100}</button>`).join('')}`}<button type="button" class="tag mt-out" data-a="gw" data-v="${x.id}">− Retirar</button></div>
   <div class="gl-act"><button type="button" class="tag" data-a="gx" data-v="${x.id}" aria-expanded="${!!op}">Histórico (${(x.hist||[]).length}) ${op?'▴':'▾'}</button><button type="button" class="tag" data-a="gfx" data-v="${x.id}">Aporte fixo</button><button type="button" class="tag" data-a="ge" data-v="${x.id}">Editar</button></div>
-  ${op?`<div class="gl-hist">${h.length||ini>0?`<div class="gl-hl">${h.map(([e,i])=>`<div class="gl-hr"><span>${fd(e.d)}</span><b class="${e.v<0?'bad':'ok'}">${e.v<0?'−':'+'} ${R(Math.abs(e.v))}</b><button type="button" class="gl-x" data-a="gdel" data-v="${x.id}" data-k="${i}" aria-label="Remover lançamento" title="Remover">✕</button></div>`).join('')}${ini>0?`<div class="gl-hr"><span>Saldo anterior</span><b>${R(ini)}</b><i></i></div>`:''}</div>`:'<small class="k">Nenhum lançamento ainda.</small>'}</div>`:''}</article>`};
- return top+bar+(rows.length?`<div class="gl-grid${rows.length===1?' one':''}">${rows.map(card).join('')}</div>`:`<div class="box xt-empty"><span>🎉</span><b>Nada por aqui neste filtro</b></div>`)}
+  ${op?`<div class="gl-hist">${h.length||ini>0?`<div class="gl-hl">${h.map(([e,i])=>`<div class="gl-hr"><span>${fd(e.d)}</span><b class="${e.v<0?'bad':'ok'}">${e.v<0?'−':'+'} ${R(Math.abs(e.v))}</b><button type="button" class="gl-x" data-a="gdel" data-v="${x.id}" data-k="${i}" aria-label="Remover lançamento" title="Remover">✕</button></div>`).join('')}${ini>0?`<div class="gl-hr"><span>Saldo anterior</span><b>${R(ini)}</b><i></i></div>`:''}</div>`:'<small class="k">Nenhum lançamento ainda.</small>'}</div>`:''}</div></article>`};
+ return `<div class="mt-layout">${top}<div>${bar}`+(rows.length?`<div class="gl-grid${rows.length===1?' one':''}">${rows.map(card).join('')}</div>`:`<div class="box xt-empty"><span>🎉</span><b>Nada por aqui neste filtro</b></div>`)+'</div></div>'}
 function toC(o,ac){const r=v=>Math.round((+v||0)*100);(o.tx||[]).forEach(x=>x.amount=r(x.amount));(o.buys||[]).forEach(x=>x.total=r(x.total));(o.loans||[]).forEach(x=>x.value=r(x.value));(o.cards||[]).forEach(x=>x.limit=r(x.limit));ac.forEach(a=>{(a.goals||[]).forEach(g=>{g.target=r(g.target);g.saved=r(g.saved)});Object.keys(a.bud||{}).forEach(k=>a.bud[k]=r(a.bud[k]))})}
 const inst=(b,i)=>{const t=Math.round(b.total),q=Math.floor(t/b.n);return i===b.n-1?t-q*(b.n-1):q};
 const CVD={fmt:'table',parc:'dots',cat:'color',stStyle:'fill',stText:'full',payBtn:'gold',payMode:'button',amountMode:'both',dateMode:'purchase',whoMode:'name',cardMode:'name',paidMode:'show',detailMode:'compact',max:12,show:{ico:1,desc:1,date:1,who:1,cat:1,card:1,inst:1,prog:1,rem:1,period:1,total:1,status:1,pay:1}};
@@ -3351,12 +3351,12 @@ body[data-tab=notif] .alact .tag.l{background:none!important;border-color:transp
 body[data-tab=notif] #main,body[data-tab=goal] #main{max-width:960px!important;margin-inline:auto!important;padding-bottom:110px}
 body[data-tab=goal] .panel-ctl{display:none}
 .av-top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.6rem;margin-bottom:.9rem}
-.av-kp,.mt-top,.av-al,.av .hx-notices,body[data-tab=goal] .gl-card{background:var(--sf);border:1px solid var(--ln);border-radius:16px}
+.av-kp,.mt-top,.av-al,.avisos .hx-notices,body[data-tab=goal] .gl-card{background:var(--sf);border:1px solid var(--ln);border-radius:16px}
 .av-kp{padding:.85rem 1rem;display:flex;flex-direction:column;border-top:3px solid var(--accent)}
 .av-kp.bad{border-top-color:var(--bad)}.av-kp.wr{border-top-color:var(--wr)}.av-kp.ok{border-top-color:var(--ok)}
 .av-kp small,.av-kp span,.av-tx small,.mt-top small,.mt-val small,.mt-left{color:var(--mu);font-size:.78rem}
 .av-kp b{font-size:1.5rem;font-variant-numeric:tabular-nums}
-.av .hx-row{border:1px solid var(--ln);border-radius:12px;margin:.4rem 0;padding:.7rem .8rem}
+.avisos .hx-row{border:1px solid var(--ln);border-radius:12px;margin:.4rem 0;padding:.7rem .8rem}
 .av-h{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:1.2rem 0 .4rem}.av-h h3{margin:0;font-size:1.05rem}
 .av-al{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;margin-bottom:.45rem;border-left:4px solid var(--ln);cursor:pointer}
 .av-al.bad{border-left-color:var(--bad)}.av-al.wr{border-left-color:var(--wr)}.av-al.info{border-left-color:var(--accent)}
@@ -3373,6 +3373,21 @@ body[data-tab=goal] .gl-card{padding:1.2rem}
 .mt-val{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}.mt-val b{font-size:1.6rem}.mt-val strong{margin-left:auto;font-size:1.1rem}
 body[data-tab=goal] .gl-q .mt-out{margin-left:auto}
 @media(max-width:620px){.av-top{grid-template-columns:1fr 1fr}.av-kp.main{grid-column:1/-1}.mt-sum b{font-size:.85rem}}
+body[data-tab=goal] #main{max-width:1100px!important}
+@media(min-width:900px){.mt-layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:1.2rem;align-items:start}}
+.mt-layout .mt-top,body[data-tab=goal] .gl-card .mt-hero{background:var(--psec,#13244a);color:var(--psecTx,#fff)}
+.mt-layout .mt-top{border:0;border-radius:22px;padding:1.5rem}
+.mt-layout .mt-head{flex-direction:column;align-items:stretch}
+.mt-layout .mt-sum{grid-template-columns:1fr;gap:0;margin-top:1rem}
+.mt-layout .mt-sum>div{display:flex;justify-content:space-between;padding:.65rem 0;border-top:1px solid #ffffff2b}
+.mt-layout .mt-top small,.mt-hero small,.mt-hero .mt-left{color:inherit!important;opacity:.75}
+body[data-tab=goal] .gl-grid{grid-template-columns:minmax(0,1fr)!important}
+body[data-tab=goal] .gl-card{padding:0!important;overflow:hidden;border-radius:22px}
+.mt-hero{padding:1.4rem 1.5rem}.mt-hero .mt-val b{font-size:2.3rem}.mt-hero b,.mt-hero .ln-pill{color:inherit!important}
+.mt-hero .mt-bar,.mt-top .mt-bar{background:#ffffff2e;height:12px}
+.mt-body{padding:1.1rem 1.5rem 1.3rem}
+.mt-body .gl-st{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.8rem 0 1rem}
+.mt-body .gl-st>div{background:color-mix(in srgb,var(--tx) 6%,transparent);border-radius:12px;padding:.7rem .8rem}
 </style>
 <script id="v20js">
 (function(){
