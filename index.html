@@ -1746,10 +1746,12 @@ function vNotif(){const t=td(),w=V.acc,r=rg(),a=AC(),pk=r.y.join();a.read=a.read
  (a.goals||[]).forEach(g=>{if(!g.date)return;const left=Math.max(0,(+g.target||0)-(+g.saved||0)),days=Math.round((new Date(g.date+'T12:00:00')-new Date(t+'T12:00:00'))/864e5);if(left>0&&days>=0&&days<=30)notes.push({id:'goal:'+g.id+'|'+pk,sev:days<=7?'wr':'info',icon:'🎯',title:'Meta perto do prazo · '+esc(g.name||'Objetivo'),desc:'Faltam '+R(left)+' para alcançar a meta · prazo '+D(g.date)+' ('+pl(days,'dia','dias')+')',navK:'goal'});else if(left>0&&days<0)notes.push({id:'goal-late:'+g.id+'|'+pk,sev:'bad',icon:'⏳',title:'Prazo da meta ultrapassado · '+esc(g.name||'Objetivo'),desc:'Ainda faltam '+R(left)+' para alcançar o objetivo.',navK:'goal'})});
  const T=tot(its,'all');if(T.saldo<0&&nt(w,'neg'))notes.push({id:'neg:'+pk,sev:'bad',icon:'💸',title:'Saldo negativo',desc:'Você já pagou '+R(-T.saldo)+' a mais do que recebeu neste período.'});
  const vis=notes.filter(n=>!a.ndel[n.id]);V.notes=vis;const idx=n=>vis.indexOf(n),U=vis.filter(n=>!a.read[n.id]),Rd=vis.filter(n=>a.read[n.id]),view=V.nview||'pend';
- const card=(n,read)=>`<div class="alc ${read?'rd':n.sev}" data-a="nopen" data-v="${idx(n)}"><span class="ali">${n.icon}</span><div class="alm"><b>${n.title}</b><div>${n.desc}</div></div><div class="alact"><button class="tag" data-a="nrd" data-v="${idx(n)}">${read?'↺ Pendente':'✓ Lida'}</button><button class="tag l" data-a="ndel" data-v="${idx(n)}" title="Excluir alerta" aria-label="Excluir alerta">🗑</button></div></div>`;
+ const card=(n,read)=>`<div class="av-al ${read?'rd':n.sev}" data-a="nopen" data-v="${idx(n)}"><span class="av-ic">${n.icon}</span><div class="av-tx"><b>${n.title}</b><small>${n.desc}</small></div><button class="tag" data-a="nrd" data-v="${idx(n)}">${read?'↺ Pendente':'✓ Lida'}</button><button class="av-x" data-a="ndel" data-v="${idx(n)}" title="Excluir alerta" aria-label="Excluir alerta">✕</button></div>`;
  const seg2=`<div class="seg" style="margin:.2rem 0 .9rem">${[['pend','Pendentes'+(U.length?' ('+U.length+')':'')],['rd','Histórico'+(Rd.length?' ('+Rd.length+')':'')]].map(x=>`<button class="${view===x[0]?'on':''}" data-a="nview" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
  const body=view==='rd'?(Rd.length?`<div class="alc-wrap">${Rd.map(n=>card(n,1)).join('')}</div>`:'<div class="box alok"><div class="aok">📭</div><div><b>Histórico vazio</b><div class="k">As notificações lidas aparecem aqui.</div></div></div>'):(U.length?`<div class="alc-wrap">${U.map(n=>card(n,0)).join('')}</div>`:'<div class="box alok"><div class="aok">✅</div><div><b>Tudo sob controle</b><div class="k">Nenhuma notificação pendente neste período. 🎉</div></div></div>');
- const due=upItems(w);return `<div class="av-sum"><b>${due.length?pl(due.length,'conta a pagar','contas a pagar')+' · '+R(sum(due,i=>i.amt)):'Nenhuma conta a pagar'}</b><small>${r.l}</small></div>`+upBox(w)+(vis.length?`<div class="top"><b>Alertas</b>${view==='pend'&&U.length>1?'<button class="btn g s" data-a="rda">✓ Marcar todos como lidos</button>':''}</div>`+seg2+body:'')}
+ const due=upItems(w),late=due.filter(isLate),wk=due.filter(i=>!isLate(i)&&rd(i)<=dateAdd(t,7));
+ const kp=(l,v,d,c)=>`<div class="av-kp ${c}"><small>${l}</small><b>${v}</b><span>${d}</span></div>`;
+ return `<div class="av"><div class="av-top">${kp('Total a pagar',R(sum(due,i=>i.amt)),pl(due.length,'conta','contas')+' · '+r.l,'main')}${kp('Atrasadas',late.length,R(sum(late,i=>i.amt)),late.length?'bad':'ok')}${kp('Próximos 7 dias',wk.length,R(sum(wk,i=>i.amt)),wk.length?'wr':'ok')}</div>`+upBox(w)+(vis.length?`<div class="av-h"><h3>Alertas</h3>${view==='pend'&&U.length>1?'<button class="btn g s" data-a="rda">✓ Marcar todos como lidos</button>':''}</div>`+seg2+body:'')+'</div>'}
 const mine=()=>{const w=V.acc,o={v:2,who:w,a:AC()};['tx','cards','buys','loans'].forEach(n=>o[n]=S[n].filter(x=>x.owner===w));return o};
 const SUG={'Alimentação':'🍔🍕🍟🌭🌮🌯🥪🍗🍖🍳🥗🍎🍌🍓🍰☕🥤',Transporte:'🚗🚕🚌🚎🏍️🛵🚲✈️🚆🚇🚢',Casa:'🏠🏡🏢🛋️🛏️🚿🛁🪑🧹🧺💡🔑','Saúde':'💊🏥❤️🩺🩹🚑',Faculdade:'🎓📚📖📝🖊️💻🏫',Cursos:'🎓📚📖📝🖊️💻🏫',Lazer:'🎮🎬🎵🎸🎯🎨🎉',Compras:'🛍️🛒👕👟🎁📦',Viagem:'✈️🚗🧳🗺️🏨🚢',Academia:'🏋️💪🏃🚴🏊','Animais de estimação':'🐶🐱🐹🐰🐦🐠🐾'};
 const PSUG={Dinheiro:'💵💶💷💴🪙💰',PIX:'📱💸⚡🔄💰','Crédito':'💳💰🪪','Débito':'🏦💳💰',Boleto:'🧾📄💰'};
@@ -1817,7 +1819,7 @@ function vGoal(){const a=AC(),g=a.goals=a.goals||[],fl=V.gf||'all',fd=d=>d.slice
  const sh=n=>{const m=addM(cur,n);return MN[+m.slice(5)-1].slice(0,3)+'/'+m.slice(0,4)};const calc=x=>{const tgt=+x.target||0,sv=+x.saved||0,left=Math.max(0,tgt-sv),mo=+x.monthly||0,done=tgt>0&&left<=0,n=left&&mo?Math.ceil(left/mo):0,dm=x.date?Math.max(0,Math.round((new Date(x.date+'T12:00:00')-new Date(td()+'T12:00:00'))/2.63e9)):0,need=left&&dm?Math.ceil(left/dm):0;return{tgt,sv,left,mo,done,n,dm,need,q:tgt?Math.min(100,sv/tgt*100):0}};
  const tS=sum(g,x=>+x.saved||0),tT=sum(g,x=>+x.target||0),tQ=tT?Math.min(100,tS/tT*100):0,nDone=g.filter(x=>calc(x).done).length,tMo=sum(g.filter(x=>!calc(x).done),x=>+x.monthly||0);
  const chips=[['all','Todas ('+g.length+')'],['act','Em andamento ('+(g.length-nDone)+')'],['done','Concluídas ('+nDone+')']];
- const top=`<div class="xt-hero gl-hero"><div class="xt-ht"><small>Guardado em ${g.length} meta${g.length!==1?'s':''}</small><b data-count="${tS}">${R(tS)}</b><span>de ${R(tT)} · faltam ${R(Math.max(0,tT-tS))}</span>${tMo?`<span class="xt-cmp ok">+ ${R(tMo)} por mês em aportes</span>`:''}</div><div class="xt-ring"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15.9155"/><circle class="f" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="${tQ.toFixed(1)} 100"/></svg><span>${Math.round(tQ)}%</span><em>do total</em></div><button class="btn" data-a="ng">+ Nova meta</button></div>`;
+ const top=`<section class="mt-top"><div class="mt-head"><div><small>Guardado em ${pl(g.length,'meta','metas')}</small><b data-count="${tS}">${R(tS)}</b></div><button class="btn" data-a="ng">+ Nova meta</button></div><div class="mt-bar"><i style="width:${tQ}%"></i></div><div class="mt-sum"><div><small>Concluído</small><b>${Math.round(tQ)}%</b></div><div><small>Falta guardar</small><b>${R(Math.max(0,tT-tS))}</b></div><div><small>Aporte por mês</small><b>${R(tMo)}</b></div></div></section>`;
  if(!g.length)return top+`<div class="box xt-empty"><span>🎯</span><b>Nenhuma meta ainda</b><p class="k">Crie a primeira: reserva de emergência, viagem, terreno...</p></div>`;
  const bar=`<div class="ln-bar"><div class="chips">${chips.map(c=>`<button class="${fl===c[0]?'on':''}" data-a="gfl" data-v="${c[0]}">${c[1]}</button>`).join('')}</div></div>`;
  const rows=g.filter(x=>fl==='all'||(fl==='done')===calc(x).done).sort((x,y)=>calc(x).done-calc(y).done);
@@ -1827,10 +1829,10 @@ function vGoal(){const a=AC(),g=a.goals=a.goals||[],fl=V.gf||'all',fd=d=>d.slice
   else if(c.mo){bd=['',c.n+(c.n===1?' mês':' meses')];note=`Com ${R(c.mo)}/mês, conclui em ${ends(c.n)}`}else{bd=['wr','Sem aporte'];tn='wr';note='Defina um aporte mensal para projetar o prazo.'}
   const op=V.gx&&V.gx[x.id],H=x.hist||[],h=H.map((e,i)=>[e,i]).reverse(),ini=(+x.saved||0)-sum(H,e=>e.v),st=[['Aporte mensal',c.mo?R(c.mo):'—'],['Previsão',c.done?'Concluída':c.mo?sh(c.n):'—'],['Prazo',x.date?fd(x.date):'Sem prazo']];
   return`<article class="gl-card${c.done?' done':''}" style="--i:${Math.min(ix,8)};--gc:${c.done?'var(--ok)':tn==='bad'?'var(--bad)':tn==='wr'?'var(--wr)':'var(--c1)'}"><div class="gl-h"><span class="gl-e">${esc(x.e||'🎯')}</span><div class="gl-n"><b>${esc(x.name)}</b><small>${c.done?'Objetivo alcançado':'Em andamento'}</small></div><span class="ln-pill gl-b">${bd[1]}</span></div>
-  <div class="gl-m"><div class="xt-ring gl-r"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15.9155"/><circle class="f" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="${c.q.toFixed(1)} 100"/></svg><span style="padding:0">${Math.round(c.q)}%</span></div><div class="gl-v"><b>${R(c.sv)}</b><small>de ${R(c.tgt)}</small><em>${c.done?'Sem valor restante':'Faltam '+R(c.left)}</em></div></div>
-  <div class="gl-bar"><i style="width:${c.q}%"></i>${[25,50,75].map(p=>`<u class="${c.q>=p?'on':''}" style="left:${p}%"></u>`).join('')}</div>
+  <div class="mt-val"><b>${R(c.sv)}</b><small>de ${R(c.tgt)}</small><strong>${Math.round(c.q)}%</strong></div>
+  <div class="mt-bar"><i style="width:${c.q}%"></i></div><div class="mt-left">${c.done?'Objetivo completo':'Faltam '+R(c.left)}</div>
   <p class="gl-note">${note}</p><div class="gl-st">${st.map(s=>`<div><small>${s[0]}</small><b>${s[1]}</b></div>`).join('')}</div>
-  <div class="gl-q">${c.done?'':`${[5000,10000,50000].map(v=>`<button type="button" class="tag" data-a="gq" data-v="${x.id}" data-k="${v}" title="Aportar ${R(v)}">+${v/100}</button>`).join('')}<button type="button" class="btn s" data-a="gd" data-v="${x.id}">+ Aportar</button>`}<button type="button" class="tag" data-a="gw" data-v="${x.id}">− Retirar</button></div>
+  <div class="gl-q">${c.done?'':`<button type="button" class="btn s" data-a="gd" data-v="${x.id}">+ Aportar</button>${[5000,10000,50000].map(v=>`<button type="button" class="tag" data-a="gq" data-v="${x.id}" data-k="${v}" title="Aportar ${R(v)}">+${v/100}</button>`).join('')}`}<button type="button" class="tag mt-out" data-a="gw" data-v="${x.id}">− Retirar</button></div>
   <div class="gl-act"><button type="button" class="tag" data-a="gx" data-v="${x.id}" aria-expanded="${!!op}">Histórico (${(x.hist||[]).length}) ${op?'▴':'▾'}</button><button type="button" class="tag" data-a="gfx" data-v="${x.id}">Aporte fixo</button><button type="button" class="tag" data-a="ge" data-v="${x.id}">Editar</button></div>
   ${op?`<div class="gl-hist">${h.length||ini>0?`<div class="gl-hl">${h.map(([e,i])=>`<div class="gl-hr"><span>${fd(e.d)}</span><b class="${e.v<0?'bad':'ok'}">${e.v<0?'−':'+'} ${R(Math.abs(e.v))}</b><button type="button" class="gl-x" data-a="gdel" data-v="${x.id}" data-k="${i}" aria-label="Remover lançamento" title="Remover">✕</button></div>`).join('')}${ini>0?`<div class="gl-hr"><span>Saldo anterior</span><b>${R(ini)}</b><i></i></div>`:''}</div>`:'<small class="k">Nenhum lançamento ainda.</small>'}</div>`:''}</article>`};
  return top+bar+(rows.length?`<div class="gl-grid${rows.length===1?' one':''}">${rows.map(card).join('')}</div>`:`<div class="box xt-empty"><span>🎉</span><b>Nada por aqui neste filtro</b></div>`)}
@@ -3345,6 +3347,32 @@ body[data-tab=notif] .alact .tag.l{background:none!important;border-color:transp
 :root[data-theme=light] .wcx-stats>div{background:#f3f5f9!important}
 :root[data-theme=light] :is(.wcx-kpi+.wcx-kpi,.wcx-dates){border-color:#bcc5d6!important}
 :root[data-theme=light] .wcx.is-selected{border-color:var(--accent)!important}
+/* ===== Avisos e Metas (novo visual) ===== */
+body[data-tab=notif] #main,body[data-tab=goal] #main{max-width:960px!important;margin-inline:auto!important;padding-bottom:110px}
+body[data-tab=goal] .panel-ctl{display:none}
+.av-top{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.6rem;margin-bottom:.9rem}
+.av-kp,.mt-top,.av-al,.av .hx-notices,body[data-tab=goal] .gl-card{background:var(--sf);border:1px solid var(--ln);border-radius:16px}
+.av-kp{padding:.85rem 1rem;display:flex;flex-direction:column;border-top:3px solid var(--accent)}
+.av-kp.bad{border-top-color:var(--bad)}.av-kp.wr{border-top-color:var(--wr)}.av-kp.ok{border-top-color:var(--ok)}
+.av-kp small,.av-kp span,.av-tx small,.mt-top small,.mt-val small,.mt-left{color:var(--mu);font-size:.78rem}
+.av-kp b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.av .hx-row{border:1px solid var(--ln);border-radius:12px;margin:.4rem 0;padding:.7rem .8rem}
+.av-h{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:1.2rem 0 .4rem}.av-h h3{margin:0;font-size:1.05rem}
+.av-al{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;margin-bottom:.45rem;border-left:4px solid var(--ln);cursor:pointer}
+.av-al.bad{border-left-color:var(--bad)}.av-al.wr{border-left-color:var(--wr)}.av-al.info{border-left-color:var(--accent)}
+.av-ic{font-size:1.25rem}.av-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.av-x{border:0;background:none;color:var(--mu);cursor:pointer;min-width:32px;min-height:32px}
+.mt-top{padding:1.2rem;margin-bottom:.9rem}
+.mt-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap}
+.mt-head b{display:block;font-size:2rem;line-height:1.2}
+.mt-bar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--tx) 13%,transparent);overflow:hidden;margin:.6rem 0}
+.mt-bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.mt-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.mt-sum small{display:block}
+body[data-tab=goal] .gl-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))!important}
+body[data-tab=goal] .gl-card{padding:1.2rem}
+.mt-val{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}.mt-val b{font-size:1.6rem}.mt-val strong{margin-left:auto;font-size:1.1rem}
+body[data-tab=goal] .gl-q .mt-out{margin-left:auto}
+@media(max-width:620px){.av-top{grid-template-columns:1fr 1fr}.av-kp.main{grid-column:1/-1}.mt-sum b{font-size:.85rem}}
 </style>
 <script id="v20js">
 (function(){
