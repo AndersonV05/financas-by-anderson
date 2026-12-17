@@ -2026,7 +2026,7 @@ function sheet(o){const sh=document.getElementById('msh');if(!sh)return;
  sh.classList.toggle('on',!!o);if(o&&window.__moonUI)window.__moonUI();bnUI()}
 function bnUI(){const sh=document.getElementById('msh'),op=sh&&sh.classList.contains('on');document.querySelectorAll('.bnav [data-bn]').forEach(b=>{const k=b.dataset.bn;b.classList.toggle('on',k==='menu'?(op||['loans','cpl','goal','notif','set'].includes(V.tab)):(!op&&V.tab===k))});}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bn]');
- if(b){const k=b.dataset.bn;if(k==='menu')sheet(true);else goTab(k);return}
+ if(b){const k=b.dataset.bn;if(k==='menu')sheet(!document.getElementById('msh').classList.contains('on'));else goTab(k);return}
  const p=e.target.closest('#msh [data-p]');if(p){const next=p.dataset.p;if(next!==V.acc){S.peopleByOwner=S.peopleByOwner||{};S.peopleByOwner[V.acc]=S.people.map(x=>({...x,showByOwner:{...(x.showByOwner||{})}}));V.acc=next;S.people=(S.peopleByOwner[next]||S.peopleByOwner.a||[]).map(x=>({...x,showByOwner:{...(x.showByOwner||{})}}));S.peopleByOwner[next]=S.people;}S.cur=V.acc;V.card=null;V.f={cat:'',st:'',pay:''};save();applySet();V.open=0;draw();sheet(false);return}
  const c=e.target.closest('[data-sh]');
  if(c){const v=c.dataset.sh;if(v==='share'){sheet(false);const ab=document.getElementById('acctBtn');if(ab)ab.click();return}if(v.startsWith('set:'))goTab('set',v.slice(4));else goTab(v);sheet(false);return}
@@ -3168,6 +3168,11 @@ body[data-tab=home] #tbBack{display:none!important}
 })();
 </script>
 <style id="menu-compacto">
+/* o deslize para a direita não pode alargar a página (engasgava e esticava o menu) */
+html,body{overflow-x:clip!important}
+/* com o "Mais" aberto, o menu continua por cima para dar para voltar */
+body:has(#msh.on) #bnav{z-index:70!important}
+#msh.on .msh-p{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 /* menu de baixo: barra de 58px e destaque menor em volta do ícone */
 html body #bnav.bnav{height:58px!important;min-height:0!important;padding:5px 8px!important;border-radius:29px!important;align-items:center!important}
 html body #bnav.bnav>button{height:38px!important;min-height:0!important;padding:0 4px!important;border-radius:19px!important;align-self:center!important}
