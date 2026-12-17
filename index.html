@@ -3037,7 +3037,18 @@ body[data-tab=home] #tbBack{display:none!important}
 </script>
 <style id="gasto-rapido">
 #gr-fab{position:fixed;z-index:90;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#111;font-size:1.2rem;box-shadow:0 6px 18px #0005;cursor:grab;touch-action:none;left:0;top:0;transition:scale .18s;will-change:translate;user-select:none;-webkit-user-select:none}
-#gr-fab[hidden]{display:none}.rpx-two .br[hidden]{display:none!important}#gr-fab.drag{cursor:grabbing;scale:1.15}
+#gr-fab[hidden]{display:none}
+#gr-fab{padding:0;width:46px;height:46px}
+#gr-fab svg{position:absolute;inset:7px;width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:5.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#gr-fab path{stroke-dasharray:100 100}
+.gr-logo{animation:grA 7s cubic-bezier(.65,0,.25,1) infinite}.gr-bolt{animation:grB 7s cubic-bezier(.65,0,.25,1) infinite}
+.gr-logo path{animation:grDa 7s ease-in-out infinite}.gr-bolt path{animation:grDb 7s ease-in-out infinite}
+@keyframes grA{0%,40%,100%{opacity:1;transform:none}50%,90%{opacity:0;transform:rotate(180deg) scale(.2)}}
+@keyframes grB{0%,40%,100%{opacity:0;transform:rotate(-180deg) scale(.2)}50%,90%{opacity:1;transform:none}}
+@keyframes grDa{0%,40%{stroke-dashoffset:0}50%,88%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}
+@keyframes grDb{0%,40%{stroke-dashoffset:100}55%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
+@media(prefers-reduced-motion:reduce){.gr-logo,.gr-logo path{animation:none}.gr-bolt{display:none}}
+.gr-top{display:flex;justify-content:space-between;align-items:center}#gr-x{border:0;background:var(--s2);color:var(--tx);width:34px;height:34px;border-radius:50%;cursor:pointer}.rpx-two .br[hidden]{display:none!important}#gr-fab.drag{cursor:grabbing;scale:1.15}
 #gr-dlg{border:1px solid var(--ln);border-radius:20px;background:var(--bg);color:var(--tx);width:min(92vw,360px);padding:1.1rem}
 #gr-dlg::backdrop{background:#0007}#gr-dlg[open]{animation:grin .22s ease-out}
 @keyframes grin{from{opacity:0;transform:translateY(16px) scale(.96)}}
@@ -3049,13 +3060,13 @@ body[data-tab=home] #tbBack{display:none!important}
 </style>
 <script>
 (function(){
- const fab=document.createElement('button');fab.id='gr-fab';fab.type='button';fab.textContent='⚡';fab.hidden=true;fab.title='Gasto rápido';fab.setAttribute('aria-label','Gasto rápido');document.body.append(fab);
+ const fab=document.createElement('button');fab.id='gr-fab';fab.type='button';fab.innerHTML='<svg class="gr-logo" viewBox="0 0 64 64"><path pathLength="100" d="M21.5 48.5V17.5"/><path pathLength="100" d="M21.5 34.5H36.5"/><path pathLength="100" d="M21.5 24.5L41 15"/><path pathLength="100" d="M33.5 14.5H42V23"/></svg><svg class="gr-bolt" viewBox="0 0 64 64"><path pathLength="100" d="M36 9L17 36H31L28 55L47 28H33Z"/></svg>';fab.hidden=true;fab.title='Gasto rápido';fab.setAttribute('aria-label','Gasto rápido');document.body.append(fab);
  const dlg=document.createElement('dialog');dlg.id='gr-dlg';document.body.append(dlg);
  let pos=null;try{pos=JSON.parse(localStorage.getItem('gr-pos'))}catch(e){}
  let x=0,y=0,raf=0,start=null,moved=false,trail=[];
  function limits(){
-  const tb=document.querySelector('.tb'),bn=document.getElementById('bnav'),nr=bn&&bn.getBoundingClientRect(),w=document.documentElement.clientWidth;
-  return{l:8,r:w-52,t:Math.max(8,tb?tb.getBoundingClientRect().bottom+8:8),b:(nr&&nr.height?nr.top:innerHeight)-54};
+  const bn=document.getElementById('bnav'),nr=bn&&bn.getBoundingClientRect(),w=document.documentElement.clientWidth;
+  return{l:8,r:w-54,t:8,b:(nr&&nr.height?nr.top:innerHeight)-54};
  }
  const move=()=>{fab.style.translate=`${x}px ${y}px`};
  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -3064,7 +3075,19 @@ body[data-tab=home] #tbBack{display:none!important}
   const g=document.getElementById('gate'),lp=document.getElementById('landing');
   fab.hidden=!(['home','exp'].includes(V.tab)&&(!g||g.classList.contains('hide'))&&(!lp||lp.hidden));
   if(fab.hidden||start||raf)return;
-  const L=limits(),q=pos||{x:1,y:1};x=clamp(q.x*L.r,L.l,L.r);y=clamp(q.y*innerHeight,L.t,L.b);move();
+  const L=limits(),q=pos||{x:1,y:1};x=clamp(q.x*L.r,L.l,L.r);y=clamp(q.y*innerHeight,L.t,L.b);const e=edge(L);x=e.x;y=e.y;move();
+ }
+ function edge(L){
+  const d=[[x-L.l,L.l,y],[L.r-x,L.r,y],[y-L.t,x,L.t],[L.b-y,x,L.b]].sort((a,b)=>a[0]-b[0])[0];return{x:d[1],y:d[2]};
+ }
+ /* vai andando devagar até encostar na borda, como um ímã */
+ function dock(){
+  cancelAnimationFrame(raf);const L=limits(),to=edge(L),fx=x,fy=y,len=Math.hypot(to.x-fx,to.y-fy);
+  if(len<1||matchMedia('(prefers-reduced-motion:reduce)').matches){x=to.x;y=to.y;raf=0;move();keep();return}
+  const t0=performance.now(),dur=Math.min(750,320+len*1.6);
+  const step=n=>{const k=clamp((n-t0)/dur,0,1),c=k-1,q=1+1.9*c*c*c+.9*c*c;x=clamp(fx+(to.x-fx)*q,L.l,L.r);y=clamp(fy+(to.y-fy)*q,L.t,L.b);move();
+   if(k<1)raf=requestAnimationFrame(step);else{raf=0;keep()}};
+  raf=requestAnimationFrame(step);
  }
  /* solta e continua andando como uma bolinha, batendo de leve nas bordas até parar */
  function glide(vx,vy){
@@ -3073,22 +3096,23 @@ body[data-tab=home] #tbBack{display:none!important}
    if(x<L.l||x>L.r){x=clamp(x,L.l,L.r);vx*=-.65}
    if(y<L.t||y>L.b){y=clamp(y,L.t,L.b);vy*=-.65}
    const f=Math.pow(.95,dt/16);vx*=f;vy*=f;move();
-   if(Math.hypot(vx,vy)>.02&&!fab.hidden)raf=requestAnimationFrame(step);else{raf=0;keep()}};
+   if(Math.hypot(vx,vy)>.18&&!fab.hidden)raf=requestAnimationFrame(step);else dock()};
   raf=requestAnimationFrame(step);
  }
  fab.onpointerdown=e=>{const was=!!raf;cancelAnimationFrame(raf);raf=0;start={x:e.clientX,y:e.clientY,l:x,t:y};moved=was;trail=[[e.clientX,e.clientY,performance.now()]];fab.setPointerCapture(e.pointerId)};
  fab.onpointermove=e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;fab.classList.add('drag');
   const L=limits(),now=performance.now();x=clamp(start.l+dx,L.l,L.r);y=clamp(start.t+dy,L.t,L.b);move();
   trail.push([e.clientX,e.clientY,now]);while(trail.length>2&&now-trail[0][2]>90)trail.shift()};
- fab.onpointerup=fab.onpointercancel=e=>{if(!start)return;start=null;fab.classList.remove('drag');if(!moved)return;
+ fab.onpointerup=fab.onpointercancel=e=>{if(!start)return;start=null;fab.classList.remove('drag');if(!moved){dock();return}
   const a=trail[0],z=trail[trail.length-1],dt=Math.max(16,z[2]-a[2]),still=performance.now()-z[2]>90;
   let vx=still?0:(z[0]-a[0])/dt,vy=still?0:(z[1]-a[1])/dt;const sp=Math.hypot(vx,vy);if(sp>2.5){vx*=2.5/sp;vy*=2.5/sp}
-  if(sp>.05&&!matchMedia('(prefers-reduced-motion:reduce)').matches)glide(vx,vy);else keep()};
+  if(sp>.05&&!matchMedia('(prefers-reduced-motion:reduce)').matches)glide(vx,vy);else dock()};
  fab.onclick=e=>{if(moved&&e.detail){moved=false;return}moved=false;open()};
  function open(){
   const cats=AC().cats.filter(c=>c.on!==0);let cat='';
-  dlg.innerHTML=`<b>⚡ Gasto rápido</b><input id="gr-val" inputmode="decimal" placeholder="R$ 0,00" aria-label="Valor"><input id="gr-desc" placeholder="O que foi? (opcional)" aria-label="Descrição"><div class="gr-cats">${cats.map(c=>`<button type="button" class="tag" data-c="${esc(c.n)}">${c.e} ${esc(c.n)}</button>`).join('')}</div><small class="k">Hoje · já pago · só seu</small><div class="gr-act"><button type="button" class="btn g s" id="gr-more">Mais detalhes</button><button type="button" class="btn" id="gr-ok">Salvar</button></div>`;
+  dlg.innerHTML=`<div class="gr-top"><b>Gasto rápido</b><button type="button" id="gr-x" aria-label="Fechar">✕</button></div><input id="gr-val" inputmode="decimal" placeholder="R$ 0,00" aria-label="Valor"><input id="gr-desc" placeholder="O que foi? (opcional)" aria-label="Descrição"><div class="gr-cats">${cats.map(c=>`<button type="button" class="tag" data-c="${esc(c.n)}">${c.e} ${esc(c.n)}</button>`).join('')}</div><small class="k">Hoje · já pago · só seu</small><div class="gr-act"><button type="button" class="btn g s" id="gr-more">Mais detalhes</button><button type="button" class="btn" id="gr-ok">Salvar</button></div>`;
   dlg.querySelector('.gr-cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;dlg.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))};
+  dlg.querySelector('#gr-x').onclick=()=>dlg.close();
   dlg.querySelector('#gr-more').onclick=()=>{dlg.close();txForm('exp',{})};
   const ok=()=>{
    let v=dlg.querySelector('#gr-val').value.replace(/[^\d.,]/g,'');v=v.includes(',')?v.replace(/\./g,'').replace(',','.'):v;
@@ -3146,6 +3170,13 @@ body[data-tab=home] #tbBack{display:none!important}
  };
 })();
 </script>
+<style id="menu-compacto">
+/* menu de baixo mais baixo, no tamanho do app do banco (52px) */
+html body #bnav.bnav{height:52px!important;min-height:0!important;padding:4px!important;border-radius:26px!important}
+html body #bnav.bnav>button{height:44px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;border-radius:22px!important}
+html body #bnav.bnav>button svg{width:21px!important;height:21px!important}
+html body #bnav.bnav>button span{font-size:12px!important}
+</style>
 </body></html>
 
 <style>
@@ -3691,16 +3722,18 @@ applySet();bnUI();
  function dfull(d){return d.split('-').reverse().join('/')}
  function cardsInto(doc,r,only){var s=V.acc,cards=S.cards.filter(function(c){return c.owner===s&&(!only||normId(c.id)===normId(only))});
   if(!cards.length){doc.note('Nenhum cartão cadastrado.');return 0}
+  var all=0,allOpen=0;
   cards.forEach(function(c){var by={},tot=0,open=0;
-   S.buys.filter(function(b){return b.card===c.id&&personVisible(b.person,s,'reports')}).forEach(function(b){for(var i=0;i<b.n;i++)if(r.y.includes(addM(stm(b),i))){var v=inst(b,i),k=b.person||'__',pg=bpaid(b,i);(by[k]=by[k]||[]).push({d:b.desc||'Compra',p:b.n>1?(i+1)+'/'+b.n:'à vista',v:v,pg:pg});tot+=v;if(!pg)open+=v}});
+   S.buys.filter(function(b){return b.card===c.id&&personVisible(b.person,s,'reports')}).forEach(function(b){for(var i=0;i<b.n;i++)if(r.y.includes(addM(stm(b),i))){var v=inst(b,i),k=b.person||'__',pg=bpaid(b,i);(by[k]=by[k]||[]).push({dt:b.date?dfull(b.date):'-',cat:b.cat||'-',d:b.desc||'Compra',p:b.n>1?(i+1)+'/'+b.n:'à vista',v:v,pg:pg});tot+=v;if(!pg)open+=v}});
    var l4=String(c.last4||'').replace(/\D/g,'').slice(-4)||'----';
    doc.h2(c.name+' · •••• '+l4,'vence dia '+c.due);
    var ks=Object.keys(by).sort(function(a,b){return by[b].reduce(function(n,x){return n+x.v},0)-by[a].reduce(function(n,x){return n+x.v},0)});
    if(!ks.length)doc.note('Sem compras neste período.');
-   ks.forEach(function(k){var pp=k!=='__'&&S.people.find(function(x){return x.id===k}),sub=by[k].reduce(function(n,x){return n+x.v},0),rows=[{c:[pp?pp.name:'Sem responsável','','',R(sub)],b:1,bg:'0.95'}];
-    by[k].forEach(function(x){rows.push([x.d,x.p,x.pg?'Paga':'Em aberto',R(x.v)])});
-    doc.table([{w:5},{w:1.2},{w:1.4},{w:1.8,a:'r'}],rows,{head:k===ks[0]?['Descrição','Parcela','Situação','Valor']:null})});
-   doc.total('Total da fatura',R(tot));if(open)doc.total('Falta pagar',R(open))});return cards.length}
+   ks.forEach(function(k){var pp=k!=='__'&&S.people.find(function(x){return x.id===k}),sub=by[k].reduce(function(n,x){return n+x.v},0),who=!pp?'Sem responsável':pp.id==='eu'?nm():pp.name,rows=[{c:['','Compras de '+who,'','','',R(sub)],b:1,bg:'0.95'}];
+    by[k].forEach(function(x){rows.push([x.dt,x.d,x.cat,x.p,x.pg?'Paga':'Em aberto',R(x.v)])});
+    doc.table([{w:2},{w:3.4},{w:2},{w:1.2},{w:1.6},{w:1.8,a:'r'}],rows,{head:k===ks[0]?['Compra em','Descrição','Categoria','Parcela','Situação','Valor']:null})});
+   doc.total('Total da fatura',R(tot));if(open)doc.total('Falta pagar',R(open));all+=tot;allOpen+=open});
+  if(cards.length>1){doc.h2('Todos os cartões');doc.total('Total das faturas',R(all));doc.total('Falta pagar',R(allOpen))}return cards.length}
  A.cardpdf=function(id){var r=rg();if(!S.cards.some(function(c){return c.owner===V.acc})){toast('Nenhum cartão cadastrado');return}
   var d=Doc({title:'Compras do cartão'});var one=id&&S.cards.find(function(c){return normId(c.id)===normId(id)});
   d.head(one?'Compras do cartão · '+one.name:'Compras dos cartões · '+nm(),r.l);cardsInto(d,r,id||null);
