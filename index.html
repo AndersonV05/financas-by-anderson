@@ -3141,18 +3141,15 @@ body[data-tab=home] #tbBack{display:none!important}
   two.style.alignItems='';
  }
  const d1=draw;draw=function(){d1.apply(this,arguments);fill()};addEventListener('resize',fill);
- /* menu de baixo: desliza só entre abas vizinhas */
+ /* menu de baixo: uma única animação leve. Sem cópia da tela e sem cartões "pulando", que faziam piscar */
  const ORDER=['home','cards','cal','rep'];let from=null;
- document.addEventListener('click',e=>{if(e.target.closest('.bnav [data-bn]'))from=V.tab},true);
+ const d2=draw;draw=function(){const quiet=from!==null;if(quiet)anim=0;document.body.classList.toggle('nav-quiet',quiet);d2.apply(this,arguments);if(quiet)main.classList.remove('fx','gr')};
+ document.addEventListener('click',e=>{const b=e.target.closest('.bnav [data-bn]');if(b&&b.dataset.bn!=='menu')from=V.tab},true);
  document.addEventListener('click',e=>{
-  const b=e.target.closest('.bnav [data-bn]');if(!b||b.dataset.bn==='menu'||from===null)return;
-  const i=ORDER.indexOf(from),j=ORDER.indexOf(b.dataset.bn);from=null;if(i===j)return;
-  const ghosts=[...document.querySelectorAll('.ghost')];main.classList.remove('fx');
-  if(i<0||j<0||Math.abs(i-j)!==1||matchMedia('(prefers-reduced-motion:reduce)').matches){ghosts.forEach(g=>g.remove());return}
-  const d=j-i,o={duration:320,easing:'cubic-bezier(.22,.8,.24,1)'};
-  document.documentElement.style.overflowX='hidden';
-  ghosts.forEach(g=>{g.getAnimations().forEach(a=>a.cancel());g.animate([{transform:'none'},{transform:`translateX(${-d*100}vw)`}],{...o,fill:'forwards'}).onfinish=()=>g.remove()});
-  main.animate([{transform:`translateX(${d*100}vw)`},{transform:'none'}],o).onfinish=()=>{document.documentElement.style.overflowX=''};
+  const b=e.target.closest('.bnav [data-bn]');if(!b||from===null)return;
+  const i=ORDER.indexOf(from),j=ORDER.indexOf(b.dataset.bn);from=null;
+  if(i<0||j<0||Math.abs(i-j)!==1||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  main.animate([{opacity:.25,transform:`translateX(${(j-i)*56}px)`},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.75,.2,1)'});
  });
  /* Desfazer na aba Metas: valores e barras voltam contando, sem piscar */
  const t0=toast,Q='.mt-val b,.mt-head b',B='.mt-bar i';
@@ -3174,8 +3171,10 @@ body[data-tab=home] #tbBack{display:none!important}
 /* menu de baixo: barra de 58px e destaque menor em volta do ícone */
 html body #bnav.bnav{height:58px!important;min-height:0!important;padding:5px 8px!important;border-radius:29px!important;align-items:center!important}
 html body #bnav.bnav>button{height:38px!important;min-height:0!important;padding:0 4px!important;border-radius:19px!important;align-self:center!important}
-html body #bnav.bnav>button.on,html body #bnav.bnav>button[aria-current]{flex:0 0 auto!important;width:auto!important;min-width:0!important;padding:0 14px!important}
-html body #bnav.bnav>button:not(.on):not([aria-current]){flex:1 1 0!important}
+html body #bnav.bnav>button{flex:1 1 0!important;min-width:0!important;transition:flex-grow .36s cubic-bezier(.2,.75,.2,1),background-color .25s,color .25s,opacity .25s!important}
+html body #bnav.bnav>button:active{transform:none!important}
+html body #bnav.bnav>button.on{flex-grow:1.8!important}
+body.nav-quiet #main,body.nav-quiet #main *{animation:none!important}
 html body #bnav.bnav>button svg{width:22px!important;height:22px!important}
 html body #bnav.bnav>button span{font-size:12.5px!important}
 </style>
