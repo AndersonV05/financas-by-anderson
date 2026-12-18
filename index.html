@@ -1769,7 +1769,7 @@ function vSet(){const a=AC(),p=a.pf,t=a.set,s=V.sub||'pr',nm=esc(p.dn||p.n),hasP
  const nav=`<div class="chips" style="margin-bottom:.9rem">${SB.map(x=>`<button class="${s===x[0]?'on':''}" data-a="sub" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;let b='';
  if(s==='pf'){const email=p.email||window.__loginEmail||'',phone=p.phone||'',pname=p.phoneName||'';b=`<section class="profile-page"><header class="profile-page-head"><div><small>CONTA PESSOAL</small><h2>Dados da conta</h2><p>Atualize suas informações pessoais e opções de acesso.</p></div></header><div class="profile-identity"><button type="button" class="pf-photo" data-a="eph" aria-label="Trocar foto de perfil"><span class="cfg-profile-avatar">${avIn(p)}</span><span class="pf-cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button><div class="profile-identity-copy"><b>${nm}</b><span>Nome de exibição</span></div><button type="button" class="btn g" data-a="ep">Editar nome</button></div><section class="profile-unified-card"><div class="profile-unified-title"><span>👤</span><div><h3>Informações pessoais e acesso</h3><p>Seus dados ficam organizados em um só lugar.</p></div></div><div class="profile-data-row"><div class="profile-data-icon">✉</div><div class="profile-data-copy"><small>E-MAIL</small>${email?`<b class="pf-mail-ok"><span class="pf-mail-txt">${esc(email)}</span><span class="pf-verif" title="E-mail verificado" aria-label="verificado"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span></b>`:'<b>Nenhum e-mail cadastrado</b>'}<div class="profile-edit-area" ${V.profileEmailOpen?'':'hidden'}><label class="cfg-field">Novo e-mail<input type="email" name="profileEmail" autocomplete="email" placeholder="seuemail@exemplo.com" value="${esc(email)}"></label><button type="button" class="btn" data-profile-email-save>Salvar e-mail</button></div></div><button type="button" class="btn g" data-profile-email-toggle>Trocar e-mail</button></div><div class="profile-data-row"><div class="profile-data-icon">☎</div><div class="profile-data-copy"><small>TELEFONE</small><b>${esc(phone||'Adicionar número de telefone')}</b><div class="profile-phone-fields"><label class="cfg-field">Número de telefone<input type="tel" name="profilePhone" autocomplete="tel" placeholder="(83) 99999-9999" value="${esc(phone)}"></label><button type="button" class="btn" data-profile-phone-save>Salvar telefone</button></div></div></div><div class="profile-data-row"><div class="profile-data-icon">🔒</div><div class="profile-data-copy"><small>SEGURANÇA</small><b>Senha da conta</b><span>Altere sua senha de acesso quando precisar.</span><div class="profile-edit-area profile-password-fields" ${V.profilePasswordOpen?'':'hidden'}><label class="cfg-field">Nova senha<input type="password" name="profilePassword" autocomplete="new-password" placeholder="Digite a nova senha"></label><label class="cfg-field">Confirmar senha<input type="password" name="profilePasswordConfirm" autocomplete="new-password" placeholder="Confirme a nova senha"></label><button type="button" class="btn" data-profile-password-save>Salvar nova senha</button></div></div><button type="button" class="btn g" data-profile-password-toggle>Trocar senha</button></div></section><section class="profile-session-row"><div><b>Encerrar sessão</b><span>Sair da sua conta neste dispositivo.</span></div><button type="button" class="btn d" data-profile-logout>Sair da conta</button></section></section>` }
  if(s==='pr'){const sc=[[90,'Compacta'],[100,'Padrão'],[110,'Grande'],[120,'Muito grande']],cs0=+(t.screenScale||100),near=sc.reduce((m,x)=>Math.abs(x[0]-cs0)<Math.abs(m[0]-cs0)?x:m,sc[0])[0];
- b=`<div class="cfgx-h"><h2>Preferências</h2><p>Aparência e comportamento do aplicativo nesta conta.</p></div><div class="cfg-settings-grid"><section class="cfg-subpanel cfg-span-2"><div class="cfgx-sh"><h3>Paleta de cores</h3><small>Vale só para esta conta</small></div><div class="pal-list">${Object.entries(window.__PALS||{}).map(([k,P])=>{const q=P[window.__mode?window.__mode(k):P.def];return `<button type="button" class="pal-card ${(a.set.pal||'marinho')===k?'on':''}" data-pal="${k}" aria-pressed="${(a.set.pal||'marinho')===k}"><span class="pal-sw"><i style="flex:6;background:${q.bg}"></i><i style="flex:3;background:${q.sec}"></i><i style="flex:1;background:${q.acc}"></i></span><b>${P.n}</b><small>${P.d}</small></button>`}).join('')}</div></section><section class="cfg-subpanel"><div class="cfgx-sh"><h3>Tela</h3></div><label class="cfg-field">Tamanho da tela<select id="screenScale">${sc.map(x=>`<option value="${x[0]}" ${near===x[0]?'selected':''}>${x[1]} · ${x[0]}%</option>`).join('')}</select></label></section><section class="cfg-subpanel"><div class="cfgx-sh"><h3>Comportamento</h3></div>${ptog('auto','Atualização automática de parcelas','Marcar parcelas de meses anteriores como pagas')}${ptog('showCharts','Exibir gráficos','Mostrar evolução e categorias no Painel')}${ptog('startHidden','Abrir com os valores escondidos','Ao abrir o app, o olhinho já começa ativado')}</section><details class="cfg-subpanel cfg-span-2 cfgx-adv" data-adv="pr" ${V.adv&&V.adv.pr?'open':''}><summary>Avançado · formas de pagamento e status</summary><div class="cfgx-adv-in"><h4>Formas de pagamento</h4><div class="cfg-payment-grid">${Object.keys(DPE).map(k=>`<button type="button" class="cfg-payment-item" data-a="pm" data-v="${k}"><span>${pe()[k]}</span><b>${k}</b><small>Alterar ícone</small></button>`).join('')}</div><h4>Status das movimentações</h4><div class="cfg-status-grid">${[['paid','Já pago'],['pend','A pagar'],['late','Atrasado'],['rec','Recebido']].map(([k,n])=>`<button type="button" class="cfg-status-item" data-a="es" data-v="${k}"><span style="color:${a.st[k].c}">${a.st[k].e}</span><b>${n}</b><small>Editar cor e ícone</small></button>`).join('')}</div></div></details></div><div class="cfgx-reset"><button class="btn g" data-a="rsd">↺ Restaurar preferências</button><span class="k">Não apaga lançamentos, cartões ou categorias.</span></div>`}
+ b=`<div class="cfgx-h"><h2>Preferências</h2><p>Aparência e comportamento do aplicativo nesta conta.</p></div><div class="cfg-settings-grid"><section class="cfg-subpanel cfg-span-2"><div class="cfgx-sh"><h3>Paleta de cores</h3><small>Vale só para esta conta</small></div><div class="pal-list">${Object.entries(window.__PALS||{}).map(([k,P])=>{const q=P[window.__mode?window.__mode(k):P.def];return `<button type="button" class="pal-card ${(a.set.pal||'marinho')===k?'on':''}" data-pal="${k}" aria-pressed="${(a.set.pal||'marinho')===k}"><span class="pal-sw"><i style="flex:6;background:${q.bg}"></i><i style="flex:3;background:${q.sec}"></i><i style="flex:1;background:${q.acc}"></i></span><b>${P.n}</b><small>${P.d}</small></button>`}).join('')}</div></section><section class="cfg-subpanel"><div class="cfgx-sh"><h3>Tela</h3></div><label class="cfg-field">Tamanho da tela<select id="screenScale">${sc.map(x=>`<option value="${x[0]}" ${near===x[0]?'selected':''}>${x[1]} · ${x[0]}%</option>`).join('')}</select></label></section><section class="cfg-subpanel"><div class="cfgx-sh"><h3>Comportamento</h3></div>${ptog('auto','Atualização automática de parcelas','Marcar parcelas de meses anteriores como pagas')}${ptog('showCharts','Exibir gráficos','Mostrar evolução e categorias no Painel')}${ptog('startHidden','Abrir com os valores escondidos','Ao abrir o app, o olhinho já começa ativado')}${ptog('voiceShare','Ajudar a melhorar a voz','Envia só as palavras que você corrige, sem valores nem dados pessoais')}${window.__vzAdmin?'<button type="button" class="swrow gp" data-vzadm><span class="swl"><b>Sugestões de voz</b><i>Aprovar as correções enviadas pelos usuários</i></span><span>›</span></button>':''}</section><details class="cfg-subpanel cfg-span-2 cfgx-adv" data-adv="pr" ${V.adv&&V.adv.pr?'open':''}><summary>Avançado · formas de pagamento e status</summary><div class="cfgx-adv-in"><h4>Formas de pagamento</h4><div class="cfg-payment-grid">${Object.keys(DPE).map(k=>`<button type="button" class="cfg-payment-item" data-a="pm" data-v="${k}"><span>${pe()[k]}</span><b>${k}</b><small>Alterar ícone</small></button>`).join('')}</div><h4>Status das movimentações</h4><div class="cfg-status-grid">${[['paid','Já pago'],['pend','A pagar'],['late','Atrasado'],['rec','Recebido']].map(([k,n])=>`<button type="button" class="cfg-status-item" data-a="es" data-v="${k}"><span style="color:${a.st[k].c}">${a.st[k].e}</span><b>${n}</b><small>Editar cor e ícone</small></button>`).join('')}</div></div></details></div><div class="cfgx-reset"><button class="btn g" data-a="rsd">↺ Restaurar preferências</button><span class="k">Não apaga lançamentos, cartões ou categorias.</span></div>`}
  if(s==='ct')b=`<div class="cfgx-h cfgx-hrow"><div><h2>Categorias</h2><p>${a.cats.length} categorias · ${a.cats.filter(c=>c.on!==0).length} ativas</p></div><button class="btn" data-a="nc">${svg(IC.plus)}Nova categoria</button></div><section class="cfg-subpanel"><input type="search" class="cfgx-search" data-catq placeholder="🔍 Buscar categoria..." aria-label="Buscar categoria"><div class="cfg-category-list" id="catlist">${a.cats.map((c,i)=>`<article class="cfgx-cat ${c.on===0?'is-inactive':''}" draggable="true" data-ci="${i}" data-name="${esc(c.n.toLowerCase())}"><span class="cfgx-grip" title="Arraste para reordenar">⠿</span><span class="cfgx-cico" style="background:${c.c}22;border-color:${c.c}55">${c.e}</span><b class="cfgx-cn">${esc(c.n)}</b><i class="cfgx-cdot" style="background:${c.c}"></i><label class="swrow cfgx-tg" title="${c.on===0?'Inativa':'Ativa'}"><input type="checkbox" class="swck" data-cat-on="${i}" ${c.on===0?'':'checked'}><span class="swt"></span></label><span class="cfgx-arrows"><button class="tag" data-a="cu" data-v="${i}" title="Subir">↑</button><button class="tag" data-a="cdn" data-v="${i}" title="Descer">↓</button></span><button class="tag" data-a="cx" data-v="${i}">Editar</button></article>`).join('')}</div></section>`;
  if(s==='cd'){const cs=S.cards.filter(c=>String(c.owner??'')===String(V.acc)),d=cvDraft(),dirty=cvDirty(),seg=(k,opts)=>`<div class="seg">${opts.map(o=>`<button type="button" class="${d[k]===o[0]?'on':''}" data-a="cvset" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`,tog=(k,lbl,sb)=>`<label class="swrow"><span class="swl"><b>${lbl}</b>${sb?`<i>${sb}</i>`:''}</span><input type="checkbox" class="swck" ${d.show[k]?'checked':''} data-cvtog="${k}"><span class="swt"></span></label>`,grp=(tt,sb,ct2)=>`<div class="vrow"><div class="vl"><b>${tt}</b>${sb?`<div class="k">${sb}</div>`:''}</div>${ct2}</div>`;
   const presets=[['compact','Compacto','Lista enxuta, só o essencial'],['standard','Padrão','Tabela completa'],['detailed','Detalhado','Cartões com tudo visível']];
@@ -2902,7 +2902,7 @@ html.lp-on,html.lp-on body{overflow:hidden}
     gate.querySelector('.sub').textContent='Falha ao carregar a biblioteca Supabase. Verifique sua conex\u00e3o e recarregue.';
     return;
   }
-  sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='visible'){sb.auth.startAutoRefresh();sb.auth.getSession()}else sb.auth.stopAutoRefresh()}catch(e){}});
+  sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});window.__sb=sb;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='visible'){sb.auth.startAutoRefresh();sb.auth.getSession()}else sb.auth.stopAutoRefresh()}catch(e){}});
   setMode('login');
   $('gform').onsubmit=function(e){e.preventDefault();doGo();};
   (function(){var b=$('gBackLp');var sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;if(!b)return;if(sa){b.style.display='none';return;}b.onclick=function(){if(window.__lpShow)window.__lpShow();};})();
@@ -3299,7 +3299,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
   ['📊','Relatórios',`<p>Gráficos e análises do período escolhido: para onde o dinheiro foi, por categoria, e como o mês se compara. Troque o mês no topo para analisar outro período.</p>`,'rep'],
   ['⚙️','Configurações',`<ul>
    <li><b>Perfil</b>: seu nome, foto, e-mail e senha.</li>
-   <li><b>Preferências</b>: aparência e comportamento do aplicativo. Aqui você pode ligar <b>Abrir com os valores escondidos</b>, para o olhinho já começar ativado.</li>
+   <li><b>Preferências</b>: aparência e comportamento do aplicativo. Aqui você pode ligar <b>Abrir com os valores escondidos</b>, para o olhinho já começar ativado. Em <b>Ajudar a melhorar a voz</b> você escolhe se as palavras que você corrige no gasto por voz são enviadas (só o texto, sem valores) para ajudar o reconhecimento de todos.</li>
    <li><b>Categorias</b>: crie, edite ou desative categorias (<b>Nova categoria</b>).</li>
    <li><b>Cartões</b>: gerencie seus cartões.</li>
    <li><b>Pessoas</b>: quem aparece nas divisões (<b>Nova pessoa</b>).</li>
@@ -3415,7 +3415,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
   if(/^\d+\.\d{1,2}$/.test(n))return parseFloat(n);
   return null;
  }
- const ANY=new Set('cartao credito debito pix dinheiro boleto reais real conto contos pila pilas centavo centavos r$ gastei paguei comprei hoje ontem anteontem vezes parcelas parcela custou recebi recebido recebida recebemos recebendo entrou entrada ganhei caiu depositou depositaram vendi pagou pagaram mandou enviou receber receberei'.split(' '));
+ const ANY=new Set('cartao credito debito pix dinheiro boleto reais real conto contos pila pilas centavo centavos r$ gastei paguei comprei hoje ontem anteontem vezes parcelas parcela custou recebi recebido recebida recebemos recebendo entrou entrada ganhei caiu depositou depositaram vendi pagou pagaram mandou enviou receber receberei eu quero queria quer gostaria lancar lanca lance adicionar adiciona adicione registrar registra registre anotar anota anote colocar coloca coloque despesa despesas receita receitas gastar acabei acabo'.split(' '));
  const EDGE=new Set('e a o as os um uma no na nos nas de do da dos das em com pra para por foi fui deu tambem depois ai mais ainda que la aqui x gasto me vou'.split(' '));
  /* ---------- categorias ---------- */
  const GRP=[
@@ -3491,7 +3491,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
   const d=new Date();d.setDate(d.getDate()-back);const date=iso(d);
   const kinds=[],pends=[];let ck='exp',cp=false;
   am.forEach((a,i)=>{const z=' '+tk.slice(i?am[i-1].e+1:0,a.s).map(k=>k.n).join(' ')+' ';let bi=-1,bk=null,m,pend=false;
-   const I=/(?<= )(recebi|recebido|recebida|recebemos|recebendo|entrou|entrada|ganhei|caiu|depositou|depositaram|vendi|pagou|pagaram|mandou|enviou|salario|freela|freelance|rendimento|reembolso)(?= )/g,E=/(?<= )(gastei|paguei|comprei|gasto|custou)(?= )/g,R2=/(?<= )(receber|receberei)(?= )/g;
+   const I=/(?<= )(recebi|recebido|recebida|recebemos|recebendo|entrou|entrada|ganhei|caiu|depositou|depositaram|vendi|pagou|pagaram|mandou|enviou|salario|freela|freelance|rendimento|reembolso)(?= )/g,E=/(?<= )(gastei|paguei|comprei|gasto|gastar|despesa|despesas|custou)(?= )/g,R2=/(?<= )(receber|receberei)(?= )/g;
    while((m=I.exec(z)))if(m.index>bi){bi=m.index;bk='inc'}
    while((m=E.exec(z)))if(m.index>bi){bi=m.index;bk='exp'}
    while((m=R2.exec(z))){if(m.index>bi){bi=m.index;bk='inc'}pend=true}
@@ -3501,11 +3501,11 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
    let card=sc.card||preS.card||null;
    let desc=words.map(k=>k.t.replace(/[.,;:!?]+$/,'')).join(' ');
    if(desc)desc=desc[0].toUpperCase()+desc.slice(1);
-   const L=loadL();let key=norm(desc),lc=null;
-   if(L[key]){lc=L[key];desc=lc.d||desc}else if(ALIAS[key])desc=ALIAS[key];
+   const L=loadL();let key=norm(desc),lc=null,sh=null;
+   if(L[key]){lc=L[key];desc=lc.d||desc}else if((sh=(window.__vzShared||{})[key+'|'+kinds[i]])){desc=sh.d}else if(ALIAS[key])desc=ALIAS[key];
    let n=1;Object.keys(parc).forEach(k=>{k=+k;if(k>=g.from&&k<=g.to+(g.trail?g.trail.length+1:0))n=parc[k]});
    const kind=kinds[i];if(card==='none'||kind==='inc')card=null;
-   const nk=norm(desc),cat=(L[nk]&&L[nk].c)||(lc&&lc.c)||guessCat(nk,kind);
+   const nk=norm(desc),cat=(L[nk]&&L[nk].c)||(lc&&lc.c)||(sh&&sh.c&&AC().cats.some(x=>x.n===sh.c&&x.on!==0)?sh.c:null)||guessCat(nk,kind);
    return{kind,status:pends[i]?'open':'paid',amount:a.c,desc,cat,card,n:card?n:1,pay:sc.pay||preS.pay||defPay,date,k:key,o:{desc,cat}};
   });
  }
@@ -3624,7 +3624,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
    else{addTx('exp',{desc,amount:it.amount,date:it.date,due:it.date,cat:it.cat,person:'eu',pay:it.pay,shr:'',status:'paid',obs:''});txIds.push(S.tx[S.tx.length-1].id)}
   });
   const L=loadL();items.forEach(it=>{const d=(it.desc||'').trim();if(!d)return;
-   if(it.o&&(d!==it.o.desc||it.cat!==it.o.cat)){if(it.k)L[it.k]={d,c:it.cat};L[norm(d)]={d,c:it.cat}}});saveL(L);
+   if(it.o&&(d!==it.o.desc||it.cat!==it.o.cat)){if(it.k)L[it.k]={d,c:it.cat};L[norm(d)]={d,c:it.cat};if(it.k&&window.__vzSend)window.__vzSend(it.k,d,it.cat,it.kind)}});saveL(L);
   const n=items.length,ki=items.filter(x=>x.kind==='inc').length;items=[];save();dlg.close();draw();
   toast(ki===n?(n===1?'Receita salva':n+' receitas salvas'):ki===0?(n===1?'Gasto salvo':n+' gastos salvos'):n+' lançamentos salvos',()=>{S.tx=S.tx.filter(x=>!txIds.includes(x.id));S.buys=S.buys.filter(x=>!buyIds.includes(x.id));save();draw()});
  }
@@ -3685,6 +3685,67 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
  }
  dlg.addEventListener('click',e=>{if(e.target.closest('#gr-ok'))check(e)},true);
  dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')check(e)},true);
+})();
+</script>
+<style id="vzs-css">
+#vzAdm{border:1px solid var(--ln);border-radius:22px;background:var(--bg);color:var(--tx);padding:1rem;width:min(94vw,440px);max-height:86vh;overflow:auto}
+#vzAdm::backdrop{background:#0009}
+#vzAdm h3{margin:.1rem 0 .2rem;font-size:1.15rem}#vzAdm .sub{opacity:.7;font-size:.88rem;margin-bottom:.7rem;line-height:1.4}
+#vzAdm .it{border:1px solid var(--ln);border-radius:14px;padding:.7rem;margin:.5rem 0;background:var(--s2);display:grid;gap:.45rem}
+#vzAdm .w{font-size:1rem;line-height:1.35}#vzAdm .w b{font-weight:700}#vzAdm .m{font-size:.8rem;opacity:.7}
+#vzAdm .r{display:flex;gap:.5rem}#vzAdm .r button,#vzAdm .x{border:0;border-radius:11px;padding:.6rem;font-weight:700;cursor:pointer;font-size:.9rem}
+#vzAdm .r button{flex:1}#vzAdm .ok{background:var(--accent);color:#111}#vzAdm .no{background:transparent;border:1px solid var(--ln)!important;color:inherit}
+#vzAdm .x{width:100%;margin-top:.4rem;background:var(--s2);color:inherit}
+[data-vzadm]{width:100%;text-align:left;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+</style>
+<script id="vzs-js">
+(function(){
+ const KS='vz-shared';
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const build=list=>{const m={};(list||[]).forEach(r=>{m[norm(r.heard)+'|'+(r.kind==='inc'?'inc':'exp')]={d:r.corrected,c:r.cat_group||null}});return m};
+ try{const c=JSON.parse(localStorage.getItem(KS));if(c&&c.list)window.__vzShared=build(c.list)}catch(e){}
+ const shareOn=()=>{try{return AC().set.voiceShare!==false}catch(e){return true}};
+ /* envia a correção (só texto) para a lista de sugestões */
+ window.__vzSend=function(heard,corrected,cat,kind){
+  try{
+   const h=norm(heard),c=String(corrected||'').trim();
+   if(!window.__sb||!shareOn()||!h||!c||c.length>40||h.length>40||/\d/.test(c)||/\d/.test(h))return;
+   window.__sb.rpc('voz_sugerir',{p_heard:h,p_corrected:c,p_cat:cat||null,p_kind:kind==='inc'?'inc':'exp'}).then(function(){},function(){});
+  }catch(e){}
+ };
+ async function init(){
+  const sb=window.__sb;if(!sb)return false;
+  const s=await sb.auth.getSession();if(!(s&&s.data&&s.data.session))return false;
+  try{['a','b'].forEach(k=>{const a=S.acc[k];if(a&&a.set&&a.set.voiceShare===undefined)a.set.voiceShare=true})}catch(e){}
+  try{const r=await sb.rpc('voz_aprovadas');if(r&&Array.isArray(r.data)){window.__vzShared=build(r.data);localStorage.setItem(KS,JSON.stringify({t:Date.now(),list:r.data}))}}catch(e){}
+  try{const a=await sb.rpc('voz_eh_admin');window.__vzAdmin=!!(a&&a.data===true)}catch(e){}
+  return true;
+ }
+ let tries=0;const iv=setInterval(async()=>{if(++tries>300){clearInterval(iv);return}try{if(await init())clearInterval(iv)}catch(e){}},1500);
+ /* tela do admin */
+ const fmt=d=>{try{return new Date(d).toLocaleDateString('pt-BR')}catch(e){return''}};
+ async function openAdm(){
+  const sb=window.__sb;if(!sb)return;
+  let dlg=document.getElementById('vzAdm');if(!dlg){dlg=document.createElement('dialog');dlg.id='vzAdm';document.body.appendChild(dlg)}
+  dlg.innerHTML='<h3>Sugestões de voz</h3><div class="sub">Carregando…</div>';if(!dlg.open)dlg.showModal();
+  const r=await sb.rpc('voz_pendentes');
+  if(r.error){dlg.innerHTML='<h3>Sugestões de voz</h3><div class="sub">Não foi possível carregar. Você precisa ser admin.</div><button type="button" class="x">Fechar</button>';dlg.querySelector('.x').onclick=()=>dlg.close();return}
+  const list=r.data||[];
+  const draw=()=>{
+   dlg.innerHTML='<h3>Sugestões de voz</h3><div class="sub">Quando você aprova, a correção passa a valer para todos os usuários.</div>'
+    +(list.length?list.map(x=>`<div class="it" data-id="${esc(x.id)}"><div class="w">“${esc(x.heard)}” → <b>${esc(x.corrected)}</b></div><div class="m">${x.kind==='inc'?'Receita':'Despesa'}${x.cat_group?' · '+esc(x.cat_group):''} · ${x.votes} ${x.votes===1?'pessoa':'pessoas'} · ${fmt(x.created_at)}</div><div class="r"><button type="button" class="ok" data-s="aprovada">Aprovar</button><button type="button" class="no" data-s="rejeitada">Rejeitar</button></div></div>`).join(''):'<div class="sub">Nenhuma sugestão pendente. 🎉</div>')
+    +'<button type="button" class="x">Fechar</button>';
+   dlg.querySelector('.x').onclick=()=>dlg.close();
+  };
+  draw();
+  dlg.onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const row=b.closest('.it'),id=row.dataset.id;b.disabled=true;
+   const q=await sb.rpc('voz_decidir',{p_id:id,p_status:b.dataset.s});
+   if(q.error){b.disabled=false;toast('Não foi possível salvar a decisão');return}
+   const i=list.findIndex(x=>x.id===id);if(i>=0)list.splice(i,1);draw();toast(b.dataset.s==='aprovada'?'Sugestão aprovada':'Sugestão rejeitada');
+   try{const a=await sb.rpc('voz_aprovadas');if(a&&Array.isArray(a.data)){window.__vzShared=build(a.data);localStorage.setItem(KS,JSON.stringify({t:Date.now(),list:a.data}))}}catch(e){}
+  };
+ }
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-vzadm]')){e.preventDefault();e.stopPropagation();openAdm()}},true);
 })();
 </script>
 </body></html>
