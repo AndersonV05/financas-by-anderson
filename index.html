@@ -3183,6 +3183,389 @@ body.nav-quiet #main,body.nav-quiet #main *{animation:none!important}
 html body #bnav.bnav>button svg{width:22px!important;height:22px!important}
 html body #bnav.bnav>button span{font-size:12.5px!important}
 </style>
+<style id="olho-painel">
+.hx-proj{position:relative;padding-right:64px!important}
+.hx-now:has(>#eye2){position:relative;padding-right:64px!important}
+#eye2{position:absolute;right:12px;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 30%,transparent);background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center;transition:scale .18s}
+#eye2:active{scale:.88;transform:none!important}
+#eye2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#eye2 .lid{transform-origin:12px 12px}
+#eye2 .cut{stroke-dasharray:28;stroke-dashoffset:28}
+.priv #eye2 .cut{stroke-dashoffset:0}
+.priv .hx-proj strong,.priv .hx-hero .hx-now :is(b,strong){filter:blur(8px);user-select:none}
+</style>
+<style id="ajuda-css">
+.hlp{display:grid;gap:.7rem}
+.hlp-intro{padding:1rem 1.1rem;line-height:1.5}
+.hlp details{border:1px solid var(--ln);border-radius:16px;background:var(--s2);overflow:hidden}
+.hlp summary{list-style:none;display:flex;align-items:center;gap:.7rem;padding:.9rem 1rem;cursor:pointer;font-weight:700;-webkit-tap-highlight-color:transparent}
+.hlp summary::-webkit-details-marker{display:none}
+.hlp summary .hi{font-size:1.25rem;width:1.6rem;text-align:center}
+.hlp summary .ht{flex:1}
+.hlp summary::after{content:'›';font-size:1.4rem;opacity:.6;transition:rotate .25s}
+.hlp details[open] summary::after{rotate:90deg}
+.hlp .hb{padding:0 1rem 1rem;line-height:1.55;font-size:.93rem}
+.hlp .hb p{margin:.2rem 0 .6rem;opacity:.9}
+.hlp .hb ol,.hlp .hb ul{margin:.2rem 0 .7rem;padding-left:1.2rem;display:grid;gap:.3rem}
+.hlp .hb b{font-weight:700}
+.hlp .tip{border-left:3px solid var(--accent);padding:.45rem .7rem;border-radius:8px;background:color-mix(in srgb,var(--accent) 10%,transparent);margin:.4rem 0 .7rem}
+.hlp .hlp-go{border:1px solid var(--ln);background:transparent;color:inherit;border-radius:999px;padding:.45rem .9rem;font-weight:600;cursor:pointer}
+.hlp .hlp-go:active{scale:.96}
+#hlpAsk{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:1.2rem;background:#0008;opacity:0;pointer-events:none;transition:opacity .25s}
+#hlpAsk.on{opacity:1;pointer-events:auto}
+#hlpAsk .c{width:min(92vw,360px);border:1px solid var(--ln);border-radius:22px;background:var(--bg);color:var(--tx);padding:1.3rem;text-align:center;display:grid;gap:.7rem;transform:translateY(14px) scale(.97);transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+#hlpAsk.on .c{transform:none}
+#hlpAsk .e{font-size:2.2rem}
+#hlpAsk h3{margin:0;font-size:1.15rem}
+#hlpAsk p{margin:0;opacity:.8;line-height:1.45;font-size:.95rem}
+#hlpAsk button{border:0;border-radius:14px;padding:.8rem 1rem;font-weight:700;font-size:1rem;cursor:pointer}
+#hlpAsk .y{background:var(--accent);color:#111}
+#hlpAsk .n{background:transparent;color:inherit;opacity:.75}
+</style>
+<script>
+(function(){
+ const root=document.documentElement,ease='cubic-bezier(.3,.7,.2,1)';
+ /* ================= OLHO (esconder/mostrar valores) ================= */
+ const EYE='<svg viewBox="0 0 24 24"><g class="lid"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><path class="cut" d="M4 4L20 20"/></svg>';
+ function label(b){const t=root.classList.contains('priv')?'Mostrar valores':'Esconder valores';b.title=t;b.setAttribute('aria-label',t)}
+ function addEye(){
+  const box=document.querySelector('#main .hx-proj')||document.querySelector('#main .hx-now');
+  if(!box)return;const old=box.querySelector('#eye2');if(old){label(old);return}
+  const b=document.createElement('button');b.id='eye2';b.type='button';b.innerHTML=EYE;label(b);box.append(b);
+ }
+ function toggleEye(){
+  anim=0;const pb=document.getElementById('privBtn');
+  if(pb)pb.click();
+  else{const v=!root.classList.contains('priv');root.classList.toggle('priv',v);try{localStorage.setItem('fin-priv',v?'1':'0')}catch(x){}draw()}
+  document.body.classList.add('nav-quiet');main.classList.remove('fx','gr');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const hide=root.classList.contains('priv'),eye=document.getElementById('eye2');if(!eye)return;
+  eye.querySelector('.lid').animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)',offset:.45},{transform:'scaleY(1)'}],{duration:420,easing:ease});
+  eye.querySelector('.cut').animate([{strokeDashoffset:hide?28:0},{strokeDashoffset:hide?0:28}],{duration:420,easing:ease});
+  main.querySelectorAll('.mny,.hx-proj strong,.hx-now b,.hx-now strong').forEach(el=>{const on=getComputedStyle(el).filter,off='blur(0px)';
+   el.animate([{filter:hide?off:'blur(8px)'},{filter:hide?(on==='none'?off:on):off}],{duration:450,easing:ease})});
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#eye2');if(!b)return;e.stopPropagation();e.preventDefault();toggleEye()},true);
+
+ /* ================= AJUDA ================= */
+ const IC_HELP='<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.2 1-1.2 1.8M12 17.2h.01"/>';
+ TABS.push(['help','Ajuda','❓']);IC.help=IC_HELP;PGM.help=['#22d3ee','Como usar cada parte do aplicativo'];
+ const go=(t,l)=>`<button type="button" class="hlp-go" data-a="go" data-v="${t}">${l} ›</button>`;
+ const SEC=[
+  ['🏠','Início (o painel)',`<p>É a visão geral do seu mês.</p><ul>
+   <li><b>Pode gastar por dia</b>: quanto sobra por dia até o fim do mês, já contando o que você tem, o que vai receber e o que ainda vai pagar. Se o mês estiver no vermelho, o painel muda para <b>Faltam para fechar o mês</b> e mostra quanto falta.</li>
+   <li><b>Olhinho</b> (canto direito do painel): toque para esconder os valores na frente de outras pessoas. Toque de novo para mostrar.</li>
+   <li><b>Saldo atual</b>: <b>Entrou</b> e <b>Saiu</b> já aconteceram; <b>A receber</b> e <b>A pagar</b> ainda estão pendentes.</li>
+   <li><b>Mês no topo</b> (ex.: DEZ/2026): toque para trocar de mês. A lupa busca qualquer lançamento.</li>
+   <li><b>Atalhos</b> (Receitas, Despesas, Empréstimo, Metas, Avisos…) levam direto para cada área.</li>
+   <li><b>Movimentações recentes</b>: os últimos lançamentos.</li></ul>`,'home'],
+  ['💰','Receitas: lançar e confirmar',`<p><b>Para lançar uma receita:</b></p><ol>
+   <li>Abra <b>Receitas</b> e toque em <b>Nova receita</b>.</li>
+   <li>Preencha valor, descrição, categoria e vencimento (data prevista).</li>
+   <li>Em <b>Periodicidade</b> escolha <b>Única</b>, <b>Mensal</b> (sem data final) ou <b>Repetir por N meses</b>.</li>
+   <li>Em <b>Status</b>, deixe <b>Pendente</b> se ainda não caiu na conta.</li>
+   <li>Salve.</li></ol>
+   <p><b>Para confirmar que recebeu:</b> toque no <b>círculo</b> à esquerda do lançamento. Ele fica com ✓ e o valor passa de <b>A receber</b> para <b>Entrou</b>. Tocou sem querer? Toque no ✓ para desfazer.</p>
+   <div class="tip">Tocar no lançamento (fora do círculo) abre para editar.</div>`,'inc'],
+  ['💸','Despesas: lançar e confirmar',`<p><b>Para lançar uma despesa:</b></p><ol>
+   <li>Abra <b>Despesas</b> e toque em <b>Nova despesa</b>.</li>
+   <li>Preencha valor, descrição, categoria, vencimento e forma de pagamento.</li>
+   <li>Se for conta fixa, use <b>Periodicidade</b> (Mensal ou Repetir por N meses).</li>
+   <li>Se divide com alguém, escolha em <b>Divisão</b> a opção de dividir com o casal e informe sua parte (%).</li>
+   <li>Salve.</li></ol>
+   <p><b>Para confirmar que pagou:</b> toque no círculo à esquerda da despesa. Ela vira ✓ e passa de <b>A pagar</b> para <b>Saiu</b>. Toque no ✓ para desfazer.</p>
+   <div class="tip">Despesas vencidas e ainda não pagas aparecem destacadas e geram aviso.</div>`,'exp'],
+  ['💳','Cartões e faturas',`<ol>
+   <li><b>Novo cartão</b>: informe nome, bandeira, limite, dia de fechamento e dia de vencimento.</li>
+   <li><b>Nova compra</b>: informe descrição, valor total, número de parcelas, categoria e quem comprou. As parcelas caem nas faturas dos meses certos.</li>
+   <li><b>Pagar fatura</b>: quando pagar a fatura, toque em pagar para dar baixa. Também dá para marcar a fatura inteira como paga.</li></ol>`,'cards'],
+  ['🏦','Empréstimos e parcelamentos',`<ol>
+   <li>Toque em <b>Novo empréstimo</b>.</li>
+   <li>Informe nome, quantidade de parcelas, valor da parcela e o primeiro vencimento.</li>
+   <li>Todo mês, toque em <b>Pagar parcela</b> e confirme. Você acompanha quantas faltam.</li></ol>`,'loans'],
+  ['🏆','Metas',`<ol>
+   <li>Toque em <b>Nova meta</b>.</li>
+   <li>Informe nome, valor da meta, quanto já guardou, aporte mensal fixo e prazo desejado.</li>
+   <li>Atualize quanto já guardou conforme for juntando. O app avisa quando o prazo está perto.</li></ol>`,'goal'],
+  ['👫','Compartilhado',`<p>Mostra as despesas que você marcou como divididas com o casal, para vocês verem quanto cada um colocou e quem deve a quem. Para uma despesa aparecer aqui, escolha a opção de dividir ao lançá-la.</p>`,'cpl'],
+  ['🔔','Avisos',`<p>Lista o que precisa da sua atenção: contas vencidas ou perto de vencer, metas com prazo próximo e faturas. Toque em um aviso para ir ao lançamento. Use <b>Marcar todos como lidos</b> para limpar a lista.</p>`,'notif'],
+  ['📅','Calendário',`<p>Seu mês dia a dia: veja o que entra e o que sai em cada data. Toque em um dia para ver os lançamentos dele.</p>`,'cal'],
+  ['📊','Relatórios',`<p>Gráficos e análises do período escolhido: para onde o dinheiro foi, por categoria, e como o mês se compara. Troque o mês no topo para analisar outro período.</p>`,'rep'],
+  ['⚙️','Configurações',`<ul>
+   <li><b>Perfil</b>: seu nome, foto, e-mail e senha.</li>
+   <li><b>Preferências</b>: aparência do aplicativo.</li>
+   <li><b>Categorias</b>: crie, edite ou desative categorias (<b>Nova categoria</b>).</li>
+   <li><b>Cartões</b>: gerencie seus cartões.</li>
+   <li><b>Pessoas</b>: quem aparece nas divisões (<b>Nova pessoa</b>).</li>
+   <li><b>Notificações</b>: quais avisos você quer receber.</li>
+   <li><b>Sistema</b>: dados do aplicativo e backup.</li></ul>`,'set'],
+  ['⚡','Dicas rápidas',`<ul>
+   <li>O <b>botão redondo</b> com o “F” serve para lançar um gasto rápido, e você pode arrastá-lo para outro canto da tela. Ao tocar nele, escolha <b>🎤 Falar</b> e toque no microfone: diga, por exemplo, “gastei 48 no hambúrguer e 22 no refrigerante no cartão”, confira a lista e toque em <b>Salvar tudo</b>. A opção <b>⌨️ Escrever</b> continua lá.</li>
+   <li>Use a <b>lupa</b> no topo para achar qualquer lançamento ou ir direto a uma configuração.</li>
+   <li>Os valores aparecem em verde quando entram, vermelho quando saem e amarelo quando ainda estão pendentes.</li></ul>`]
+ ];
+ VW.help=()=>`<div class="hlp"><div class="box hlp-intro">👋 Aqui você encontra como usar cada parte do aplicativo. Toque em um assunto para abrir.</div>${SEC.map((s,i)=>`<details${i===0?' open':''}><summary><span class="hi">${s[0]}</span><span class="ht">${s[1]}</span></summary><div class="hb">${s[2]}${s[3]?go(s[3],'Abrir '+(TABS.find(t=>t[0]===s[3])||[0,''])[1]):''}</div></details>`).join('')}</div>`;
+
+ /* entrada no menu "Mais" (celular) */
+ const _sheet=sheet;sheet=function(o){_sheet.apply(this,arguments);if(!o)return;
+  const sh=document.getElementById('msh');if(!sh||sh.querySelector('[data-sh="help"]'))return;
+  const rows=[...sh.querySelectorAll('.mx-g')].pop();const list=rows&&rows.querySelector('.mx-list');if(!list)return;
+  list.insertAdjacentHTML('beforeend',`<button type="button" class="mx-r" data-sh="help"><span class="mx-i"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_HELP}</svg></span><span class="mx-l">Ajuda</span><b>›</b></button>`)};
+ const _bn=bnUI;bnUI=function(){_bn.apply(this,arguments);const sh=document.getElementById('msh');if(V.tab==='help'&&!(sh&&sh.classList.contains('on'))){const m=document.querySelector('.bnav [data-bn="menu"]');if(m)m.classList.add('on')}};
+
+ /* entrada no menu lateral (computador) */
+ function addNav(){const s=nv&&nv.querySelector('[data-tab="set"]');if(s&&!nv.querySelector('[data-tab="help"]'))s.insertAdjacentHTML('beforebegin',navBtn('help'))}
+
+ /* ================= 1ª VEZ: oferecer ajuda ================= */
+ let seen=false;try{seen=localStorage.getItem('fin-help-seen')==='1'}catch(e){}
+ function ask(){
+  if(seen||document.getElementById('hlpAsk'))return;
+  const d=document.createElement('div');d.id='hlpAsk';d.innerHTML='<div class="c" role="dialog" aria-modal="true" aria-labelledby="hlpT"><div class="e">👋</div><h3 id="hlpT">Bem-vindo! Tem alguma dúvida?</h3><p>Quer ver um guia rápido de como mexer no aplicativo? Você também encontra a Ajuda depois, em Mais.</p><button type="button" class="y">Ver a ajuda</button><button type="button" class="n">Agora não</button></div>';
+  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
+  const close=()=>{seen=true;try{localStorage.setItem('fin-help-seen','1')}catch(e){}d.classList.remove('on');setTimeout(()=>d.remove(),300)};
+  d.querySelector('.y').onclick=()=>{close();goTab('help')};d.querySelector('.n').onclick=close;
+  d.addEventListener('click',e=>{if(e.target===d)close()});
+ }
+ function ready(){const g=document.getElementById('gate'),l=document.getElementById('landing');const vis=e=>e&&e.isConnected&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden';return !vis(g)&&!vis(l)&&!!document.querySelector('#main .hx-proj,#main .hx-now')}
+ let tries=0;const iv=setInterval(()=>{if(seen||++tries>400){clearInterval(iv);return}if(ready()){clearInterval(iv);setTimeout(ask,700)}},1000);
+
+ /* mantém tudo no lugar a cada redesenho */
+ const d0=draw;draw=function(){d0.apply(this,arguments);addEye();addNav()};
+ new MutationObserver(()=>{addEye();addNav()}).observe(main,{childList:true});
+ if(nv)new MutationObserver(addNav).observe(nv,{childList:true});
+ addEye();addNav();
+})();
+</script>
+<style id="voz-css">
+.vz-bar{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--s2);margin:.6rem 0 .3rem}
+.vz-bar button{flex:1;border:0;border-radius:11px;padding:.55rem .4rem;background:transparent;color:inherit;font-weight:700;font-size:.95rem;cursor:pointer;opacity:.7;transition:background .2s,opacity .2s,color .2s}
+.vz-bar button.on{background:var(--accent);color:#111;opacity:1}
+#gr-dlg:not(.vz-on) .vz-pane{display:none}
+#gr-dlg.vz-on>:not(.gr-top):not(.vz-bar):not(.vz-pane){display:none!important}
+.vz-pane{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem;justify-items:center;padding:.4rem 0 .2rem;text-align:center}
+.vz-mic{position:relative;width:104px;height:104px;border-radius:50%;border:0;background:var(--accent);color:#111;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px #0005;transition:scale .18s}
+.vz-mic:active{scale:.92}
+.vz-mic svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vz-mic.lis::before,.vz-mic.lis::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);animation:vzp 1.6s ease-out infinite}
+.vz-mic.lis::after{animation-delay:.8s}
+@keyframes vzp{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){.vz-mic.lis::before,.vz-mic.lis::after{animation:none;opacity:.5}}
+.vz-hint{font-size:.85rem;opacity:.7;line-height:1.4;max-width:290px}
+.vz-live{min-height:2.6em;width:100%;font-size:1rem;line-height:1.4;padding:.5rem .7rem;border-radius:12px;background:var(--s2);box-sizing:border-box}
+.vz-err{font-size:.88rem;color:#fbbf24}
+.vz-pane>*{min-width:0;max-width:100%}.vz-it>*{min-width:0}.vz-list{display:grid;gap:.55rem;width:100%;text-align:left}
+.vz-it{border:1px solid var(--ln);border-radius:14px;padding:.55rem;display:grid;gap:.4rem;background:var(--s2)}
+.vz-it.bad{border-color:#f87171}
+.vz-r1,.vz-r2{display:flex;gap:.4rem;align-items:center}
+.vz-it input,.vz-it select{min-width:0;box-sizing:border-box;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:inherit;padding:.5rem .55rem;font:inherit;font-size:.92rem}
+#gr-dlg .vz-it input{margin:0;width:auto}
+#gr-dlg .vz-d{flex:1 1 0}#gr-dlg .vz-v{flex:0 0 96px;width:96px;text-align:right;font-weight:700}
+.vz-r2{flex-wrap:wrap}.vz-c{flex:1 1 100%}.vz-p{flex:1 1 0}.vz-n{flex:0 0 76px;width:76px}
+.vz-rm{border:0;background:transparent;color:inherit;opacity:.6;font-size:1.05rem;width:30px;height:30px;cursor:pointer}
+.vz-tot{display:flex;justify-content:space-between;width:100%;font-weight:700;padding:0 .2rem}
+.vz-act{display:flex;gap:.5rem;width:100%}
+.vz-act button{flex:1;border:0;border-radius:12px;padding:.7rem;font-weight:700;cursor:pointer;font-size:.95rem}
+.vz-ok{background:var(--accent);color:#111}.vz-sec{background:var(--s2);color:inherit}
+</style>
+<script id="voz-js">
+(function(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const dlg=document.getElementById('gr-dlg');if(!dlg)return;
+ const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ /* ---------- números por extenso ---------- */
+ const U={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19};
+ const T={vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90};
+ const H={cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300,trezentas:300,quatrocentos:400,quatrocentas:400,quinhentos:500,quinhentas:500,seiscentos:600,seiscentas:600,setecentos:700,setecentas:700,oitocentos:800,oitocentas:800,novecentos:900,novecentas:900};
+ const isW=n=>n in U||n in T||n in H||n==='mil';
+ const CUR=['real','reais','conto','contos','pila','pilas'];
+ function words2digits(tk){
+  const out=[];
+  for(let i=0;i<tk.length;){
+   if(!isW(tk[i].n)){out.push(tk[i]);i++;continue}
+   let j=i,tot=0,cur=0,prevW=false;
+   while(j<tk.length){
+    const n=tk[j].n;
+    if(n in U){cur+=U[n];prevW=true}else if(n in T){cur+=T[n];prevW=true}else if(n in H){cur+=H[n];prevW=true}
+    else if(n==='mil'){tot+=(cur||1)*1000;cur=0;prevW=true}
+    else if(n==='e'&&prevW&&tk[j+1]&&isW(tk[j+1].n)){prevW=false}
+    else break;
+    j++;
+   }
+   if(tk[j-1]&&tk[j-1].n==='e')j--;
+   const v=tot+cur,nx=tk[j]&&tk[j].n;
+   if(v>=10||CUR.includes(nx)){out.push({t:String(v),n:String(v)});i=j}else{out.push(tk[i]);i++}
+  }
+  return out;
+ }
+ /* ---------- valores ---------- */
+ function amt(n){
+  if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(n)||/^\d+(,\d{1,2})?$/.test(n))return parseFloat(n.replace(/\./g,'').replace(',','.'));
+  if(/^\d+\.\d{1,2}$/.test(n))return parseFloat(n);
+  return null;
+ }
+ const ANY=new Set('cartao credito debito pix dinheiro boleto reais real conto contos pila pilas centavo centavos r$ gastei paguei comprei hoje ontem anteontem vezes parcelas parcela custou'.split(' '));
+ const EDGE=new Set('e a o as os um uma no na nos nas de do da dos das em com pra para por foi fui deu tambem depois ai mais ainda que la aqui x gasto'.split(' '));
+ /* ---------- categorias ---------- */
+ const GRP=[
+  [['alimentacao','comida','restaurante'],'hamburguer lanche pizza restaurante almoco janta jantar cafe padaria mercado supermercado refrigerante suco comida sorvete acai ifood bebida cerveja pastel salgado marmita agua doce pao'],
+  [['combustivel'],'gasolina combustivel etanol diesel posto abasteci'],
+  [['transporte'],'uber 99 onibus metro taxi passagem estacionamento pedagio corrida'],
+  [['remedio','saude'],'farmacia remedio medicamento'],
+  [['saude'],'medico consulta exame hospital'],
+  [['dentista'],'dentista'],[['cabelo'],'cabelo barbeiro corte salao'],
+  [['roupas'],'roupa camisa tenis sapato calca vestido'],
+  [['lazer'],'cinema show bar festa jogo netflix spotify ingresso'],
+  [['academia'],'academia'],[['presentes'],'presente'],[['viagem'],'viagem hotel'],
+  [['energia'],'luz energia'],[['internet'],'internet wifi'],[['casa'],'aluguel condominio gas'],[['compras'],'shopping']
+ ];
+ function guessCat(descN){
+  const cats=AC().cats.filter(c=>c.on!==0),ws=' '+descN+' ';
+  const direct=cats.find(c=>c.n!=='Outros'&&norm(c.n).length>2&&ws.includes(' '+norm(c.n)+' '));if(direct)return direct.n;
+  for(const [names,kws] of GRP){
+   if(!kws.split(' ').some(k=>ws.includes(' '+k+' ')||ws.includes(' '+k+'s ')||ws.includes(' '+k+'es ')))continue;
+   for(const nm of names){const c=cats.find(x=>norm(x.n)===nm);if(c)return c.n}
+  }
+  return(cats.find(x=>x.n==='Outros')||cats[0]||{n:'Outros'}).n;
+ }
+ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ /* ---------- interpretar a frase ---------- */
+ function parse(text){
+  const cards=S.cards.filter(x=>x.owner===V.acc);
+  const cwords=new Set();cards.forEach(c=>norm(c.name||'').split(/\s+/).forEach(w=>w&&cwords.add(w)));
+  let tk=text.replace(/R\$/gi,'R$ ').split(/\s+/).filter(Boolean).map(w=>({t:w,n:norm(w).replace(/^[("']+|[.,;:!?"')]+$/g,'')}));
+  tk=words2digits(tk);
+  const dead=new Set(),parc={};let back=0;
+  tk.forEach((k,i)=>{
+   if(k.n==='ontem')back=Math.max(back,1);if(k.n==='anteontem')back=2;
+   let m=k.n.match(/^(\d{1,2})x$/);
+   if(m){parc[i]=+m[1];dead.add(i);if(tk[i-1]&&tk[i-1].n==='em')dead.add(i-1)}
+   else if(/^\d{1,2}$/.test(k.n)&&tk[i+1]&&/^(vezes|parcelas|parcela|x)$/.test(tk[i+1].n)){parc[i]=+k.n;dead.add(i);dead.add(i+1);if(tk[i-1]&&tk[i-1].n==='em')dead.add(i-1)}
+  });
+  const am=[];
+  dead.forEach(i=>{tk[i].n=''});
+  for(let i=0;i<tk.length;i++){
+   if(dead.has(i))continue;const v=amt(tk[i].n);if(v==null||!(v>0))continue;
+   let s=i,e=i,c=Math.round(v*100);
+   if(tk[i-1]&&tk[i-1].n==='r$')s=i-1;
+   if(tk[e+1]&&CUR.includes(tk[e+1].n))e++;
+   if(tk[e+1]&&tk[e+1].n==='e'&&tk[e+2]&&/^\d{1,2}$/.test(tk[e+2].n)&&tk[e+3]&&/^centavos?$/.test(tk[e+3].n)){c+=+tk[e+2].n;e+=3}
+   am.push({s,e,c});i=e;
+  }
+  if(!am.length)return[];
+  const scan=arr=>{
+   const j=' '+arr.map(k=>k.n).join(' ')+' ',r={card:null,pay:null};
+   for(const c of cards){const nn=norm(c.name||'').trim();if(nn&&j.includes(' '+nn+' ')||nn&&j.includes(nn)){r.card=c.id;break}}
+   if(!r.card&&/ (cartao|credito) /.test(j))r.card=cards.length===1?cards[0].id:(cards.length?'?':'none');
+   if(/ pix /.test(j))r.pay='PIX';else if(/ debito /.test(j))r.pay='Débito';else if(/ dinheiro /.test(j))r.pay='Dinheiro';else if(/ boleto /.test(j))r.pay='Boleto';
+   return r;
+  };
+  const clean=arr=>{
+   let a=arr.filter((k,i)=>!ANY.has(k.n)&&!cwords.has(k.n)&&k.n!=='');
+   while(a.length&&EDGE.has(a[0].n))a.shift();while(a.length&&EDGE.has(a[a.length-1].n))a.pop();
+   return a;
+  };
+  const pre=tk.slice(0,am[0].s),before=clean(pre).length>0,preS=scan(pre);
+  const segs=[];
+  if(!before){am.forEach((a,i)=>segs.push({seg:tk.slice(a.e+1,i+1<am.length?am[i+1].s:tk.length),from:a.e+1,to:(i+1<am.length?am[i+1].s:tk.length)-1,scanArr:null}))}
+  else{let st=0;am.forEach((a,i)=>{const seg=tk.slice(st,a.s);let t=a.e+1;const lim=i+1<am.length?am[i+1].s:tk.length;while(t<lim&&tk[t].n!=='e')t++;
+   segs.push({seg,from:st,to:a.s-1,trail:tk.slice(a.e+1,t)});st=t})}
+  const last=[...S.tx].reverse().find(x=>x.owner===V.acc&&x.kind==='exp'&&x.pay);
+  const defPay=last?last.pay:(PAYO().find(o=>/pix/i.test(o[0]))||PAYO()[0])[0];
+  const d=new Date();d.setDate(d.getDate()-back);const date=iso(d);
+  return am.map((a,i)=>{
+   const g=segs[i],sc=scan(g.trail?g.seg.concat(g.trail):g.seg),words=clean(g.seg);
+   let card=sc.card||preS.card||null;
+   let desc=words.map(k=>k.t.replace(/[.,;:!?]+$/,'')).join(' ');
+   if(desc)desc=desc[0].toUpperCase()+desc.slice(1);
+   let n=1;Object.keys(parc).forEach(k=>{k=+k;if(k>=g.from&&k<=g.to+(g.trail?g.trail.length+1:0))n=parc[k]});
+   if(card==='none')card=null;
+   return{amount:a.c,desc,cat:guessCat(norm(desc)),card,n:card?n:1,pay:sc.pay||preS.pay||defPay,date};
+  });
+ }
+ window.__vzParse=parse;
+ if(!SR)return;
+ /* ---------- tela ---------- */
+ const MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>';
+ const fm=c=>(c/100).toFixed(2).replace('.',','),pv=s=>{let v=String(s).replace(/[^\d.,]/g,'');v=v.includes(',')?v.replace(/\./g,'').replace(',','.'):v;return Math.round(parseFloat(v)*100)||0};
+ let rec=null,state='idle',items=[],said='';
+ function stop(){try{rec&&rec.abort()}catch(e){}rec=null;state='idle'}
+ dlg.addEventListener('close',stop);
+ const _show=dlg.showModal.bind(dlg);
+ dlg.showModal=function(){enhance();_show()};
+ function enhance(){
+  if(!dlg.querySelector('#gr-val')||dlg.querySelector('.vz-bar'))return;
+  const top=dlg.querySelector('.gr-top');
+  top.insertAdjacentHTML('afterend','<div class="vz-bar" role="tablist"><button type="button" data-m="voz">🎤 Falar</button><button type="button" data-m="txt">⌨️ Escrever</button></div><div class="vz-pane"></div>');
+  dlg.querySelector('.vz-bar').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m,true)};
+  let m='voz';try{m=localStorage.getItem('gr-mode')||'voz'}catch(e){}
+  items=[];said='';state='idle';setMode(m,false);
+ }
+ function setMode(m,focus){
+  try{localStorage.setItem('gr-mode',m)}catch(e){}
+  dlg.classList.toggle('vz-on',m==='voz');
+  dlg.querySelectorAll('.vz-bar [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  if(m==='voz'){stop();idle()}else{stop();if(focus){const i=dlg.querySelector('#gr-val');i&&i.focus()}}
+ }
+ const pane=()=>dlg.querySelector('.vz-pane');
+ function idle(msg){
+  state='idle';
+  pane().innerHTML=`<button type="button" class="vz-mic" aria-label="Tocar para falar">${MIC}</button><div class="vz-hint">Toque no microfone e diga, por exemplo:<br><b>“gastei 48 no hambúrguer e 22 no refrigerante”</b><br>Para cartão, diga “no cartão”.</div>${msg?`<div class="vz-err">${msg}</div>`:''}`;
+  pane().querySelector('.vz-mic').onclick=()=>listen(false);
+ }
+ function listen(append){
+  stop();rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  let fin='',itm='',err='';state='listen';
+  pane().innerHTML=`<button type="button" class="vz-mic lis" aria-label="Parar">${MIC}</button><div class="vz-hint">Ouvindo… toque para parar</div><div class="vz-live"></div>`;
+  const live=pane().querySelector('.vz-live');
+  pane().querySelector('.vz-mic').onclick=()=>{try{rec&&rec.stop()}catch(e){}};
+  rec.onresult=e=>{fin='';itm='';for(let k=0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)fin+=r[0].transcript+' ';else itm+=r[0].transcript}live.textContent=(fin+itm).trim()};
+  rec.onerror=e=>{err=e.error||'erro'};
+  rec.onend=()=>{
+   if(state!=='listen')return;rec=null;const txt=(fin+itm).trim();
+   if(err==='not-allowed'||err==='service-not-allowed'){setMode('txt',false);toast('Permita o microfone nas configurações do navegador');return}
+   if(!txt){idle(err==='network'?'Sem internet para reconhecer a voz.':'Não ouvi nada. Toque no microfone e tente de novo.');return}
+   said=txt;const got=parse(txt);
+   if(!got.length){idle('Não achei nenhum valor em “'+esc(txt)+'”. Tente dizer o valor, como “gastei 30 no lanche”.');return}
+   items=append?items.concat(got):got;confirm();
+  };
+  try{rec.start()}catch(e){idle('Não consegui iniciar o microfone.')}
+ }
+ function confirm(){
+  state='confirm';const cards=S.cards.filter(x=>x.owner===V.acc),cats=AC().cats.filter(c=>c.on!==0);
+  const row=(it,i)=>`<div class="vz-it" data-i="${i}"><div class="vz-r1"><input class="vz-d" value="${esc(it.desc)}" placeholder="O que foi?" aria-label="Descrição"><input class="vz-v" inputmode="decimal" value="${fm(it.amount)}" aria-label="Valor"><button type="button" class="vz-rm" aria-label="Remover">✕</button></div>
+   <div class="vz-r2"><select class="vz-c" aria-label="Categoria">${cats.map(c=>`<option value="${esc(c.n)}"${c.n===it.cat?' selected':''}>${c.e} ${esc(c.n)}</option>`).join('')}</select>
+   <select class="vz-p" aria-label="Pagamento"><option value=""${!it.card?' selected':''}>À vista (já paga)</option>${it.card==='?'?'<option value="?" selected>Qual cartão?</option>':''}${cards.map(c=>`<option value="${esc(c.id)}"${it.card===c.id?' selected':''}>💳 ${esc(c.name)}</option>`).join('')}</select>
+   <select class="vz-n" aria-label="Parcelas"${it.card?'':' hidden'}>${[1,2,3,4,5,6,7,8,9,10,11,12,18,24].map(n=>`<option value="${n}"${it.n===n?' selected':''}>${n}x</option>`).join('')}</select></div></div>`;
+  pane().innerHTML=`<div class="vz-hint">Você disse: “${esc(said)}”</div><div class="vz-list">${items.map(row).join('')}</div><div class="vz-tot"><span>Total</span><span class="vz-sum"></span></div><div class="vz-act"><button type="button" class="vz-sec" data-x="more">＋ Falar mais</button><button type="button" class="vz-sec" data-x="again">Refazer</button></div><div class="vz-act"><button type="button" class="vz-ok" data-x="save">Salvar tudo</button></div>`;
+  const sum=()=>{pane().querySelector('.vz-sum').textContent=R(items.reduce((t,x)=>t+x.amount,0))};sum();
+  const P=pane();
+  P.oninput=e=>{const r=e.target.closest('.vz-it');if(!r)return;const it=items[+r.dataset.i];
+   if(e.target.classList.contains('vz-d'))it.desc=e.target.value;if(e.target.classList.contains('vz-v')){it.amount=pv(e.target.value);sum()}};
+  P.onchange=e=>{const r=e.target.closest('.vz-it');if(!r)return;const it=items[+r.dataset.i];
+   if(e.target.classList.contains('vz-c'))it.cat=e.target.value;
+   if(e.target.classList.contains('vz-n'))it.n=+e.target.value;
+   if(e.target.classList.contains('vz-p')){it.card=e.target.value||null;if(!it.card)it.n=1;r.classList.remove('bad');const nn=r.querySelector('.vz-n');nn.hidden=!it.card;if(it.card&&it.card!=='?'){const o=e.target.querySelector('option[value="?"]');o&&o.remove()}}};
+  P.onclick=e=>{
+   const rm=e.target.closest('.vz-rm');if(rm){items.splice(+rm.closest('.vz-it').dataset.i,1);if(!items.length)idle();else confirm();return}
+   const x=e.target.closest('[data-x]');if(!x)return;
+   if(x.dataset.x==='again')listen(false);else if(x.dataset.x==='more')listen(true);else commit();
+  };
+ }
+ function commit(){
+  const rows=[...pane().querySelectorAll('.vz-it')];let bad=false;
+  items.forEach((it,i)=>{if(it.card==='?'||!(it.amount>0)){bad=true;rows[i].classList.add('bad')}});
+  if(bad){toast('Confira o valor e o cartão dos itens em vermelho');return}
+  const person=(S.people&&S.people[0]&&S.people[0].id)||'eu',txIds=[],buyIds=[];
+  items.forEach(it=>{
+   const desc=(it.desc||'').trim()||it.cat;
+   if(it.card){const b={id:uid(),card:it.card,owner:V.acc,pd:[],desc,total:it.amount,n:Math.max(1,it.n|0),date:it.date,cat:it.cat,person};S.buys.push(b);buyIds.push(b.id)}
+   else{addTx('exp',{desc,amount:it.amount,date:it.date,due:it.date,cat:it.cat,person:'eu',pay:it.pay,shr:'',status:'paid',obs:''});txIds.push(S.tx[S.tx.length-1].id)}
+  });
+  const n=items.length;items=[];save();dlg.close();draw();
+  toast(n===1?'Gasto salvo':n+' gastos salvos',()=>{S.tx=S.tx.filter(x=>!txIds.includes(x.id));S.buys=S.buys.filter(x=>!buyIds.includes(x.id));save();draw()});
+ }
+})();
+</script>
 </body></html>
 
 <style>
