@@ -3041,13 +3041,19 @@ body[data-tab=home] #tbBack{display:none!important}
 #gr-fab{padding:0;width:46px;height:46px}
 #gr-fab svg{position:absolute;inset:7px;width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:5.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #gr-fab path{stroke-dasharray:100 100}
-.gr-logo{animation:grA 7s cubic-bezier(.65,0,.25,1) infinite}.gr-bolt{animation:grB 7s cubic-bezier(.65,0,.25,1) infinite}
-.gr-logo path{animation:grDa 7s ease-in-out infinite}.gr-bolt path{animation:grDb 7s ease-in-out infinite}
+.gr-logo{animation:grA 7s cubic-bezier(.65,0,.25,1) infinite}.gr-mic{animation:grM 7s cubic-bezier(.34,1.4,.4,1) infinite}
+.gr-logo path{animation:grDa 7s ease-in-out infinite}.gr-mic .gr-d{animation:grDb 7s ease-in-out infinite}
+#gr-fab .gr-w{stroke-dasharray:none;stroke-width:4;opacity:0;transform-box:fill-box;transform-origin:center}
+.gr-mic .gr-w1{animation:grW 7s ease-out infinite}.gr-mic .gr-w2{animation:grW 7s ease-out .35s infinite}
 @keyframes grA{0%,40%,100%{opacity:1;transform:none}50%,90%{opacity:0;transform:rotate(180deg) scale(.2)}}
-@keyframes grB{0%,40%,100%{opacity:0;transform:rotate(-180deg) scale(.2)}50%,90%{opacity:1;transform:none}}
+@keyframes grM{0%,40%,100%{opacity:0;transform:scale(.3) rotate(-25deg)}50%,60%{opacity:1;transform:none}56%{transform:scale(1.12)}90%{opacity:1;transform:none}95%{opacity:0;transform:scale(.3)}}
 @keyframes grDa{0%,40%{stroke-dashoffset:0}50%,88%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}
-@keyframes grDb{0%,40%{stroke-dashoffset:100}55%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
-@media(prefers-reduced-motion:reduce){.gr-logo,.gr-logo path{animation:none}.gr-bolt{display:none}}
+@keyframes grDb{0%,40%{stroke-dashoffset:100}58%{stroke-dashoffset:0}92%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
+@keyframes grW{0%,58%{opacity:0;transform:scale(.6)}66%{opacity:1;transform:scale(1)}78%{opacity:.85;transform:scale(1.1)}86%,100%{opacity:0;transform:scale(1.25)}}
+@keyframes grFA{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}@keyframes grFB{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+@keyframes grWR{0%,55%{opacity:0}65%,80%{opacity:1}90%,100%{opacity:0}}
+/* o app desliga todas as animações quando o sistema pede 'reduzir movimento' (comum no Windows); aqui o botão continua com uma versão suave: só troca e pisca, sem girar nem aumentar */
+@media(prefers-reduced-motion:reduce){#gr-fab .gr-logo{animation:grFA 8s ease-in-out infinite!important}#gr-fab .gr-mic{animation:grFB 8s ease-in-out infinite!important}#gr-fab .gr-logo path,#gr-fab .gr-mic .gr-d{animation:none!important;stroke-dashoffset:0}#gr-fab .gr-mic .gr-w1{animation:grWR 8s ease-in-out infinite!important;transform:none}#gr-fab .gr-mic .gr-w2{animation:grWR 8s ease-in-out .4s infinite!important;transform:none}}
 .gr-top{display:flex;justify-content:space-between;align-items:center}#gr-x{border:0;background:var(--s2);color:var(--tx);width:34px;height:34px;border-radius:50%;cursor:pointer}.rpx-two .br[hidden]{display:none!important}#gr-fab.drag{cursor:grabbing;scale:1.15}
 #gr-dlg{border:1px solid var(--ln);border-radius:20px;background:var(--bg);color:var(--tx);width:min(92vw,360px);padding:1.1rem}
 #gr-dlg::backdrop{background:#0007}#gr-dlg[open]{animation:grin .22s ease-out}
@@ -3060,7 +3066,7 @@ body[data-tab=home] #tbBack{display:none!important}
 </style>
 <script>
 (function(){
- const fab=document.createElement('button');fab.id='gr-fab';fab.type='button';fab.innerHTML='<svg class="gr-logo" viewBox="0 0 64 64"><path pathLength="100" d="M21.5 48.5V17.5"/><path pathLength="100" d="M21.5 34.5H36.5"/><path pathLength="100" d="M21.5 24.5L41 15"/><path pathLength="100" d="M33.5 14.5H42V23"/></svg><svg class="gr-bolt" viewBox="0 0 64 64"><path pathLength="100" d="M36 9L17 36H31L28 55L47 28H33Z"/></svg>';fab.hidden=true;fab.title='Gasto rápido';fab.setAttribute('aria-label','Gasto rápido');document.body.append(fab);
+ const fab=document.createElement('button');fab.id='gr-fab';fab.type='button';fab.innerHTML='<svg class="gr-logo" viewBox="0 0 64 64"><path pathLength="100" d="M21.5 48.5V17.5"/><path pathLength="100" d="M21.5 34.5H36.5"/><path pathLength="100" d="M21.5 24.5L41 15"/><path pathLength="100" d="M33.5 14.5H42V23"/></svg><svg class="gr-mic" viewBox="0 0 64 64"><path class="gr-d" pathLength="100" d="M32 9a7.5 7.5 0 0 1 7.5 7.5V30a7.5 7.5 0 0 1-15 0V16.5A7.5 7.5 0 0 1 32 9z"/><path class="gr-d" pathLength="100" d="M21 29v1.5a11 11 0 0 0 22 0V29"/><path class="gr-d" pathLength="100" d="M32 41.5V52M25 52h14"/><path class="gr-w gr-w1" d="M12.5 23.5q-3.2 6.5 0 13M51.5 23.5q3.2 6.5 0 13"/><path class="gr-w gr-w2" d="M5.5 19.5q-6 10.5 0 21M58.5 19.5q6 10.5 0 21"/></svg>';fab.hidden=true;fab.title='Gasto rápido';fab.setAttribute('aria-label','Gasto rápido');document.body.append(fab);
  const dlg=document.createElement('dialog');dlg.id='gr-dlg';document.body.append(dlg);
  let pos=null;try{pos=JSON.parse(localStorage.getItem('gr-pos'))}catch(e){}
  let x=0,y=0,raf=0,start=null,moved=false,trail=[];
@@ -3299,8 +3305,8 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
    <li><b>Pessoas</b>: quem aparece nas divisões (<b>Nova pessoa</b>).</li>
    <li><b>Notificações</b>: quais avisos você quer receber.</li>
    <li><b>Sistema</b>: dados do aplicativo e backup.</li></ul>`,'set'],
-  ['⚡','Dicas rápidas',`<ul>
-   <li>O <b>botão redondo</b> com o “F” serve para lançar um gasto rápido, e você pode arrastá-lo para outro canto da tela. Ao tocar nele, escolha <b>🎤 Falar</b> e toque no microfone: diga, por exemplo, “gastei 48 no hambúrguer e 22 no refrigerante no cartão”, confira a lista e toque em <b>Salvar tudo</b>. A opção <b>⌨️ Escrever</b> continua lá.</li>
+  ['💡','Dicas rápidas',`<ul>
+   <li>O <b>botão redondo</b> (que alterna entre o “F” e um microfone) serve para lançar um gasto rápido, e você pode arrastá-lo para outro canto da tela. Ao tocar nele, escolha <b>🎤 Falar</b> e toque no microfone: diga, por exemplo, “gastei 48 no hambúrguer e 22 no refrigerante no cartão” ou “recebi 500 do João”, confira a lista (dá para trocar Despesa/Receita em cada item) e toque em <b>Salvar tudo</b>. A opção <b>⌨️ Escrever</b> continua lá.</li>
    <li>Use a <b>lupa</b> no topo para achar qualquer lançamento ou ir direto a uma configuração.</li>
    <li>Os valores aparecem em verde quando entram, vermelho quando saem e amarelo quando ainda estão pendentes.</li></ul>`]
  ];
@@ -3351,7 +3357,8 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
 .vz-mic.lis::before,.vz-mic.lis::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);animation:vzp 1.6s ease-out infinite}
 .vz-mic.lis::after{animation-delay:.8s}
 @keyframes vzp{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
-@media(prefers-reduced-motion:reduce){.vz-mic.lis::before,.vz-mic.lis::after{animation:none;opacity:.5}}
+@keyframes vzr{0%,100%{opacity:.15}50%{opacity:.75}}
+@media(prefers-reduced-motion:reduce){.vz-mic.lis::before,.vz-mic.lis::after{animation:vzr 1.6s ease-in-out infinite!important;transform:none}.vz-mic.lis::after{animation-delay:.8s!important}}
 .vz-hint{font-size:.85rem;opacity:.7;line-height:1.4;max-width:290px}
 .vz-live{min-height:2.6em;width:100%;font-size:1rem;line-height:1.4;padding:.5rem .7rem;border-radius:12px;background:var(--s2);box-sizing:border-box}
 .vz-err{font-size:.88rem;color:#fbbf24}
@@ -3368,6 +3375,9 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
 .vz-act{display:flex;gap:.5rem;width:100%}
 .vz-act button{flex:1;border:0;border-radius:12px;padding:.7rem;font-weight:700;cursor:pointer;font-size:.95rem}
 .vz-ok{background:var(--accent);color:#111}.vz-sec{background:var(--s2);color:inherit}
+.vz-kk{display:flex;gap:4px}.vz-kk button{flex:1;border:1px solid var(--ln);border-radius:999px;background:transparent;color:inherit;padding:.3rem .5rem;font-size:.8rem;font-weight:600;opacity:.65;cursor:pointer}
+.vz-kk button.on{opacity:1;background:var(--s2);border-color:var(--accent)}.vz-it.inc{border-color:#34d39966}.vz-it.inc .vz-kk button.on{border-color:#34d399}
+.vz-s{flex:1 1 0}
 </style>
 <script id="voz-js">
 (function(){
@@ -3405,8 +3415,8 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
   if(/^\d+\.\d{1,2}$/.test(n))return parseFloat(n);
   return null;
  }
- const ANY=new Set('cartao credito debito pix dinheiro boleto reais real conto contos pila pilas centavo centavos r$ gastei paguei comprei hoje ontem anteontem vezes parcelas parcela custou'.split(' '));
- const EDGE=new Set('e a o as os um uma no na nos nas de do da dos das em com pra para por foi fui deu tambem depois ai mais ainda que la aqui x gasto'.split(' '));
+ const ANY=new Set('cartao credito debito pix dinheiro boleto reais real conto contos pila pilas centavo centavos r$ gastei paguei comprei hoje ontem anteontem vezes parcelas parcela custou recebi recebido recebida recebemos recebendo entrou entrada ganhei caiu depositou depositaram vendi pagou pagaram mandou enviou receber receberei'.split(' '));
+ const EDGE=new Set('e a o as os um uma no na nos nas de do da dos das em com pra para por foi fui deu tambem depois ai mais ainda que la aqui x gasto me vou'.split(' '));
  /* ---------- categorias ---------- */
  const GRP=[
   [['alimentacao','comida','restaurante'],'hamburguer burger lanche pizza pizzaria restaurante lanchonete almoco janta jantar cafe cafezinho cappuccino capuccino padaria mercado supermercado refrigerante refri coca cola coca cola guarana fanta pepsi sprite suco energetico agua comida sorvete picole acai ifood bebida cerveja chopp vinho pastel salgado coxinha esfiha tapioca sanduiche hotdog batata frita fritas frango carne churrasco arroz feijao leite ovo ovos queijo presunto bolacha biscoito chocolate bala marmita doce pao mcdonalds subway outback'],
@@ -3420,10 +3430,11 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
   [['academia'],'academia'],[['presentes'],'presente'],[['viagem'],'viagem hotel'],
   [['energia'],'luz energia'],[['internet'],'internet wifi'],[['casa'],'aluguel condominio gas'],[['compras'],'shopping']
  ];
- function guessCat(descN){
+ const IGRP=[[['salario'],'salario ordenado holerite pagamento'],[['freela','renda extra','extras'],'freela freelance extra bico venda vendi'],[['investimentos','rendimentos','rendimento'],'rendimento rendimentos juros dividendo dividendos'],[['reembolso'],'reembolso']];
+ function guessCat(descN,kind){
   const cats=AC().cats.filter(c=>c.on!==0),ws=' '+descN.replace(/[^a-z0-9]+/g,' ').trim()+' ';
   const direct=cats.find(c=>c.n!=='Outros'&&norm(c.n).length>2&&ws.includes(' '+norm(c.n)+' '));if(direct)return direct.n;
-  for(const [names,kws] of GRP){
+  for(const [names,kws] of (kind==='inc'?IGRP:GRP)){
    if(!kws.split(' ').some(k=>ws.includes(' '+k+' ')||ws.includes(' '+k+'s ')||ws.includes(' '+k+'es ')))continue;
    for(const nm of names){const c=cats.find(x=>norm(x.n)===nm);if(c)return c.n}
   }
@@ -3478,6 +3489,13 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
   const last=[...S.tx].reverse().find(x=>x.owner===V.acc&&x.kind==='exp'&&x.pay);
   const defPay=last?last.pay:(PAYO().find(o=>/pix/i.test(o[0]))||PAYO()[0])[0];
   const d=new Date();d.setDate(d.getDate()-back);const date=iso(d);
+  const kinds=[],pends=[];let ck='exp',cp=false;
+  am.forEach((a,i)=>{const z=' '+tk.slice(i?am[i-1].e+1:0,a.s).map(k=>k.n).join(' ')+' ';let bi=-1,bk=null,m,pend=false;
+   const I=/(?<= )(recebi|recebido|recebida|recebemos|recebendo|entrou|entrada|ganhei|caiu|depositou|depositaram|vendi|pagou|pagaram|mandou|enviou|salario|freela|freelance|rendimento|reembolso)(?= )/g,E=/(?<= )(gastei|paguei|comprei|gasto|custou)(?= )/g,R2=/(?<= )(receber|receberei)(?= )/g;
+   while((m=I.exec(z)))if(m.index>bi){bi=m.index;bk='inc'}
+   while((m=E.exec(z)))if(m.index>bi){bi=m.index;bk='exp'}
+   while((m=R2.exec(z))){if(m.index>bi){bi=m.index;bk='inc'}pend=true}
+   if(bk){ck=bk;cp=bk==='inc'&&pend}kinds.push(ck);pends.push(ck==='inc'&&cp)});
   return am.map((a,i)=>{
    const g=segs[i],sc=scan(g.trail?g.seg.concat(g.trail):g.seg),words=clean(g.seg);
    let card=sc.card||preS.card||null;
@@ -3486,9 +3504,9 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
    const L=loadL();let key=norm(desc),lc=null;
    if(L[key]){lc=L[key];desc=lc.d||desc}else if(ALIAS[key])desc=ALIAS[key];
    let n=1;Object.keys(parc).forEach(k=>{k=+k;if(k>=g.from&&k<=g.to+(g.trail?g.trail.length+1:0))n=parc[k]});
-   if(card==='none')card=null;
-   const nk=norm(desc),cat=(L[nk]&&L[nk].c)||(lc&&lc.c)||guessCat(nk);
-   return{amount:a.c,desc,cat,card,n:card?n:1,pay:sc.pay||preS.pay||defPay,date,k:key,o:{desc,cat}};
+   const kind=kinds[i];if(card==='none'||kind==='inc')card=null;
+   const nk=norm(desc),cat=(L[nk]&&L[nk].c)||(lc&&lc.c)||guessCat(nk,kind);
+   return{kind,status:pends[i]?'open':'paid',amount:a.c,desc,cat,card,n:card?n:1,pay:sc.pay||preS.pay||defPay,date,k:key,o:{desc,cat}};
   });
  }
  window.__vzParse=parse;
@@ -3497,7 +3515,8 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
  const MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>';
  const fm=c=>(c/100).toFixed(2).replace('.',','),pv=s=>{let v=String(s).replace(/[^\d.,]/g,'');v=v.includes(',')?v.replace(/\./g,'').replace(',','.'):v;return Math.round(parseFloat(v)*100)||0};
  let rec=null,state='idle',items=[],said='';
- function stop(){try{rec&&rec.abort()}catch(e){}rec=null;state='idle'}
+ let kill=null;
+ function stop(){if(kill){kill();kill=null}try{rec&&rec.abort()}catch(e){}rec=null;state='idle'}
  dlg.addEventListener('close',stop);
  const _show=dlg.showModal.bind(dlg);
  dlg.showModal=function(){enhance();_show()};
@@ -3518,48 +3537,68 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
  const pane=()=>dlg.querySelector('.vz-pane');
  function idle(msg){
   state='idle';
-  pane().innerHTML=`<button type="button" class="vz-mic" aria-label="Tocar para falar">${MIC}</button><div class="vz-hint">Toque no microfone e diga, por exemplo:<br><b>“gastei 48 no hambúrguer e 22 no refrigerante”</b><br>Para cartão, diga “no cartão”.</div>${msg?`<div class="vz-err">${msg}</div>`:''}`;
+  pane().innerHTML=`<button type="button" class="vz-mic" aria-label="Tocar para falar">${MIC}</button><div class="vz-hint">Toque no microfone e diga, por exemplo:<br><b>“gastei 48 no hambúrguer e 22 no refrigerante”</b><br>Para cartão, diga “no cartão”. Para receita, diga “recebi 500 do João”.</div>${msg?`<div class="vz-err">${msg}</div>`:''}`;
   pane().querySelector('.vz-mic').onclick=()=>listen(false);
  }
  function listen(append){
-  stop();rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=4;
-  let fin='',itm='',err='',alts=[];state='listen';
-  pane().innerHTML=`<button type="button" class="vz-mic lis" aria-label="Parar">${MIC}</button><div class="vz-hint">Ouvindo… toque para parar</div><div class="vz-live"></div>`;
+  stop();state='listen';
+  const sessions=[];let cur={fin:'',itm:'',alts:[]},fatal='',last=Date.now(),t0=Date.now(),userStop=false,done=false,tm=null;
+  pane().innerHTML=`<button type="button" class="vz-mic lis" aria-label="Terminar">${MIC}</button><div class="vz-hint">Ouvindo… fale com calma. Toque no microfone quando terminar.</div><div class="vz-live"></div>`;
   const live=pane().querySelector('.vz-live');
-  pane().querySelector('.vz-mic').onclick=()=>{try{rec&&rec.stop()}catch(e){}};
-  rec.onresult=e=>{fin='';itm='';alts=[];for(let k=0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)fin+=r[0].transcript+' ';else itm+=r[0].transcript}
-   const nA=Math.min(4,Math.max(...[...e.results].map(r=>r.length||1)));
-   for(let a=0;a<nA;a++){let s='';for(let k=0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)s+=((r[a]||r[0]).transcript)+' '}if(s.trim())alts.push(s.trim())}
-   live.textContent=(fin+itm).trim()};
-  rec.onerror=e=>{err=e.error||'erro'};
-  rec.onend=()=>{
-   if(state!=='listen')return;rec=null;const txt=(fin+itm).trim();
-   if(err==='not-allowed'||err==='service-not-allowed'){setMode('txt',false);toast('Permita o microfone nas configurações do navegador');return}
-   if(!txt){idle(err==='network'?'Sem internet para reconhecer a voz.':'Não ouvi nada. Toque no microfone e tente de novo.');return}
+  const text=()=>sessions.map(s=>s.fin).concat([(cur.fin||cur.itm)]).join(' ').replace(/\s+/g,' ').trim();
+  kill=()=>{done=true;clearInterval(tm)};
+  const halt=()=>{userStop=true;try{rec&&rec.stop()}catch(e){}if(!rec)finish()};
+  pane().querySelector('.vz-mic').onclick=halt;
+  function begin(){
+   rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=4;cur={fin:'',itm:'',alts:[]};
+   rec.onresult=e=>{let f='',it='';const alts=[];
+    for(let k=0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)f+=r[0].transcript+' ';else it+=r[0].transcript}
+    const nA=Math.min(4,Math.max(...[...e.results].map(r=>r.length||1)));
+    for(let a=0;a<nA;a++){let s='';for(let k=0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)s+=((r[a]||r[0]).transcript)+' '}if(s.trim())alts.push(s.trim())}
+    cur={fin:f.trim(),itm:it.trim(),alts};last=Date.now();live.textContent=text()};
+   rec.onerror=e=>{const c=e.error||'';if(['not-allowed','service-not-allowed','network','audio-capture','language-not-supported'].includes(c))fatal=c};
+   rec.onend=()=>{
+    if(done||state!=='listen')return;
+    const s=cur.fin||cur.itm;if(s)sessions.push({fin:s,alts:cur.alts.length?cur.alts:[s]});cur={fin:'',itm:'',alts:[]};rec=null;
+    if(fatal||userStop)finish();else setTimeout(()=>{if(!done&&state==='listen')begin()},60);
+   };
+   try{rec.start()}catch(e){fatal='start';finish()}
+  }
+  function finish(){
+   if(done)return;done=true;clearInterval(tm);kill=null;
+   const s=cur.fin||cur.itm;if(s){sessions.push({fin:s,alts:cur.alts.length?cur.alts:[s]});cur={fin:'',itm:'',alts:[]}}
+   const txt=sessions.map(x=>x.fin).join(' ').replace(/\s+/g,' ').trim();
+   if(fatal==='not-allowed'||fatal==='service-not-allowed'){setMode('txt',false);toast('Permita o microfone nas configurações do navegador');return}
+   if(!txt){idle(fatal==='network'?'Sem internet para reconhecer a voz.':fatal==='start'?'Não consegui iniciar o microfone.':'Não ouvi nada. Toque no microfone e tente de novo.');return}
    let best=txt,got=parse(txt);
-   alts.slice(1).forEach(a=>{const g=parse(a);if(g.length>got.length){best=a;got=g}});
+   const maxA=Math.max(...sessions.map(x=>x.alts.length));
+   for(let a=1;a<maxA;a++){const alt=sessions.map(x=>x.alts[a]||x.alts[0]||x.fin).join(' ').replace(/\s+/g,' ').trim();const g=parse(alt);if(g.length>got.length){best=alt;got=g}}
    said=best;
-   if(!got.length){idle('Não achei nenhum valor em “'+esc(txt)+'”. Tente dizer o valor, como “gastei 30 no lanche”.');return}
+   if(!got.length){idle('Não achei nenhum valor em “'+esc(best)+'”. Tente dizer o valor, como “gastei 30 no lanche”.');return}
    items=append?items.concat(got):got;confirm();
-  };
-  try{rec.start()}catch(e){idle('Não consegui iniciar o microfone.')}
+  }
+  tm=setInterval(()=>{if(done)return;const has=!!text(),idle=Date.now()-last;
+   if(has&&idle>3200)halt();else if(!has&&Date.now()-t0>12000)halt()},300);
+  begin();
  }
  function confirm(){
   state='confirm';const cards=S.cards.filter(x=>x.owner===V.acc),cats=AC().cats.filter(c=>c.on!==0);
-  const row=(it,i)=>`<div class="vz-it" data-i="${i}"><div class="vz-r1"><input class="vz-d" value="${esc(it.desc)}" placeholder="O que foi?" aria-label="Descrição"><input class="vz-v" inputmode="decimal" value="${fm(it.amount)}" aria-label="Valor"><button type="button" class="vz-rm" aria-label="Remover">✕</button></div>
+  const row=(it,i)=>{const inc=it.kind==='inc';return `<div class="vz-it${inc?' inc':''}" data-i="${i}"><div class="vz-kk"><button type="button" data-kk="exp" class="${inc?'':'on'}">Despesa</button><button type="button" data-kk="inc" class="${inc?'on':''}">Receita</button></div><div class="vz-r1"><input class="vz-d" value="${esc(it.desc)}" placeholder="${inc?'De onde veio?':'O que foi?'}" aria-label="Descrição"><input class="vz-v" inputmode="decimal" value="${fm(it.amount)}" aria-label="Valor"><button type="button" class="vz-rm" aria-label="Remover">✕</button></div>
    <div class="vz-r2"><select class="vz-c" aria-label="Categoria">${cats.map(c=>`<option value="${esc(c.n)}"${c.n===it.cat?' selected':''}>${c.e} ${esc(c.n)}</option>`).join('')}</select>
-   <select class="vz-p" aria-label="Pagamento"><option value=""${!it.card?' selected':''}>À vista (já paga)</option>${it.card==='?'?'<option value="?" selected>Qual cartão?</option>':''}${cards.map(c=>`<option value="${esc(c.id)}"${it.card===c.id?' selected':''}>💳 ${esc(c.name)}</option>`).join('')}</select>
-   <select class="vz-n" aria-label="Parcelas"${it.card?'':' hidden'}>${[1,2,3,4,5,6,7,8,9,10,11,12,18,24].map(n=>`<option value="${n}"${it.n===n?' selected':''}>${n}x</option>`).join('')}</select></div></div>`;
+   ${inc?`<select class="vz-s" aria-label="Situação"><option value="paid"${it.status!=='open'?' selected':''}>Já recebido</option><option value="open"${it.status==='open'?' selected':''}>A receber</option></select>`:`<select class="vz-p" aria-label="Pagamento"><option value=""${!it.card?' selected':''}>À vista (já paga)</option>${it.card==='?'?'<option value="?" selected>Qual cartão?</option>':''}${cards.map(c=>`<option value="${esc(c.id)}"${it.card===c.id?' selected':''}>💳 ${esc(c.name)}</option>`).join('')}</select>
+   <select class="vz-n" aria-label="Parcelas"${it.card?'':' hidden'}>${[1,2,3,4,5,6,7,8,9,10,11,12,18,24].map(n=>`<option value="${n}"${it.n===n?' selected':''}>${n}x</option>`).join('')}</select>`}</div></div>`};
   pane().innerHTML=`<div class="vz-r1" style="width:100%"><input class="vz-said" value="${esc(said)}" aria-label="O que você disse" style="flex:1 1 0;min-width:0"><button type="button" class="vz-rm" data-x="redo" title="Reinterpretar" aria-label="Reinterpretar" style="font-size:1.2rem;opacity:.9">↻</button></div><div class="vz-hint" style="margin-top:-.3rem">Se o texto saiu errado, corrija aqui e toque em ↻.</div><div class="vz-list">${items.map(row).join('')}</div><div class="vz-tot"><span>Total</span><span class="vz-sum"></span></div><div class="vz-act"><button type="button" class="vz-sec" data-x="more">＋ Falar mais</button><button type="button" class="vz-sec" data-x="again">Refazer</button></div><div class="vz-act"><button type="button" class="vz-ok" data-x="save">Salvar tudo</button></div>`;
-  const sum=()=>{pane().querySelector('.vz-sum').textContent=R(items.reduce((t,x)=>t+x.amount,0))};sum();
+  const sum=()=>{const e=items.filter(x=>x.kind!=='inc').reduce((t,x)=>t+x.amount,0),r=items.filter(x=>x.kind==='inc').reduce((t,x)=>t+x.amount,0);pane().querySelector('.vz-tot').innerHTML=(e&&r)?`<span>Gastos ${R(e)}</span><span>Receitas ${R(r)}</span>`:`<span>${r?'Total recebido':'Total'}</span><span class="vz-sum">${R(e||r)}</span>`};sum();
   const P=pane();
   P.oninput=e=>{const r=e.target.closest('.vz-it');if(!r)return;const it=items[+r.dataset.i];
    if(e.target.classList.contains('vz-d'))it.desc=e.target.value;if(e.target.classList.contains('vz-v')){it.amount=pv(e.target.value);sum()}};
   P.onchange=e=>{const r=e.target.closest('.vz-it');if(!r)return;const it=items[+r.dataset.i];
    if(e.target.classList.contains('vz-c'))it.cat=e.target.value;
    if(e.target.classList.contains('vz-n'))it.n=+e.target.value;
+   if(e.target.classList.contains('vz-s'))it.status=e.target.value;
    if(e.target.classList.contains('vz-p')){it.card=e.target.value||null;if(!it.card)it.n=1;r.classList.remove('bad');const nn=r.querySelector('.vz-n');nn.hidden=!it.card;if(it.card&&it.card!=='?'){const o=e.target.querySelector('option[value="?"]');o&&o.remove()}}};
   P.onclick=e=>{
+   const kk=e.target.closest('[data-kk]');if(kk){const it=items[+kk.closest('.vz-it').dataset.i];if(it.kind!==kk.dataset.kk){it.kind=kk.dataset.kk;if(it.kind==='inc'){it.card=null;it.n=1;it.status=it.status||'paid'}it.cat=guessCat(norm(it.desc),it.kind);confirm()}return}
    const rm=e.target.closest('.vz-rm');if(rm){items.splice(+rm.closest('.vz-it').dataset.i,1);if(!items.length)idle();else confirm();return}
    const x=e.target.closest('[data-x]');if(!x)return;
    if(x.dataset.x==='redo'){const t=P.querySelector('.vz-said').value.trim();const g=parse(t);if(!g.length){toast('Não achei valores nessa frase');return}said=t;items=g;confirm();return}
@@ -3573,20 +3612,21 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
   items.forEach((it,i)=>{if(it.card==='?'||!(it.amount>0)){bad=true;rows[i].classList.add('bad')}});
   if(bad){toast('Confira o valor e o cartão dos itens em vermelho');return}
   pane().querySelectorAll('.dup-inl').forEach(x=>x.remove());rows.forEach(r=>r.classList.remove('dup'));
-  if(!force&&window.__findDup){const dups=[];items.forEach((it,i)=>{const d=window.__findDup(it.card?'buy':'exp',{amount:it.amount,desc:(it.desc||'').trim()||it.cat,cat:it.cat,date:it.date});if(d){dups.push(d);rows[i].classList.add('dup')}});
+  if(!force&&window.__findDup){const dups=[];items.forEach((it,i)=>{const d=window.__findDup(it.kind==='inc'?'inc':(it.card?'buy':'exp'),{amount:it.amount,desc:(it.desc||'').trim()||it.cat,cat:it.cat,date:it.date});if(d){dups.push(d);rows[i].classList.add('dup')}});
    if(dups.length){const w=document.createElement('div');w.className='dup-inl';
     w.innerHTML=`<div>⚠️ <b>Possível repetição:</b><br>${dups.map(d=>'Já existe '+window.__dupText(d)).join('<br>')}</div><div class="r"><button type="button" class="y" data-x="force">Salvar mesmo assim</button><button type="button" class="n" data-x="dupno">Voltar</button></div>`;
     pane().querySelector('.vz-tot').before(w);w.scrollIntoView({block:'nearest'});return}}
   const person=(S.people&&S.people[0]&&S.people[0].id)||'eu',txIds=[],buyIds=[];
   items.forEach(it=>{
    const desc=(it.desc||'').trim()||it.cat;
-   if(it.card){const b={id:uid(),card:it.card,owner:V.acc,pd:[],desc,total:it.amount,n:Math.max(1,it.n|0),date:it.date,cat:it.cat,person};S.buys.push(b);buyIds.push(b.id)}
+   if(it.kind==='inc'){addTx('inc',{desc,amount:it.amount,date:it.date,cat:it.cat,person:'eu',status:it.status||'paid',obs:''});txIds.push(S.tx[S.tx.length-1].id)}
+   else if(it.card){const b={id:uid(),card:it.card,owner:V.acc,pd:[],desc,total:it.amount,n:Math.max(1,it.n|0),date:it.date,cat:it.cat,person};S.buys.push(b);buyIds.push(b.id)}
    else{addTx('exp',{desc,amount:it.amount,date:it.date,due:it.date,cat:it.cat,person:'eu',pay:it.pay,shr:'',status:'paid',obs:''});txIds.push(S.tx[S.tx.length-1].id)}
   });
   const L=loadL();items.forEach(it=>{const d=(it.desc||'').trim();if(!d)return;
    if(it.o&&(d!==it.o.desc||it.cat!==it.o.cat)){if(it.k)L[it.k]={d,c:it.cat};L[norm(d)]={d,c:it.cat}}});saveL(L);
-  const n=items.length;items=[];save();dlg.close();draw();
-  toast(n===1?'Gasto salvo':n+' gastos salvos',()=>{S.tx=S.tx.filter(x=>!txIds.includes(x.id));S.buys=S.buys.filter(x=>!buyIds.includes(x.id));save();draw()});
+  const n=items.length,ki=items.filter(x=>x.kind==='inc').length;items=[];save();dlg.close();draw();
+  toast(ki===n?(n===1?'Receita salva':n+' receitas salvas'):ki===0?(n===1?'Gasto salvo':n+' gastos salvos'):n+' lançamentos salvos',()=>{S.tx=S.tx.filter(x=>!txIds.includes(x.id));S.buys=S.buys.filter(x=>!buyIds.includes(x.id));save();draw()});
  }
 })();
 </script>
