@@ -3220,13 +3220,13 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
 </style>
 <style id="olho-painel">
 .hx-proj{position:relative;padding-right:64px!important}
-.hx-now:has(>#eye2){position:relative;padding-right:64px!important}
-#eye2{position:absolute;right:12px;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 30%,transparent);background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center;transition:scale .18s}
-#eye2:active{scale:.88;transform:none!important}
-#eye2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-#eye2 .lid{transform-origin:12px 12px}
-#eye2 .cut{stroke-dasharray:28;stroke-dashoffset:28}
-.priv #eye2 .cut{stroke-dashoffset:0}
+.hx-now:has(>.eyebtn){position:relative;padding-right:64px!important}
+.eyebtn{position:absolute;right:12px;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 30%,transparent);background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center;transition:scale .18s}
+.eyebtn:active{scale:.88;transform:none!important}
+.eyebtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.eyebtn .lid{transform-origin:12px 12px}
+.eyebtn .cut{stroke-dasharray:28;stroke-dashoffset:28}
+.priv .eyebtn .cut{stroke-dashoffset:0}
 .priv .hx-proj strong,.priv .hx-hero .hx-now :is(b,strong){filter:blur(8px);user-select:none}
 </style>
 <style id="ajuda-css">
@@ -3268,7 +3268,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
   document.querySelectorAll('#eye2').forEach(e=>{if(!e.closest('.hx-proj,.hx-now'))e.remove()});
   const box=document.querySelector('#main .hx-proj')||document.querySelector('#main .hx-now');
   if(!box)return;const old=box.querySelector('#eye2');if(old){label(old);return}
-  const b=document.createElement('button');b.id='eye2';b.type='button';b.innerHTML=EYE;label(b);box.append(b);
+  const b=document.createElement('button');b.id='eye2';b.className='eyebtn';b.type='button';b.innerHTML=EYE;label(b);box.append(b);
  }
  function toggleEye(){
   anim=0;const pb=document.getElementById('privBtn');
@@ -3341,7 +3341,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
    <li>Use a <b>lupa</b> no topo para achar qualquer lançamento ou ir direto a uma configuração.</li>
    <li>Os valores aparecem em verde quando entram, vermelho quando saem e amarelo quando ainda estão pendentes.</li></ul>`]
  ];
- window.__BUILD='2026.12.20-d';
+ window.__BUILD='2026.12.20-e';
  VW.help=()=>`<div class="hlp"><div class="box hlp-intro">👋 Aqui você encontra como usar cada parte do aplicativo. Toque em um assunto para abrir.</div>${SEC.map((s,i)=>`<details${i===0?' open':''}><summary><span class="hi">${s[0]}</span><span class="ht">${s[1]}</span></summary><div class="hb">${s[2]}${s[3]?go(s[3],'Abrir '+(TABS.find(t=>t[0]===s[3])||[0,''])[1]):''}</div></details>`).join('')}<div class="hlp-ver">Versão do app: ${window.__BUILD}</div></div>`;
 
  /* entrada no menu "Mais" (celular) */
