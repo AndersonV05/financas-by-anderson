@@ -3244,6 +3244,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
 .hlp .hb ol,.hlp .hb ul{margin:.2rem 0 .7rem;padding-left:1.2rem;display:grid;gap:.3rem}
 .hlp .hb b{font-weight:700}
 .hlp .tip{border-left:3px solid var(--accent);padding:.45rem .7rem;border-radius:8px;background:color-mix(in srgb,var(--accent) 10%,transparent);margin:.4rem 0 .7rem}
+.hlp .hlp-ver{text-align:center;font-size:.78rem;opacity:.45;padding:.6rem 0 .2rem;font-variant-numeric:tabular-nums}
 .hlp .hlp-go{border:1px solid var(--ln);background:transparent;color:inherit;border-radius:999px;padding:.45rem .9rem;font-weight:600;cursor:pointer}
 .hlp .hlp-go:active{scale:.96}
 #hlpAsk{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:1.2rem;background:#0008;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -3264,6 +3265,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
  const EYE='<svg viewBox="0 0 24 24"><g class="lid"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><path class="cut" d="M4 4L20 20"/></svg>';
  function label(b){const t=root.classList.contains('priv')?'Mostrar valores':'Esconder valores';b.title=t;b.setAttribute('aria-label',t)}
  function addEye(){
+  document.querySelectorAll('#eye2').forEach(e=>{if(!e.closest('.hx-proj,.hx-now'))e.remove()});
   const box=document.querySelector('#main .hx-proj')||document.querySelector('#main .hx-now');
   if(!box)return;const old=box.querySelector('#eye2');if(old){label(old);return}
   const b=document.createElement('button');b.id='eye2';b.type='button';b.innerHTML=EYE;label(b);box.append(b);
@@ -3339,7 +3341,8 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
    <li>Use a <b>lupa</b> no topo para achar qualquer lançamento ou ir direto a uma configuração.</li>
    <li>Os valores aparecem em verde quando entram, vermelho quando saem e amarelo quando ainda estão pendentes.</li></ul>`]
  ];
- VW.help=()=>`<div class="hlp"><div class="box hlp-intro">👋 Aqui você encontra como usar cada parte do aplicativo. Toque em um assunto para abrir.</div>${SEC.map((s,i)=>`<details${i===0?' open':''}><summary><span class="hi">${s[0]}</span><span class="ht">${s[1]}</span></summary><div class="hb">${s[2]}${s[3]?go(s[3],'Abrir '+(TABS.find(t=>t[0]===s[3])||[0,''])[1]):''}</div></details>`).join('')}</div>`;
+ window.__BUILD='2026.12.20-d';
+ VW.help=()=>`<div class="hlp"><div class="box hlp-intro">👋 Aqui você encontra como usar cada parte do aplicativo. Toque em um assunto para abrir.</div>${SEC.map((s,i)=>`<details${i===0?' open':''}><summary><span class="hi">${s[0]}</span><span class="ht">${s[1]}</span></summary><div class="hb">${s[2]}${s[3]?go(s[3],'Abrir '+(TABS.find(t=>t[0]===s[3])||[0,''])[1]):''}</div></details>`).join('')}<div class="hlp-ver">Versão do app: ${window.__BUILD}</div></div>`;
 
  /* entrada no menu "Mais" (celular) */
  const _sheet=sheet;sheet=function(o){_sheet.apply(this,arguments);if(!o)return;
@@ -3368,7 +3371,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
 
  /* mantém tudo no lugar a cada redesenho */
  const d0=draw;draw=function(){d0.apply(this,arguments);addEye();addNav()};
- new MutationObserver(()=>{addEye();addNav()}).observe(main,{childList:true});
+ {let q=false;new MutationObserver(()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;addEye();addNav()})}).observe(main,{childList:true,subtree:true})}
  if(nv)new MutationObserver(addNav).observe(nv,{childList:true});
  addEye();addNav();
 })();
