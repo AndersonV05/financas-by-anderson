@@ -3556,6 +3556,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
  if(!SR)return;
  /* ---------- tela ---------- */
  const MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>';
+ const MIC_LIVE='<svg class="lv" viewBox="0 0 64 64"><path d="M32 9a7.5 7.5 0 0 1 7.5 7.5V30a7.5 7.5 0 0 1-15 0V16.5A7.5 7.5 0 0 1 32 9z"/><path d="M21 29v1.5a11 11 0 0 0 22 0V29"/><path d="M32 41.5V52M25 52h14"/><path class="w w1" d="M12.5 23.5q-3.2 6.5 0 13M51.5 23.5q3.2 6.5 0 13"/><path class="w w2" d="M5.5 19.5q-6 10.5 0 21M58.5 19.5q6 10.5 0 21"/></svg>';
  const IC={mic:MIC,kbd:'<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7 14h10"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',redo:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg>'};
  const fm=c=>(c/100).toFixed(2).replace('.',','),pv=s=>{let v=String(s).replace(/[^\d.,]/g,'');v=v.includes(',')?v.replace(/\./g,'').replace(',','.'):v;return Math.round(parseFloat(v)*100)||0};
  let rec=null,state='idle',items=[],said='';
@@ -3582,26 +3583,32 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
  const pane=()=>dlg.querySelector('.vz-pane');
  function idle(msg){
   state='idle';
-  pane().innerHTML=`<div class="vz-stage"><button type="button" class="vz-mic" aria-label="Tocar para falar">${MIC}</button></div><div class="vz-ttl">Toque no microfone e fale</div><div class="vz-hint">Diga o valor e o que foi. Por exemplo: <q>48 no hambúrguer e 22 no refrigerante, no cartão</q>. Para receitas: <q>recebi 500 do João</q>.</div>${msg?`<div class="vz-err">${msg}</div>`:''}`;
+  pane().innerHTML=`<div class="vz-stage"><button type="button" class="vz-mic idle" aria-label="Tocar para falar">${MIC}</button></div><div class="vz-ttl">Toque para falar</div>${msg?`<div class="vz-err">${msg}</div>`:''}<button type="button" class="vz-how" aria-expanded="false">Como falar?</button><div class="vz-ex" hidden><span>“gastei 48 no hambúrguer”</span><span>“recebi 500 do João”</span><span>“120 de gasolina no cartão”</span></div>`;
+  {const how=pane().querySelector('.vz-how'),ex=pane().querySelector('.vz-ex');how.onclick=()=>{const open=ex.hidden;ex.hidden=!open;how.setAttribute('aria-expanded',String(open))}}
   pane().querySelector('.vz-mic').onclick=()=>listen(false);
  }
  function listen(append){
   stop();state='listen';
   const sessions=[];let cur={fin:'',itm:'',alts:[]},fatal='',last=Date.now(),t0=Date.now(),userStop=false,done=false,tm=null;
-  pane().innerHTML=`<div class="vz-stage"><button type="button" class="vz-mic lis" aria-label="Terminar">${MIC}</button></div><div class="vz-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="vz-ttl">Ouvindo<span class="vz-time">0:00</span></div><div class="vz-hint">Fale com calma. Toque no microfone quando terminar.</div><div class="vz-live"></div>`;
+  pane().innerHTML=`<div class="vz-stage"><button type="button" class="vz-mic lis prep" aria-label="Terminar">${MIC_LIVE}</button></div><div class="vz-wave prep" aria-hidden="true">${[.3,.45,.62,.8,.95,1,.95,.8,.62,.45,.3].map(h=>`<i style="--h:${h}"></i>`).join('')}</div><div class="vz-ttl"><span class="vz-st">Abrindo o microfone</span><span class="vz-time"></span></div><div class="vz-hint">Toque para terminar</div><div class="vz-live"></div>`;
   const live=pane().querySelector('.vz-live');
-  const tEl=pane().querySelector('.vz-time'),tt=setInterval(()=>{if(tEl){const s=Math.floor((Date.now()-t0)/1000);tEl.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}},500);
+  const mic=pane().querySelector('.vz-mic'),wave=pane().querySelector('.vz-wave'),stEl=pane().querySelector('.vz-st');
+  let ready=false,rt=Date.now(),hitT=null;
+  const setReady=()=>{if(ready||done)return;ready=true;rt=Date.now();mic.classList.remove('prep');wave.classList.remove('prep');stEl.textContent='Pode falar';try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}};
+  const hit=()=>{wave.classList.add('hit');clearTimeout(hitT);hitT=setTimeout(()=>wave.classList.remove('hit'),650)};
+  setTimeout(setReady,1600);
+  const tEl=pane().querySelector('.vz-time'),tt=setInterval(()=>{if(tEl&&ready){const s=Math.floor((Date.now()-rt)/1000);tEl.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}},500);
   const text=()=>sessions.map(s=>s.fin).concat([(cur.fin||cur.itm)]).join(' ').replace(/\s+/g,' ').trim();
   kill=()=>{done=true;clearInterval(tm);clearInterval(tt)};
   const halt=()=>{userStop=true;try{rec&&rec.stop()}catch(e){}if(!rec)finish()};
   pane().querySelector('.vz-mic').onclick=halt;
   function begin(){
-   rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=4;cur={fin:'',itm:'',alts:[]};
+   rec=new SR();rec.onaudiostart=setReady;rec.onspeechstart=hit;rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=4;cur={fin:'',itm:'',alts:[]};
    rec.onresult=e=>{let f='',it='';const alts=[];
     for(let k=0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)f+=r[0].transcript+' ';else it+=r[0].transcript}
     const nA=Math.min(4,Math.max(...[...e.results].map(r=>r.length||1)));
     for(let a=0;a<nA;a++){let s='';for(let k=0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)s+=((r[a]||r[0]).transcript)+' '}if(s.trim())alts.push(s.trim())}
-    cur={fin:f.trim(),itm:it.trim(),alts};last=Date.now();live.textContent=text()};
+    cur={fin:f.trim(),itm:it.trim(),alts};last=Date.now();setReady();hit();live.textContent=text()};
    rec.onerror=e=>{const c=e.error||'';if(['not-allowed','service-not-allowed','network','audio-capture','language-not-supported'].includes(c))fatal=c};
    rec.onend=()=>{
     if(done||state!=='listen')return;
@@ -3954,6 +3961,93 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
 #gr-dlg #gr-more{flex:0 0 auto;background:transparent;border:1px solid var(--ln);color:inherit;padding:0 1rem}
 #gr-dlg #gr-ok{flex:1;background:var(--accent);color:#111}
 </style>
+<style id="mic-pro">
+#gr-dlg .vz-mic.idle{animation:vzb 3.6s ease-in-out infinite}
+@keyframes vzb{0%,100%{box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 32%,transparent),0 0 0 0 color-mix(in srgb,var(--accent) 30%,transparent)}55%{box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 32%,transparent),0 0 0 20px transparent}}
+#gr-dlg .vz-mic.prep{opacity:.55;filter:saturate(.55)}
+#gr-dlg .vz-mic.prep::before,#gr-dlg .vz-mic.prep::after{opacity:0;animation:none}
+#gr-dlg .vz-mic svg.lv{width:42px;height:42px}
+#gr-dlg .vz-mic svg.lv path{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#gr-dlg .vz-mic .w{opacity:0;transform-box:fill-box;transform-origin:center}
+#gr-dlg .vz-mic.lis:not(.prep) .w1{animation:vzW 1.5s ease-out infinite}
+#gr-dlg .vz-mic.lis:not(.prep) .w2{animation:vzW 1.5s ease-out .5s infinite}
+@keyframes vzW{0%{opacity:0;transform:scale(.7)}30%{opacity:1;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){#gr-dlg .vz-mic .w{opacity:.85!important}}
+#gr-dlg .vz-wave{--amp:.4;gap:3px;height:32px;transition:opacity .3s}
+#gr-dlg .vz-wave.prep{opacity:.25}
+#gr-dlg .vz-wave.hit{--amp:1}
+#gr-dlg .vz-wave i{width:3px;height:100%;border-radius:2px;background:var(--accent);transform:scaleY(.2);animation:vzw2 .9s ease-in-out infinite}
+#gr-dlg .vz-wave i:nth-child(3n){animation-delay:-.2s}#gr-dlg .vz-wave i:nth-child(3n+1){animation-delay:-.5s}#gr-dlg .vz-wave i:nth-child(3n+2){animation-delay:-.8s}
+@keyframes vzw2{0%,100%{transform:scaleY(calc(var(--h,1)*var(--amp)*.28))}50%{transform:scaleY(calc(var(--h,1)*var(--amp)))}}
+#gr-dlg .vz-st{font-weight:700}
+#gr-dlg .vz-how{justify-self:center;background:none;border:0;color:inherit;opacity:.62;font-size:.85rem;font-weight:600;cursor:pointer;padding:.3rem .6rem;text-decoration:underline;text-underline-offset:3px}
+#gr-dlg .vz-ex{display:flex;flex-direction:column;gap:.4rem;align-items:center}
+#gr-dlg .vz-ex[hidden]{display:none}
+#gr-dlg .vz-ex span{font-size:.86rem;padding:.38rem .75rem;border:1px solid var(--ln);border-radius:9px;background:var(--s2)}
+</style>
+<style id="form-pro">
+/* Formulário de despesa / receita: limpo e compacto */
+#dlg{width:min(440px,94vw);padding:1.15rem 1.2rem 1.2rem;border-radius:18px;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 24px)}
+#frm.txf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:.7rem;row-gap:.1rem;position:relative}
+#frm.txf>b{order:0;grid-column:1/-1;display:flex;align-items:center;gap:.55rem;font-size:1.12rem;font-weight:700;letter-spacing:-.01em;padding-right:2.6rem;margin-bottom:.35rem}
+#frm.txf>b::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--k,var(--accent))}
+#frm.txf.exp{--k:#f0766f}#frm.txf.inc{--k:#3ec9a0}
+#frm.txf .txf-x{position:absolute;top:-.1rem;right:0;width:32px;height:32px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;opacity:.8;padding:0}
+#frm.txf .txf-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#frm.txf .fld,#frm.txf .cw{min-width:0;display:block}
+#frm.txf .cw[hidden]{display:none}
+#frm.txf label{display:block;font-size:.78rem;font-weight:600;opacity:.66;margin:.7rem 0 .3rem;letter-spacing:0}
+#frm.txf input:not([type=checkbox]),#frm.txf select{display:block;width:100%;min-width:0;box-sizing:border-box;height:44px;margin:0;padding:0 .8rem;border-radius:10px;border:1px solid var(--ln);background-color:var(--s2);color:inherit;font:inherit;font-size:.95rem}
+#frm.txf input:focus,#frm.txf select:focus{outline:0;box-shadow:none;border-color:var(--accent)}
+#frm.txf select{appearance:none;-webkit-appearance:none;padding-right:2rem;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.5' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right .8rem center;background-size:10px;text-overflow:ellipsis}
+#frm.txf input[type=date]{padding-right:.5rem}
+/* valor em destaque */
+#frm.txf [data-k=amount]{position:relative}
+#frm.txf [data-k=amount] label{margin-top:.4rem}
+#frm.txf [data-k=amount]::after{content:'R$';position:absolute;left:0;bottom:.62rem;font-size:1.05rem;font-weight:700;opacity:.45;pointer-events:none}
+#frm.txf [data-k=amount] input{height:auto;padding:.1rem 0 .45rem 2.2rem;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:transparent;font-size:2rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#frm.txf [data-k=amount] input:focus{border-bottom-color:var(--accent)}
+/* ações */
+#frm.txf .acts{order:99;grid-column:1/-1;position:sticky;bottom:-1.2rem;z-index:2;margin:.9rem 0 0;padding:.8rem 0 .1rem;gap:.55rem;flex-wrap:nowrap;align-items:center;background:linear-gradient(transparent,var(--bg) 28%)}
+#frm.txf .acts .btn{height:46px;border-radius:12px;font-weight:700;padding:0 1.1rem}
+#frm.txf .acts .btn:last-child{flex:1;background:var(--accent);color:#111;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 26%,transparent)}
+#frm.txf .acts #can{background:transparent;border:1px solid var(--ln);color:inherit}
+#frm.txf .acts #del{margin-right:auto;background:transparent!important;border:0!important;color:#e5484d!important;box-shadow:none!important;padding:0 .4rem}
+#frm.txf input[type=number]{-moz-appearance:textfield;appearance:textfield}#frm.txf input[type=number]::-webkit-inner-spin-button,#frm.txf input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#frm.txf select{font-size:.9rem}
+</style>
+<script id="form-pro-js">
+(function(){
+ const _form=form;
+ form=function(){_form.apply(this,arguments);try{tidy()}catch(e){}};
+ const ROWS=[['amount'],['desc'],['date','due'],['cat','person'],['pay','shr'],['status','rec'],['qty'],['sp'],['obs']];
+ function tidy(){
+  const f=document.getElementById('frm');if(!f)return;
+  if(!(f.elements.desc&&f.elements.amount&&f.elements.cat)){f.classList.remove('txf','exp','inc');return}
+  f.classList.add('txf');
+  const title=f.querySelector(':scope>b'),inc=!f.elements.pay;
+  f.classList.toggle('inc',inc);f.classList.toggle('exp',!inc);
+  /* junta cada rótulo com o seu campo */
+  [...f.children].forEach(c=>{
+   if(c.tagName!=='LABEL')return;
+   const n=c.nextElementSibling;if(!n||!/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName))return;
+   const w=document.createElement('div');w.className='fld';f.insertBefore(w,c);w.appendChild(c);w.appendChild(n);
+  });
+  const al=f.elements.amount.closest('.fld')&&f.elements.amount.closest('.fld').querySelector('label');if(al)al.textContent='Valor';
+  const kids=[...f.children].filter(c=>c.classList.contains('fld')||c.classList.contains('cw'));
+  const map={};kids.forEach(c=>{const el=c.querySelector('[name]');if(el){map[el.name]=c;c.dataset.k=el.name}});
+  let order=1;
+  ROWS.forEach(r=>{const ks=r.filter(k=>map[k]);ks.forEach(k=>{map[k].style.order=order;map[k].style.gridColumn=ks.length===1?'1 / -1':'span 1'});if(ks.length)order++});
+  kids.forEach(c=>{if(!c.dataset.k){c.style.order=order;c.style.gridColumn='1 / -1'}});
+  if(!f.querySelector('.txf-x')){
+   const x=document.createElement('button');x.type='button';x.className='txf-x';x.setAttribute('aria-label','Fechar');
+   x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+   x.onclick=()=>{const c=f.querySelector('#can');if(c)c.click()};f.appendChild(x);
+  }
+  if(!f.elements.desc.value&&!f.elements.amount.value)setTimeout(()=>{try{f.elements.amount.focus()}catch(e){}},60);
+ }
+})();
+</script>
 </body></html>
 
 <style>
