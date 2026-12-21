@@ -1519,9 +1519,9 @@ const BANKO=()=>Object.keys(BANKS).map(k=>[k,k]);
 const bankBg=c=>{const b=BANKS[c&&c.bank];return b?`radial-gradient(circle at 88% -12%,${b[2]}66,transparent 46%),linear-gradient(145deg,${b[0]},${b[1]})`:'radial-gradient(circle at 92% 0,var(--accent-soft),transparent 55%),linear-gradient(145deg,#1b2338,#0c111e)'};
 const bankAc=c=>{const b=BANKS[c&&c.bank];return b&&b[2]?b[2]:'#a78bfa'};
 function buyCardHTML(p){const at=p.id?`data-a="bd" data-v="${p.id}" role="button" tabindex="0" aria-label="Ver detalhes da compra ${String(p.desc||'').replace(/<[^>]+>/g,'')}"`:'style="cursor:default"';
- const sub=[p.date?`<span class="bc-d">${p.date}</span>`:'',p.who?`<span class="bc-who">${p.who}</span>`:'',p.card?`<span class="bc-cd">${p.card}</span>`:'',p.cat?`<span class="bc-cat">${p.cat}</span>`:''].filter(Boolean).join('');
+ const meta=[p.date?`<span class="bc-d">${p.date}</span>`:'',p.who?`<span class="bc-who">${p.who}</span>`:'',p.card?`<span class="bc-cd">${p.card}</span>`:''].filter(Boolean).join('');
  const val=`${p.inst?`<div class="bc-val">${p.n>1?`<small class="bc-x">${p.n}x de</small>`:''}${p.inst}</div>`:''}${p.total?`<div class="bc-tot">total ${p.total}</div>`:''}`;
- return`<div class="bcard${hlc(p.id)}${p.pd?' is-paid':' is-pend'} cv-${p.detailMode||'compact'}" ${at}><div class="bc-l">${p.ico}<div class="bc-m"><div class="bc-t">${p.desc}</div>${sub?`<div class="bc-s">${sub}</div>`:''}${p.parcMain?`<div class="bc-p">${p.parcMain}</div>`:''}${p.parcSub?`<div class="bc-sub">${p.parcSub}</div>`:''}</div></div><div class="bc-r">${val}<div class="bc-act">${p.status}${p.pay}</div></div></div>`}
+ return`<div class="bcard${hlc(p.id)}${p.pd?' is-paid':' is-pend'} cv-${p.detailMode||'compact'}" ${at}><div class="bc-top"><div class="bc-l">${p.ico}<div class="bc-m"><div class="bc-t">${p.desc}</div>${p.cat?`<div class="bc-c">${p.cat}</div>`:''}${meta?`<div class="bc-s">${meta}</div>`:''}</div></div><div class="bc-r">${val}<div class="bc-act">${p.status}${p.pay}</div></div></div>${(p.parcMain||p.parcSub)?`<div class="bc-bot">${p.parcMain?`<div class="bc-p">${p.parcMain}</div>`:''}${p.parcSub?`<div class="bc-sub">${p.parcSub}</div>`:''}</div>`:''}</div>`}
 function buyTableHTML(rows,cfg){const sh=cfg.show,P=cfg.parc,
   showStatus=sh.status||cfg.payMode==='status',
   showPay=cfg.payMode==='button'&&sh.pay&&cfg.payBtn!=='hidden',
@@ -4837,17 +4837,23 @@ body[data-tab=loans] .ln-card{padding:1rem 1.1rem!important;margin:0!important}
 .wallet-detail,.cfg-preview-state{background:color-mix(in srgb,#000 16%,var(--bg))!important}
 :root[data-theme=light] .wallet-detail,:root[data-theme=light] .cfg-preview-state{background:#e4e9f2!important}
 .bcards{gap:.65rem!important}
-.bcard{align-items:flex-start;padding:.85rem .95rem!important;border-radius:16px!important;background:color-mix(in srgb,var(--tx) 7%,var(--bg))!important;border:1px solid color-mix(in srgb,var(--tx) 14%,transparent)!important;box-shadow:0 1px 2px #0003,0 6px 16px -8px #0006}
+.bcard{flex-direction:column!important;align-items:stretch!important;gap:.65rem!important;padding:.85rem .95rem!important;border-radius:16px!important;background:color-mix(in srgb,var(--tx) 7%,var(--bg))!important;border:1px solid color-mix(in srgb,var(--tx) 14%,transparent)!important;box-shadow:0 1px 2px #0003,0 6px 16px -8px #0006}
 :root[data-theme=light] .bcard{background:#fff!important;border:1px solid #c3ccdb!important;box-shadow:0 1px 2px #0f172a14,0 6px 16px -8px #0f172a2e}
 .bc-t{font-size:1rem;font-weight:800;line-height:1.25}
 .bc-t b{font-weight:800}
-.bcard .bc-s{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .45rem;font-size:.76rem;color:color-mix(in srgb,var(--tx) 78%,transparent)}
+.bcard .bc-s{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .45rem;font-size:.78rem;color:color-mix(in srgb,var(--tx) 78%,transparent)}
 .bc-d{font-weight:700;font-variant-numeric:tabular-nums}
 .bc-who,.bc-cd{display:inline-flex;align-items:center;gap:.25rem;padding:.08rem .5rem;border-radius:99px;font-weight:700;background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx)}
-.bc-cd{background:none;padding:0;font-weight:600}
+.bc-cd{background:none;padding:0;font-weight:600}.bc-cd::before{content:'· ';opacity:.55;margin-right:.1rem}
 .bc-cat .cbadge,.bc-cat>span{font-size:.7rem!important}
-.bcard.cv-compact .bc-s{display:flex}.bcard.cv-compact .bc-s>:not(.bc-cat){display:none}
-.bcard .bc-p{margin-top:.25rem}
+.bcard .bc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.7rem}
+.bcard .bc-m{gap:.3rem}
+.bcard .bc-c{display:flex}.bcard .bc-c .cbadge,.bcard .bc-c>span{font-size:.72rem!important}
+.bcard .bc-bot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .7rem;padding-top:.6rem;border-top:1px dashed color-mix(in srgb,var(--tx) 18%,transparent)}
+.bcard .bc-bot .bc-p{margin:0}
+.bcard .bc-bot .picons{gap:3px}
+.bcard .bc-bot .picons i{width:22px!important;height:22px!important;border-radius:7px!important;font-size:.68rem!important}
+.bcard .bc-bot .bc-sub{font-size:.76rem;font-weight:700}
 .bcard .bc-sub{font-size:.74rem;font-weight:600;color:color-mix(in srgb,var(--tx) 72%,transparent)}
 .bcard .bc-val{align-items:flex-end;line-height:1.15;font-size:1.05rem}
 .bcard .bc-val small.bc-x{font-size:.68rem;font-weight:700;color:var(--mu);margin-bottom:.1rem}
