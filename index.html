@@ -1518,7 +1518,10 @@ const BANKS={'Banco do Brasil':['#0b3fae','#06246b','#f8d417'],'Caixa':['#0a6ab5
 const BANKO=()=>Object.keys(BANKS).map(k=>[k,k]);
 const bankBg=c=>{const b=BANKS[c&&c.bank];return b?`radial-gradient(circle at 88% -12%,${b[2]}66,transparent 46%),linear-gradient(145deg,${b[0]},${b[1]})`:'radial-gradient(circle at 92% 0,var(--accent-soft),transparent 55%),linear-gradient(145deg,#1b2338,#0c111e)'};
 const bankAc=c=>{const b=BANKS[c&&c.bank];return b&&b[2]?b[2]:'#a78bfa'};
-function buyCardHTML(p){const sub=[p.date,p.who,p.card].filter(Boolean).join(' · ');const at=p.id?`data-a="bd" data-v="${p.id}" role="button" tabindex="0" aria-label="Ver detalhes da compra ${esc(p.desc||'')}"`:'style="cursor:default"';const val=`${p.inst?`<div class="bc-val">${p.inst}</div>`:''}${p.total?`<div class="bc-tot">total ${p.total}</div>`:''}`;return`<div class="bcard${hlc(p.id)} cv-${p.detailMode||'compact'}" ${at}><div class="bc-l">${p.ico}<div class="bc-m"><div class="bc-t">${p.desc}${p.cat?' '+p.cat:''}</div>${sub?`<div class="bc-s">${sub}</div>`:''}${p.parcMain?`<div class="bc-p">${p.parcMain}</div>`:''}${p.parcSub?`<div class="bc-sub">${p.parcSub}</div>`:''}</div></div><div class="bc-r">${val}<div class="bc-act">${p.status}${p.pay}</div></div></div>`}
+function buyCardHTML(p){const at=p.id?`data-a="bd" data-v="${p.id}" role="button" tabindex="0" aria-label="Ver detalhes da compra ${String(p.desc||'').replace(/<[^>]+>/g,'')}"`:'style="cursor:default"';
+ const sub=[p.date?`<span class="bc-d">${p.date}</span>`:'',p.who?`<span class="bc-who">${p.who}</span>`:'',p.card?`<span class="bc-cd">${p.card}</span>`:'',p.cat?`<span class="bc-cat">${p.cat}</span>`:''].filter(Boolean).join('');
+ const val=`${p.inst?`<div class="bc-val">${p.n>1?`<small class="bc-x">${p.n}x de</small>`:''}${p.inst}</div>`:''}${p.total?`<div class="bc-tot">total ${p.total}</div>`:''}`;
+ return`<div class="bcard${hlc(p.id)}${p.pd?' is-paid':' is-pend'} cv-${p.detailMode||'compact'}" ${at}><div class="bc-l">${p.ico}<div class="bc-m"><div class="bc-t">${p.desc}</div>${sub?`<div class="bc-s">${sub}</div>`:''}${p.parcMain?`<div class="bc-p">${p.parcMain}</div>`:''}${p.parcSub?`<div class="bc-sub">${p.parcSub}</div>`:''}</div></div><div class="bc-r">${val}<div class="bc-act">${p.status}${p.pay}</div></div></div>`}
 function buyTableHTML(rows,cfg){const sh=cfg.show,P=cfg.parc,
   showStatus=sh.status||cfg.payMode==='status',
   showPay=cfg.payMode==='button'&&sh.pay&&cfg.payBtn!=='hidden',
@@ -1551,9 +1554,10 @@ function cvPreview(cfg){
  const card=cfg.cardMode==='icon'?'💳':cfg.cardMode==='both'?'💳 Banco do Brasil':'Banco do Brasil';
  const base={id:'',n:6,cp:2,pd:false,late:false,paidIdx:[0,1,2],paidC:3,desc:'TikTok Shop',emoji:'🛍️',dateStr:cfg.dateMode==='due'?'10/12/2026':'14/11/2026',whoName:who,cardName:card,catName:'Casa',catE:'🏠',catC:'#d6a45d',inst:2053,total:12318,payAttr:''};
  const pending=cvParts(base,cfg);
- const render=p=>cfg.fmt==='card'?`<div class="bcards">${buyCardHTML(p)}</div>`:cfg.fmt==='list'?`<div class="wallet-purchase-list"><div class="wallet-purchase cv-${p.detailMode||'compact'}"><div>${p.ico}<span>${p.desc}<small>${[p.date,p.who,p.card].filter(Boolean).join(' · ')}</small></span></div><strong>${[p.inst,p.total?(p.inst?'total '+p.total:p.total):''].filter(Boolean).join(' · ')}</strong>${p.parcMain||''}${p.status||''}${p.pay||''}</div></div>`:buyTableHTML([p],cfg);
+ const paidP=cvParts({...base,n:1,cp:0,pd:true,paidIdx:[0],paidC:1,desc:'Farmácia',emoji:'💊',catName:'Remédio',catE:'💊',catC:'#e06c75',dateStr:cfg.dateMode==='due'?'13/12/2026':'13/12/2026',inst:5906,total:5906},cfg);
+ const render=ps=>cfg.fmt==='card'?`<div class="bcards">${ps.map(buyCardHTML).join('')}</div>`:cfg.fmt==='list'?`<div class="wallet-purchase-list">${ps.map(p=>`<div class="wallet-purchase cv-${p.detailMode||'compact'}"><div>${p.ico}<span>${p.desc}<small>${[p.date,p.who,p.card].filter(Boolean).join(' · ')}</small></span></div><strong>${[p.inst,p.total?(p.inst?'total '+p.total:p.total):''].filter(Boolean).join(' · ')}</strong>${p.parcMain||''}${p.status||''}${p.pay||''}</div>`).join('')}</div>`:buyTableHTML(ps,cfg);
  const identity=`<div class="cfg-preview-identity"><span><small>RESPONSÁVEL</small><b>${cfg.show.who?(cfg.whoMode==='avatar'?'🧑':cfg.whoMode==='both'?'🧑 '+uname:uname):'Oculto'}</b></span><span><small>CARTÃO</small><b>${cfg.show.card?(cfg.cardMode==='icon'?'💳':cfg.cardMode==='both'?'💳 Banco do Brasil':'Banco do Brasil'):'Oculto'}</b></span></div>`;
- return `<div class="cfg-preview-results"><div class="cfg-preview-state"><span class="cfg-eyebrow">COMPRA DE EXEMPLO</span>${render(pending)}</div></div>`;
+ return `<div class="cfg-preview-results"><div class="cfg-preview-state"><span class="cfg-eyebrow">COMO VAI APARECER NA LISTA</span>${render([pending,paidP])}</div></div>`;
 }
 
 function openBuyDetail(id){
@@ -1615,8 +1619,8 @@ function vCards(){
        <div class="wcx-head"><b>${esc(c.name||'Cartão')}</b><span class="wcx-pill ${ob>0?'is-open':'is-paid'}">${pillTxt}</span></div>
        <div class="wcx-avail"><div><small>Fatura do mês</small><strong>${money(bill(c))}</strong></div><span class="wcx-use" style="color:${tone}"><svg class="ring" viewBox="0 0 44 44" role="img" aria-label="${pct.toFixed(0)}% do limite usado"><circle class="rb" cx="22" cy="22" r="18"/><circle class="rf" cx="22" cy="22" r="18" pathLength="100" stroke="${tone}" stroke-dasharray="${pct.toFixed(1)} 100" transform="rotate(-90 22 22)"/><text x="22" y="22">${pct.toFixed(0)}%</text></svg>usado</span></div>
        <dl class="wcx-stats">
-         <div class="wcx-st1"><dt>Utilizado</dt><dd>${money(u)} <em>de ${money(limit)}</em></dd></div>
-         <div class="wcx-st2"><dt>Disponível</dt><dd style="color:${available<0?'var(--bad)':'var(--ok)'}">${money(available)}</dd></div>
+         <div class="wcx-st1"><dt>Utilizado</dt><dd>${money(u)}</dd><span class="wcx-mini"><i style="width:${pct}%;background:${tone}"></i></span><em>de ${money(limit)}</em></div>
+         <div class="wcx-st2"><dt>Disponível</dt><dd style="color:${available<0?'var(--bad)':'var(--ok)'}">${money(available)}</dd><span class="wcx-mini wcx-mini2"></span><em>${available<0?'limite excedido':(100-pct).toFixed(0)+'% livre'}</em></div>
        </dl>
        <div class="wcx-dates"><span>Fecha dia <b>${esc(c.close??'—')}</b></span><span>Vence dia <b>${esc(c.due??'—')}</b></span></div>
        <div class="wcx-actions">
@@ -1652,14 +1656,17 @@ function vCards(){
    };
    shown.sort(sorters[filters.sort]||sorters.recent);
    const period={y:[filters.month],l:monthName(filters.month)};
-   const rendered=shown.map(b=>cvRow(b,selected,period,cfg));
+   let rendered=shown.map(b=>cvRow(b,selected,period,cfg));
+   if(filters.pst==='pend')rendered=rendered.filter(p=>!p.pd);else if(filters.pst==='paid')rendered=rendered.filter(p=>p.pd);
+   else if((filters.sort||'recent')==='recent')rendered=[...rendered.filter(p=>!p.pd),...rendered.filter(p=>p.pd)];
    const renderRows=rows=>cfg.fmt==='card'
      ?`<div class="bcards">${rows.map(buyCardHTML).join('')}</div>`
      :cfg.fmt==='list'
        ?`<div class="wallet-purchase-list">${rows.map(p=>`<div class="wallet-purchase cv-${p.detailMode||'compact'}" ${p.id?`data-a="bd" data-v="${p.id}" role="button" tabindex="0"`:''}><div>${p.ico}<span><b>${p.desc||'Compra'}</b><small>${[p.date,p.who,p.card].filter(Boolean).join(' · ')}</small></span></div><strong>${[p.inst,p.total?(p.inst?'total '+p.total:p.total):''].filter(Boolean).join(' · ')}</strong>${p.parcMain?`<span>${p.parcMain}</span>`:''}${p.status||''}${p.pay||''}</div>`).join('')}</div>`
        :buyTableHTML(rows,cfg);
    const selector=(key,label,options)=>`<select data-cvf="${key}"><option value="">${label}</option>${options.map(o=>`<option value="${esc(o[0])}" ${String(filters[key]||'')===String(o[0])?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
-   const controls=`<div class="flt wcx-filters"><span class="k">${pl(shown.length,'compra','compras')} em ${esc(monthName(filters.month))}</span><span class="wcx-fsp"></span>
+   const controls=`<div class="flt wcx-filters"><span class="k">${pl(rendered.length,'compra','compras')} em ${esc(monthName(filters.month))}</span><span class="wcx-fsp"></span>
+     <select data-cvf="pst" aria-label="Situação">${[['','Todas'],['pend','Pendentes'],['paid','Pagas']].map(o=>`<option value="${o[0]}" ${(filters.pst||'')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
      <select data-cvf="sort" aria-label="Ordenar">${[['recent','Mais recentes'],['old','Mais antigas'],['high','Maior valor'],['low','Menor valor'],['rem','Mais parcelas em aberto'],['cat','Categoria']].map(o=>`<option value="${o[0]}" ${filters.sort===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
      ${selector('person','Pessoas',S.people.map(p=>[p.id,(p.e||'🧑')+' '+p.name]))}
      ${selector('cat','Categorias',AC().cats.map(c=>[c.n,c.n]))}
@@ -1668,7 +1675,7 @@ function vCards(){
    detail=`<section class="wallet-detail" id="wallet-detail" tabindex="-1">
      ${controls}
      <div class="wallet-month-heading"><h3>${esc(monthName(filters.month))}</h3><span>Compras e parcelas deste mês</span></div>
-     ${shown.length?renderRows(rendered):`<div class="wallet-empty"><span>🛍️</span><b>${all.length?'Nenhuma compra corresponde aos filtros.':'Nenhuma compra vinculada a este cartão.'}</b><p>${all.length?'Limpe os filtros para ver o histórico completo.':'Cadastre uma compra e selecione este cartão no formulário.'}</p><button type="button" class="btn" data-a="eb0">${svg(IC.plus)}Nova compra</button></div>`}
+     ${rendered.length?renderRows(rendered):`<div class="wallet-empty"><span>🛍️</span><b>${all.length?'Nenhuma compra corresponde aos filtros.':'Nenhuma compra vinculada a este cartão.'}</b><p>${all.length?'Limpe os filtros para ver o histórico completo.':'Cadastre uma compra e selecione este cartão no formulário.'}</p><button type="button" class="btn" data-a="eb0">${svg(IC.plus)}Nova compra</button></div>`}
    </section>`;
  }
  const kpi=(label,value,note)=>`<div class="wcx-kpi"><small>${label}</small><b>${money(value)}</b><i>${note}</i></div>`;
@@ -1773,7 +1780,7 @@ function vSet(){const a=AC(),p=a.pf,t=a.set,s=V.sub||'pr',nm=esc(p.dn||p.n),hasP
  if(s==='ct')b=`<div class="cfgx-h cfgx-hrow"><div><h2>Categorias</h2><p>${a.cats.length} categorias · ${a.cats.filter(c=>c.on!==0).length} ativas</p></div><button class="btn" data-a="nc">${svg(IC.plus)}Nova categoria</button></div><section class="cfg-subpanel"><input type="search" class="cfgx-search" data-catq placeholder="🔍 Buscar categoria..." aria-label="Buscar categoria"><div class="cfg-category-list" id="catlist">${a.cats.map((c,i)=>`<article class="cfgx-cat ${c.on===0?'is-inactive':''}" draggable="true" data-ci="${i}" data-name="${esc(c.n.toLowerCase())}"><span class="cfgx-grip" title="Arraste para reordenar">⠿</span><span class="cfgx-cico" style="background:${c.c}22;border-color:${c.c}55">${c.e}</span><b class="cfgx-cn">${esc(c.n)}</b><i class="cfgx-cdot" style="background:${c.c}"></i><label class="swrow cfgx-tg" title="${c.on===0?'Inativa':'Ativa'}"><input type="checkbox" class="swck" data-cat-on="${i}" ${c.on===0?'':'checked'}><span class="swt"></span></label><span class="cfgx-arrows"><button class="tag" data-a="cu" data-v="${i}" title="Subir">↑</button><button class="tag" data-a="cdn" data-v="${i}" title="Descer">↓</button></span><button class="tag" data-a="cx" data-v="${i}">Editar</button></article>`).join('')}</div></section>`;
  if(s==='cd'){const cs=S.cards.filter(c=>String(c.owner??'')===String(V.acc)),d=cvDraft(),dirty=cvDirty(),seg=(k,opts)=>`<div class="seg">${opts.map(o=>`<button type="button" class="${d[k]===o[0]?'on':''}" data-a="cvset" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`,tog=(k,lbl,sb)=>`<label class="swrow"><span class="swl"><b>${lbl}</b>${sb?`<i>${sb}</i>`:''}</span><input type="checkbox" class="swck" ${d.show[k]?'checked':''} data-cvtog="${k}"><span class="swt"></span></label>`,grp=(tt,sb,ct2)=>`<div class="vrow"><div class="vl"><b>${tt}</b>${sb?`<div class="k">${sb}</div>`:''}</div>${ct2}</div>`;
   const presets=[['compact','Compacto','Lista enxuta, só o essencial'],['standard','Padrão','Tabela completa'],['detailed','Detalhado','Cartões com tudo visível']];
-  b=`<div class="cfgx-h"><h2>Cartões</h2><p>Como as compras e parcelas aparecem na aba Cartões. Tudo é salvo automaticamente.</p></div><div class="cfg-cv-layout"><section class="cfg-subpanel cfg-card-preview cfgx-prev"><div class="cfgx-sh"><h3>Pré-visualização</h3><small>compra de exemplo</small></div>${cvPreview(d)}</section><div class="cfgx-opts"><section class="cfg-subpanel"><div class="cfgx-sh"><h3>Modelo</h3><small>Comece por um modelo pronto</small></div><div class="cfgx-presets">${presets.map(p=>`<button type="button" class="cfgx-preset ${cvPresetOn(p[0])?'on':''}" data-a="cvpreset" data-v="${p[0]}"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('')}</div></section><details class="cfg-subpanel cfgx-adv" data-adv="cd" ${V.adv&&V.adv.cd?'open':''}><summary>Personalizar</summary><div class="cfgx-adv-in">`
+  b=`<div class="cfgx-h"><h2>Cartões</h2><p>Como as compras e parcelas aparecem na aba Cartões. Tudo é salvo automaticamente.</p></div><div class="cfg-cv-layout"><section class="cfg-subpanel cfg-card-preview cfgx-prev"><div class="cfgx-sh"><h3>Pré-visualização</h3><small>pendentes primeiro, pagas por último</small></div>${cvPreview(d)}</section><div class="cfgx-opts"><section class="cfg-subpanel"><div class="cfgx-sh"><h3>Modelo</h3><small>Comece por um modelo pronto</small></div><div class="cfgx-presets">${presets.map(p=>`<button type="button" class="cfgx-preset ${cvPresetOn(p[0])?'on':''}" data-a="cvpreset" data-v="${p[0]}"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('')}</div></section><details class="cfg-subpanel cfgx-adv" data-adv="cd" ${V.adv&&V.adv.cd?'open':''}><summary>Personalizar</summary><div class="cfgx-adv-in">`
   +grp('Formato','Cartões, lista compacta ou tabela',seg('fmt',[['card','Cartões'],['list','Lista'],['table','Tabela']]))
   +grp('Parcelas','Como mostrar o progresso',seg('parc',[['dots','● Bolinhas'],['icons','✓ / × Ícones'],['progress','Barra de progresso'],['num','Número 3/12'],['full','Texto'],['hidden','Ocultar']]))
   +grp('Categorias','Etiqueta colorida, ícone, contorno ou texto',seg('cat',[['color','Coloridas'],['icon','Só ícone'],['outline','Contorno'],['simple','Simples'],['hidden','Ocultar']]))
@@ -1862,15 +1869,15 @@ function cvParts(d,cfg){const sh=cfg.show,stm2=AC(V.acc).st,sObj=d.pd?stm2.paid:
  let parcMain='',parcSub='';
  if(cfg.parc!=='hidden'){
   if(cfg.parc==='dots'){const mx=cfg.max||12;let dots;if(d.n<=mx)dots=[...Array(d.n).keys()].map(i=>`<i class="${d.paidIdx.includes(i)?'on':''}"></i>`).join('');else{const on=Math.round(d.paidC/d.n*mx);dots=[...Array(mx).keys()].map(i=>`<i class="${i<on?'on':''}"></i>`).join('')+`<span class="pdmore">+${d.n-mx}</span>`}parcMain=`<span class="pdots">${dots}</span>`}
-  else if(cfg.parc==='icons'){const mx=Math.min(d.n,cfg.max||12);parcMain=`<span class="picons">${[...Array(mx).keys()].map(i=>`<i class="${d.paidIdx.includes(i)?'is-paid':'is-pending'}">${d.paidIdx.includes(i)?'✓':'×'}</i>`).join('')}${d.n>mx?`<small>+${d.n-mx}</small>`:''}</span>`}
+  else if(cfg.parc==='icons'){const mx=Math.min(d.n,cfg.max||12);parcMain=`<span class="picons">${[...Array(mx).keys()].map(i=>`<i class="${d.paidIdx.includes(i)?'is-paid':'is-pending'}" title="${i+1}ª parcela · ${d.paidIdx.includes(i)?'paga':'pendente'}" aria-label="${i+1}ª parcela ${d.paidIdx.includes(i)?'paga':'pendente'}">${d.paidIdx.includes(i)?'✓':(i+1)}</i>`).join('')}${d.n>mx?`<small>+${d.n-mx}</small>`:''}</span>`}
   else if(cfg.parc==='progress'){const pct=d.n?Math.round(d.paidC/d.n*100):0;parcMain=`<span class="cv-progress"><i><b style="width:${pct}%"></b></i><small>${d.paidC}/${d.n} · ${pct}%</small></span>`}
   else if(cfg.parc==='num')parcMain=`<b>${d.cp+1}/${d.n}</b>`;
-  else{parcMain=`<b>${d.paidC}/${d.n} pagas</b>`;parcSub=`${d.n-d.paidC} ${d.n-d.paidC===1?'falta':'faltam'} · no período: ${d.cp+1}/${d.n}`}
-  if(cfg.parc!=='full'){const ex=[];if(sh.rem)ex.push(`${d.n-d.paidC} ${d.n-d.paidC===1?'falta':'faltam'}`);if(sh.period)ex.push(`período ${d.cp+1}/${d.n}`);parcSub=ex.join(' · ')}
+  else{const rm=d.n-d.paidC;parcMain=`<b>${d.paidC}/${d.n} pagas</b>`;parcSub=d.n===1?'À vista':`${rm===0?'Quitada':rm+(rm===1?' pendente':' pendentes')} · parcela ${d.cp+1} de ${d.n}`}
+  if(cfg.parc!=='full'){const ex=[],rm=d.n-d.paidC;if(d.n===1){if(sh.rem||sh.period)ex.push('À vista')}else{if(sh.period)ex.push(`Parcela ${d.cp+1} de ${d.n}`);if(sh.rem)ex.push(rm===0?'Quitada':`${rm} ${rm===1?'restante':'restantes'}`)}parcSub=ex.join(' · ')}
  }
  let cat='';
  if(sh.cat&&cfg.cat!=='hidden')cat=cfg.cat==='color'?`<span class="cbadge" style="background:${d.catC}22;color:${d.catC};border-color:${d.catC}55">${d.catE} ${esc(d.catName)}</span>`:cfg.cat==='icon'?`<span title="${esc(d.catName)}">${d.catE}</span>`:cfg.cat==='outline'?`<span class="cbadge" style="color:${d.catC};border-color:${d.catC}">${d.catE} ${esc(d.catName)}</span>`:`<span>${esc(d.catName)}</span>`;
- return{id:d.id||'',detailMode:cfg.detailMode||'compact',ico:sh.ico?`<span class="ico">${d.emoji}</span>`:'',desc:sh.desc?`<b>${esc(d.desc)}</b>`:'',date:sh.date?d.dateStr:'',who:sh.who&&d.whoName?esc(d.whoName):'',card:sh.card?esc(d.cardName):'',inst:sh.inst&&cfg.amountMode!=='total'?R(d.inst):'',total:sh.total&&cfg.amountMode!=='installment'?R(d.total):'',cat,parcMain,parcSub,status,pay}}
+ return{n:d.n,pd:!!d.pd,id:d.id||'',detailMode:cfg.detailMode||'compact',ico:sh.ico?`<span class="ico">${d.emoji}</span>`:'',desc:sh.desc?`<b>${esc(d.desc)}</b>`:'',date:sh.date?d.dateStr:'',who:sh.who&&d.whoName?esc(d.whoName):'',card:sh.card?esc(d.cardName):'',inst:sh.inst&&cfg.amountMode!=='total'?R(d.inst):'',total:sh.total&&cfg.amountMode!=='installment'?R(d.total):'',cat,parcMain,parcSub,status,pay}}
 const pm=v=>{v=String(v||'').replace(/[^\d,.-]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return Math.round((parseFloat(v)||0)*100)},fm=c=>c?(c/100).toFixed(2).replace('.',','):'';
 function mod(o){return new Promise(res=>{const d=document.getElementById('mdlg');d.innerHTML=`<div class="mh"><span class="mi2">${o.i||'💬'}</span><b>${esc(o.t)}</b></div>${o.m?`<p class="mm">${esc(o.m)}</p>`:''}${o.inp?`<input id="mv" class="mvi" inputmode="decimal" value="${esc(o.def??'')}">`:''}<div class="acts">${o.c!==0?'<button type="button" class="btn g" data-r="0">Cancelar</button>':''}<button type="button" class="btn ${o.d?'dg':''}" data-r="1">${o.c===0?'OK':o.d?'Confirmar':'OK'}</button></div>`;let dn=0;const fin=v=>{if(dn)return;dn=1;d.close();res(v)},val=()=>d.querySelector('#mv').value;
  d.onclick=e=>{const b=e.target.closest('[data-r]');if(b)fin(b.dataset.r==='1'?(o.inp?val():true):(o.inp?null:false))};d.onkeydown=e=>{if(e.key==='Enter'&&o.inp){e.preventDefault();fin(val())}};d.oncancel=e=>{e.preventDefault();fin(o.inp?null:false)};d.showModal();const i=d.querySelector('#mv');if(i){i.focus();i.select()}})}
@@ -4810,12 +4817,14 @@ body[data-tab=loans] .ln-card{padding:1rem 1.1rem!important;margin:0!important}
 @media(max-width:620px){body[data-tab=loans] .ln-par [class*=grid]{grid-template-columns:repeat(3,minmax(0,1fr))!important}.lx-top b{font-size:1.35rem}.cx-row b{font-size:.9rem}}
 /* Cartões: refinamentos de layout */
 .wcx-grid{grid-template-columns:repeat(auto-fill,minmax(300px,380px))!important}
-.wcx-stats{grid-template-columns:1fr!important;gap:0!important;padding:.15rem .7rem!important;border-radius:12px;background:var(--s2)}
-.wcx-stats>div{background:none!important;display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:.5rem 0!important;border-radius:0!important}
-.wcx-stats .wcx-st2{border-top:1px solid var(--ln)}
-.wcx-stats dt{font-size:.7rem!important}
-.wcx-stats dd{margin:0!important;font-size:.88rem!important;text-align:right}
-.wcx-stats dd em{font-style:normal;font-weight:500;font-size:.72rem;color:var(--mu)}
+.wcx-stats{grid-template-columns:1fr 1fr!important;gap:.5rem!important;padding:0!important;background:none!important}
+.wcx-stats>div{display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important;padding:.6rem .7rem .55rem!important;border-radius:12px!important;background:var(--s2)!important;border:1px solid var(--ln);min-width:0}
+.wcx-stats dt{font-size:.66rem!important;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mu)}
+.wcx-stats dd{margin:.18rem 0 .4rem!important;font-size:1.02rem!important;font-weight:800;color:var(--tx);letter-spacing:-.02em;text-align:left!important;white-space:nowrap}
+.wcx-stats em{font-style:normal;font-size:.66rem;font-weight:600;color:var(--mu);margin-top:.35rem;white-space:nowrap}
+.wcx-mini{display:block;height:4px;border-radius:99px;background:color-mix(in srgb,var(--mu) 22%,transparent);overflow:hidden}
+.wcx-mini i{display:block;height:100%;border-radius:99px}
+.wcx-mini2{background:color-mix(in srgb,var(--ok) 55%,transparent)}
 .wcx .wcx-actions{grid-template-columns:1fr 42px 42px!important;gap:.5rem!important}
 .wcx .wcx-actions>.wcx-btn.is-main{grid-column:1/-1!important}
 .wcx .wcx-actions>.wcx-btn.is-pay{grid-column:1!important}
@@ -4824,6 +4833,36 @@ body[data-tab=loans] .ln-card{padding:1rem 1.1rem!important;margin:0!important}
 .wcx.is-selected{position:relative;border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent-soft),0 12px 28px #0003!important}
 .wcx.is-selected::after{content:'';position:absolute;left:50%;bottom:-9px;width:16px;height:16px;margin-left:-8px;background:var(--sf);border-right:1px solid var(--accent);border-bottom:1px solid var(--accent);transform:rotate(45deg);z-index:2}
 .wallet-detail{border:1px solid var(--accent-border,var(--accent))!important}
+/* Compras do cartão: novo modelo (lista e pré-visualização) */
+.wallet-detail,.cfg-preview-state{background:color-mix(in srgb,#000 16%,var(--bg))!important}
+:root[data-theme=light] .wallet-detail,:root[data-theme=light] .cfg-preview-state{background:#e4e9f2!important}
+.bcards{gap:.65rem!important}
+.bcard{align-items:flex-start;padding:.85rem .95rem!important;border-radius:16px!important;background:color-mix(in srgb,var(--tx) 7%,var(--bg))!important;border:1px solid color-mix(in srgb,var(--tx) 14%,transparent)!important;box-shadow:0 1px 2px #0003,0 6px 16px -8px #0006}
+:root[data-theme=light] .bcard{background:#fff!important;border:1px solid #c3ccdb!important;box-shadow:0 1px 2px #0f172a14,0 6px 16px -8px #0f172a2e}
+.bc-t{font-size:1rem;font-weight:800;line-height:1.25}
+.bc-t b{font-weight:800}
+.bcard .bc-s{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .45rem;font-size:.76rem;color:color-mix(in srgb,var(--tx) 78%,transparent)}
+.bc-d{font-weight:700;font-variant-numeric:tabular-nums}
+.bc-who,.bc-cd{display:inline-flex;align-items:center;gap:.25rem;padding:.08rem .5rem;border-radius:99px;font-weight:700;background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx)}
+.bc-cd{background:none;padding:0;font-weight:600}
+.bc-cat .cbadge,.bc-cat>span{font-size:.7rem!important}
+.bcard.cv-compact .bc-s{display:flex}.bcard.cv-compact .bc-s>:not(.bc-cat){display:none}
+.bcard .bc-p{margin-top:.25rem}
+.bcard .bc-sub{font-size:.74rem;font-weight:600;color:color-mix(in srgb,var(--tx) 72%,transparent)}
+.bcard .bc-val{align-items:flex-end;line-height:1.15;font-size:1.05rem}
+.bcard .bc-val small.bc-x{font-size:.68rem;font-weight:700;color:var(--mu);margin-bottom:.1rem}
+.bcard .bc-tot{font-size:.7rem;font-weight:600}
+.bcard.is-paid{background:color-mix(in srgb,var(--tx) 3%,var(--bg))!important;box-shadow:none}
+:root[data-theme=light] .bcard.is-paid{background:#f4f6fa!important}
+.bcard.is-paid .bc-t,.bcard.is-paid .bc-val,.bcard.is-paid .bc-tot,.bcard.is-paid .ico{opacity:.72}
+.bcard.is-pend{border-left:4px solid var(--wr)!important}
+:root[data-theme=light] .bcard.is-pend{border-left:4px solid #d9921f!important}
+.picons i{width:24px!important;height:24px!important;border-radius:8px!important;font-size:.74rem!important}
+.picons i.is-pending{font-weight:800;color:var(--mu)}
+.wcx-filters select[data-cvf=pst]{max-width:130px}
+@media(max-width:760px){.wallet-detail{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+ .wcx-filters{flex-wrap:wrap}.wcx-filters .k{flex:1 0 100%}.wcx-fsp{display:none}.wcx-filters select{flex:1 1 40%;max-width:none!important}}
+.tb{background:color-mix(in srgb,var(--bg) 95%,transparent)!important}
 </style>
 <script id="v20js">
 (function(){
