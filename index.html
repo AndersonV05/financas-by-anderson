@@ -3341,7 +3341,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
    <li>Use a <b>lupa</b> no topo para achar qualquer lançamento ou ir direto a uma configuração.</li>
    <li>Os valores aparecem em verde quando entram, vermelho quando saem e amarelo quando ainda estão pendentes.</li></ul>`]
  ];
- window.__BUILD='2026.12.20-f';
+ window.__BUILD='2026.12.21-b';
  VW.help=()=>`<div class="hlp"><div class="box hlp-intro">👋 Aqui você encontra como usar cada parte do aplicativo. Toque em um assunto para abrir.</div>${SEC.map((s,i)=>`<details${i===0?' open':''}><summary><span class="hi">${s[0]}</span><span class="ht">${s[1]}</span></summary><div class="hb">${s[2]}${s[3]?go(s[3],'Abrir '+(TABS.find(t=>t[0]===s[3])||[0,''])[1]):''}</div></details>`).join('')}<div class="hlp-ver">Versão do app: ${window.__BUILD}</div></div>`;
 
  /* entrada no menu "Mais" (celular) */
@@ -4258,10 +4258,11 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
  }
  window.__helpStop=stop;
  PGM.help=['#22d3ee','Guia do aplicativo, visita guiada e narração'];
+ const VID={home:'inicio',inc:'receitas',exp:'despesas',card:'cartoes'};
  VW.help=()=>`<div class="hlp2"><div class="hero"><h2>Guia do aplicativo</h2><p>Aprenda o que cada parte faz, passo a passo, vendo na tela ou ouvindo a explicação.</p>
   <div class="cta${TTS.ok?'':' one'}"><button type="button" class="hb2 pri" data-hlp="tour">${I.play}Visita guiada</button>${TTS.ok?`<button type="button" class="hb2" data-hlp="all">${I.spk}Ouvir tudo</button>`:''}</div>
   ${TTS.ok?`<div class="spd"><span>Velocidade da voz</span>${[['Lenta',.85],['Normal',1],['Rápida',1.2]].map(x=>`<button type="button" data-hlp="rate:${x[1]}" class="${Math.abs(rate-x[1])<.01?'on':''}">${x[0]}</button>`).join('')}</div>`:''}</div>
-  ${SEC.map((s,i)=>`<details data-i="${i}"><summary><span class="ic">${I[s.i]}</span><span class="ht">${s.t}</span></summary><div class="hb">${s.h}<div class="act">${TTS.ok?`<button type="button" class="sm" data-hlp="one:${i}">${I.spk}Ouvir</button>`:''}<button type="button" class="sm" data-hlp="go:${s.tab}">Abrir esta aba</button></div></div></details>`).join('')}
+  ${SEC.map((s,i)=>`<details data-i="${i}"><summary><span class="ic">${I[s.i]}</span><span class="ht">${s.t}</span></summary><div class="hb">${VID[s.i]?`<video controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:14px;background:#000" src="videos/${VID[s.i]}.mp4"></video>`:s.h}<div class="act">${TTS.ok&&!VID[s.i]?`<button type="button" class="sm" data-hlp="one:${i}">${I.spk}Ouvir</button>`:''}<button type="button" class="sm" data-hlp="go:${s.tab}">Abrir esta aba</button></div></div></details>`).join('')}
   <div class="ver">Versão do app: ${window.__BUILD||''}</div></div>`;
  document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-hlp]');if(!b)return;const a=b.dataset.hlp;
