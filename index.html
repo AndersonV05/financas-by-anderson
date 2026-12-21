@@ -1520,8 +1520,8 @@ const bankBg=c=>{const b=BANKS[c&&c.bank];return b?`radial-gradient(circle at 88
 const bankAc=c=>{const b=BANKS[c&&c.bank];return b&&b[2]?b[2]:'#a78bfa'};
 function buyCardHTML(p){const at=p.id?`data-a="bd" data-v="${p.id}" role="button" tabindex="0" aria-label="Ver detalhes da compra ${String(p.desc||'').replace(/<[^>]+>/g,'')}"`:'style="cursor:default"';
  const meta=[p.date?`<span class="bc-d">${p.date}</span>`:'',p.who?`<span class="bc-who">${p.who}</span>`:'',p.card?`<span class="bc-cd">${p.card}</span>`:''].filter(Boolean).join('');
- const val=`${p.inst?`<div class="bc-val">${p.n>1?`<small class="bc-x">${p.n}x de</small>`:''}${p.inst}</div>`:''}${p.total?`<div class="bc-tot">total ${p.total}</div>`:''}`;
- return`<div class="bcard${hlc(p.id)}${p.pd?' is-paid':' is-pend'} cv-${p.detailMode||'compact'}" ${at}><div class="bc-top"><div class="bc-l">${p.ico}<div class="bc-m"><div class="bc-t">${p.desc}</div>${p.cat?`<div class="bc-c">${p.cat}</div>`:''}${meta?`<div class="bc-s">${meta}</div>`:''}</div></div><div class="bc-r">${val}<div class="bc-act">${p.status}${p.pay}</div></div></div>${(p.parcMain||p.parcSub)?`<div class="bc-bot">${p.parcMain?`<div class="bc-p">${p.parcMain}</div>`:''}${p.parcSub?`<div class="bc-sub">${p.parcSub}</div>`:''}</div>`:''}</div>`}
+ const val=`${p.inst?`<div class="bc-val">${p.inst}</div>`:''}${p.total?`<div class="bc-tot">total ${p.total}</div>`:''}`;
+ return`<div class="bcard${hlc(p.id)}${p.pd?' is-paid':' is-pend'} cv-${p.detailMode||'compact'}" ${at}><div class="bc-top"><div class="bc-l">${p.ico}<div class="bc-m"><div class="bc-t">${p.desc}${p.catTxt||''}</div>${meta?`<div class="bc-s">${meta}</div>`:''}</div></div><div class="bc-r">${val}<div class="bc-act">${p.status}${p.pay}</div></div></div>${(p.parcMain||p.parcSub)?`<div class="bc-bot">${p.parcMain?`<div class="bc-p">${p.parcMain}</div>`:''}${p.parcSub?`<div class="bc-sub">${p.parcSub}</div>`:''}</div>`:''}</div>`}
 function buyTableHTML(rows,cfg){const sh=cfg.show,P=cfg.parc,
   showStatus=sh.status||cfg.payMode==='status',
   showPay=cfg.payMode==='button'&&sh.pay&&cfg.payBtn!=='hidden',
@@ -1877,7 +1877,7 @@ function cvParts(d,cfg){const sh=cfg.show,stm2=AC(V.acc).st,sObj=d.pd?stm2.paid:
  }
  let cat='';
  if(sh.cat&&cfg.cat!=='hidden')cat=cfg.cat==='color'?`<span class="cbadge" style="background:${d.catC}22;color:${d.catC};border-color:${d.catC}55">${d.catE} ${esc(d.catName)}</span>`:cfg.cat==='icon'?`<span title="${esc(d.catName)}">${d.catE}</span>`:cfg.cat==='outline'?`<span class="cbadge" style="color:${d.catC};border-color:${d.catC}">${d.catE} ${esc(d.catName)}</span>`:`<span>${esc(d.catName)}</span>`;
- return{n:d.n,pd:!!d.pd,id:d.id||'',detailMode:cfg.detailMode||'compact',ico:sh.ico?`<span class="ico">${d.emoji}</span>`:'',desc:sh.desc?`<b>${esc(d.desc)}</b>`:'',date:sh.date?d.dateStr:'',who:sh.who&&d.whoName?esc(d.whoName):'',card:sh.card?esc(d.cardName):'',inst:sh.inst&&cfg.amountMode!=='total'?R(d.inst):'',total:sh.total&&cfg.amountMode!=='installment'?R(d.total):'',cat,parcMain,parcSub,status,pay}}
+ return{catTxt:(sh.cat&&cfg.cat!=='hidden')?`<span class="bc-cat" style="--cc:${d.catC}">${esc(d.catName)}</span>`:'',n:d.n,pd:!!d.pd,id:d.id||'',detailMode:cfg.detailMode||'compact',ico:sh.ico?`<span class="ico">${d.emoji}</span>`:'',desc:sh.desc?`<b>${esc(d.desc)}</b>`:'',date:sh.date?d.dateStr:'',who:sh.who&&d.whoName?esc(d.whoName):'',card:sh.card?esc(d.cardName):'',inst:sh.inst&&cfg.amountMode!=='total'?R(d.inst):'',total:sh.total&&cfg.amountMode!=='installment'?R(d.total):'',cat,parcMain,parcSub,status,pay}}
 const pm=v=>{v=String(v||'').replace(/[^\d,.-]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return Math.round((parseFloat(v)||0)*100)},fm=c=>c?(c/100).toFixed(2).replace('.',','):'';
 function mod(o){return new Promise(res=>{const d=document.getElementById('mdlg');d.innerHTML=`<div class="mh"><span class="mi2">${o.i||'💬'}</span><b>${esc(o.t)}</b></div>${o.m?`<p class="mm">${esc(o.m)}</p>`:''}${o.inp?`<input id="mv" class="mvi" inputmode="decimal" value="${esc(o.def??'')}">`:''}<div class="acts">${o.c!==0?'<button type="button" class="btn g" data-r="0">Cancelar</button>':''}<button type="button" class="btn ${o.d?'dg':''}" data-r="1">${o.c===0?'OK':o.d?'Confirmar':'OK'}</button></div>`;let dn=0;const fin=v=>{if(dn)return;dn=1;d.close();res(v)},val=()=>d.querySelector('#mv').value;
  d.onclick=e=>{const b=e.target.closest('[data-r]');if(b)fin(b.dataset.r==='1'?(o.inp?val():true):(o.inp?null:false))};d.onkeydown=e=>{if(e.key==='Enter'&&o.inp){e.preventDefault();fin(val())}};d.oncancel=e=>{e.preventDefault();fin(o.inp?null:false)};d.showModal();const i=d.querySelector('#mv');if(i){i.focus();i.select()}})}
@@ -4848,7 +4848,8 @@ body[data-tab=loans] .ln-card{padding:1rem 1.1rem!important;margin:0!important}
 .bc-cat .cbadge,.bc-cat>span{font-size:.7rem!important}
 .bcard .bc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.7rem}
 .bcard .bc-m{gap:.3rem}
-.bcard .bc-c{display:flex}.bcard .bc-c .cbadge,.bcard .bc-c>span{font-size:.72rem!important}
+.bcard .bc-t{gap:.2rem .5rem}
+.bcard .bc-cat{display:inline-block;font-size:.64rem;font-weight:600;line-height:1;letter-spacing:.01em;padding:.2rem .5rem;border-radius:99px;color:color-mix(in srgb,var(--cc,var(--mu)) 70%,var(--tx));border:1px solid color-mix(in srgb,var(--cc,var(--mu)) 45%,transparent);background:none}
 .bcard .bc-bot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .7rem;padding-top:.6rem;border-top:1px dashed color-mix(in srgb,var(--tx) 18%,transparent)}
 .bcard .bc-bot .bc-p{margin:0}
 .bcard .bc-bot .picons{gap:3px}
@@ -4857,7 +4858,7 @@ body[data-tab=loans] .ln-card{padding:1rem 1.1rem!important;margin:0!important}
 .bcard .bc-sub{font-size:.74rem;font-weight:600;color:color-mix(in srgb,var(--tx) 72%,transparent)}
 .bcard .bc-val{align-items:flex-end;line-height:1.15;font-size:1.05rem}
 .bcard .bc-val small.bc-x{font-size:.68rem;font-weight:700;color:var(--mu);margin-bottom:.1rem}
-.bcard .bc-tot{font-size:.7rem;font-weight:600}
+.bcard .bc-tot{font-size:.66rem;font-weight:600}
 .bcard.is-paid{background:color-mix(in srgb,var(--tx) 3%,var(--bg))!important;box-shadow:none}
 :root[data-theme=light] .bcard.is-paid{background:#f4f6fa!important}
 .bcard.is-paid .bc-t,.bcard.is-paid .bc-val,.bcard.is-paid .bc-tot,.bcard.is-paid .ico{opacity:.72}
