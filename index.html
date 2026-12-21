@@ -1603,6 +1603,7 @@ function vCards(){
    const last4=String(c.last4||'').replace(/\D/g,'').slice(-4)||'••••';
    const available=limit-u;
    const ob=openBill(c),tone=pct>=85?'var(--bad)':pct>=60?'var(--wr)':'var(--ok)';
+   const pillTxt=(()=>{if(ob>0){const t=td();if(V.ym!==t.slice(0,7)||!(+c.due>0))return 'Fatura em aberto';const d=+t.slice(8),dim=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate(),n=+c.due>=d?+c.due-d:dim-d+(+c.due);return n===0?'Vence hoje':n===1?'Vence amanhã':'Vence em '+n+' dias'}return bill(c)>0?'Fatura paga':'Sem fatura'})();
    return `<article class="wcx ${active?'is-selected':''}">
      <div class="wcx-visual" data-cid="${esc(normId(c.id))}" title="Toque para girar"><div class="bkback" style="background:${bankBg(c)}"><div class="mag"></div><div class="sig"><i></i><b>•••</b></div><small>${esc(c.bank||c.name||'CARTÃO')} · FINAL ${last4}</small></div><div class="bk" style="background:${bankBg(c)};--g:${(BANKS[c.bank]||BANKS.Outro)[2]}">
        <div class="bk1">${logo}<span class="cty">CRÉDITO</span></div>
@@ -1611,19 +1612,18 @@ function vCards(){
        <div class="bk1"><div class="bkn"><small>TITULAR</small>${esc(String(AC(account).pf.dn||AC(account).pf.n||'').toUpperCase())}</div><div class="bkn"><small>VENCE DIA</small>${esc(c.due??'—')}</div>${FLG(c.flag||'Mastercard')}</div>
      </div></div>
      <div class="wcx-body">
-       <div class="wcx-head"><b>${esc(c.name||'Cartão')}</b><span class="wcx-pill ${ob>0?'is-open':'is-paid'}">${ob>0?'Fatura em aberto':'Em dia'}</span></div>
+       <div class="wcx-head"><b>${esc(c.name||'Cartão')}</b><span class="wcx-pill ${ob>0?'is-open':'is-paid'}">${pillTxt}</span></div>
        <div class="wcx-avail"><div><small>Fatura do mês</small><strong>${money(bill(c))}</strong></div><span class="wcx-use" style="color:${tone}"><svg class="ring" viewBox="0 0 44 44" role="img" aria-label="${pct.toFixed(0)}% do limite usado"><circle class="rb" cx="22" cy="22" r="18"/><circle class="rf" cx="22" cy="22" r="18" pathLength="100" stroke="${tone}" stroke-dasharray="${pct.toFixed(1)} 100" transform="rotate(-90 22 22)"/><text x="22" y="22">${pct.toFixed(0)}%</text></svg>usado</span></div>
-       <div class="wcx-barwrap" tabindex="0" data-lim="Limite total ${money(limit)}"><div class="wcx-bar"><i style="width:${pct}%;background:${tone}"></i></div></div>
        <dl class="wcx-stats">
-         <div><dt>Utilizado</dt><dd>${money(u)}</dd></div>
-         <div><dt>Limite disponível</dt><dd>${money(available)}</dd></div>
+         <div class="wcx-st1"><dt>Utilizado</dt><dd>${money(u)} <em>de ${money(limit)}</em></dd></div>
+         <div class="wcx-st2"><dt>Disponível</dt><dd style="color:${available<0?'var(--bad)':'var(--ok)'}">${money(available)}</dd></div>
        </dl>
        <div class="wcx-dates"><span>Fecha dia <b>${esc(c.close??'—')}</b></span><span>Vence dia <b>${esc(c.due??'—')}</b></span></div>
        <div class="wcx-actions">
          <button type="button" class="wcx-btn is-main" data-open-card="${esc(normId(c.id))}">${active?'Cartão selecionado':'Ver compras ('+list.length+')'}</button>
-         <button type="button" class="wcx-btn" data-a="ce" data-v="${esc(normId(c.id))}">Editar</button>
-         <button type="button" class="wcx-btn" data-a="cardpdf" data-v="${esc(normId(c.id))}" title="Compartilhar as compras deste cartão no mês (PDF)">PDF</button>
          <button type="button" class="wcx-btn is-pay" data-a="pf" data-v="${esc(normId(c.id))}" ${ob>0?'':'disabled'}>Pagar fatura</button>
+         <button type="button" class="wcx-btn wcx-ico" data-a="ce" data-v="${esc(normId(c.id))}" title="Editar cartão" aria-label="Editar cartão"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+         <button type="button" class="wcx-btn wcx-ico" data-a="cardpdf" data-v="${esc(normId(c.id))}" title="Compartilhar as compras deste cartão no mês (PDF)" aria-label="PDF das compras do mês"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></button>
        </div>
      </div>
    </article>`;
@@ -1675,7 +1675,7 @@ function vCards(){
  return `<section class="wcx-top"><div class="wcx-kpis">${kpi('Faturas do período',totalBills,'somatório dos cartões')}${kpi('Total utilizado',totalUsed,'parcelas não pagas')}${kpi('Limite disponível',totalLimit-totalUsed,'em todos os cartões')}${kpi('Limite total',totalLimit,'limites cadastrados')}</div></section>
  ${cards.length?`<div class="wcx-pdfrow"><button type="button" class="btn g s" data-a="cardpdf">${svg(IC.dl)} Compartilhar compras do mês (PDF)</button></div>`:''}
  <div class="wcx-title"><h3>Seus cartões</h3><span>${cards.length} ${cards.length===1?'cartão cadastrado':'cartões cadastrados'} nesta conta</span></div>
- ${cards.length?(()=>{const si=selected?cards.indexOf(selected):-1;if(si<0)return `<div class="wcx-grid">${cards.map(cardMarkup).join('')}</div>`;const after=cards.slice(si+1);return `<div class="wcx-grid">${cards.slice(0,si+1).map(cardMarkup).join('')}</div>${detail}${after.length?`<div class="wcx-grid wcx-grid-after">${after.map(cardMarkup).join('')}</div>`:''}`})():`<div class="wallet-empty wallet-empty-main"><span>💳</span><b>Nenhum cartão cadastrado</b><p>Adicione Banco do Brasil, Caixa ou outro cartão para acompanhar seus limites e faturas.</p><button class="btn" data-a="ac">${svg(IC.plus)}Adicionar cartão</button></div>`}
+ ${cards.length?(()=>{const si=selected?cards.indexOf(selected):-1;if(si<0)return `<div class="wcx-grid">${cards.map(cardMarkup).join('')}</div>`;if(!(window.matchMedia&&matchMedia('(max-width:760px)').matches))return `<div class="wcx-grid">${cards.map(cardMarkup).join('')}</div>${detail}`;const after=cards.slice(si+1);return `<div class="wcx-grid">${cards.slice(0,si+1).map(cardMarkup).join('')}</div>${detail}${after.length?`<div class="wcx-grid wcx-grid-after">${after.map(cardMarkup).join('')}</div>`:''}`})():`<div class="wallet-empty wallet-empty-main"><span>💳</span><b>Nenhum cartão cadastrado</b><p>Adicione Banco do Brasil, Caixa ou outro cartão para acompanhar seus limites e faturas.</p><button class="btn" data-a="ac">${svg(IC.plus)}Adicionar cartão</button></div>`}
  ${cards.length?`<div class="wcx-addfoot"><button type="button" class="btn" data-a="ac">${svg(IC.plus)}Adicionar cartão</button></div>`:''}`;
 }
 
@@ -2138,6 +2138,7 @@ function placeInd(){const b=nv.querySelector('button.on');let i=nv.querySelector
  setInd(i,to);lastPos=to}
 nv.addEventListener('click',e=>{if(e.target.closest('[data-col]'))setTimeout(placeInd,380)});
 addEventListener('resize',()=>placeInd());
+(function(){if(!window.matchMedia)return;const q=matchMedia('(max-width:760px)'),f=()=>{try{if(V.tab==='cards'&&V.card)draw()}catch(e){}};q.addEventListener?q.addEventListener('change',f):q.addListener(f)})();
 
 /* --- Decoração pós-desenho: barras, linha, anéis --- */
 function decorate(){
@@ -4259,10 +4260,8 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
  window.__helpStop=stop;
  PGM.help=['#22d3ee','Guia do aplicativo, visita guiada e narração'];
  const VID={home:'inicio',inc:'receitas',exp:'despesas',card:'cartoes'};
- VW.help=()=>`<div class="hlp2"><div class="hero"><h2>Guia do aplicativo</h2><p>Aprenda o que cada parte faz, passo a passo, vendo na tela ou ouvindo a explicação.</p>
-  <div class="cta${TTS.ok?'':' one'}"><button type="button" class="hb2 pri" data-hlp="tour">${I.play}Visita guiada</button>${TTS.ok?`<button type="button" class="hb2" data-hlp="all">${I.spk}Ouvir tudo</button>`:''}</div>
-  ${TTS.ok?`<div class="spd"><span>Velocidade da voz</span>${[['Lenta',.85],['Normal',1],['Rápida',1.2]].map(x=>`<button type="button" data-hlp="rate:${x[1]}" class="${Math.abs(rate-x[1])<.01?'on':''}">${x[0]}</button>`).join('')}</div>`:''}</div>
-  ${SEC.map((s,i)=>`<details data-i="${i}"><summary><span class="ic">${I[s.i]}</span><span class="ht">${s.t}</span></summary><div class="hb">${VID[s.i]?`<video controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:14px;background:#000" src="videos/${VID[s.i]}.mp4"></video>`:s.h}<div class="act">${TTS.ok&&!VID[s.i]?`<button type="button" class="sm" data-hlp="one:${i}">${I.spk}Ouvir</button>`:''}<button type="button" class="sm" data-hlp="go:${s.tab}">Abrir esta aba</button></div></div></details>`).join('')}
+ VW.help=()=>`<div class="hlp2">
+  ${SEC.map((s,i)=>`<details data-i="${i}"><summary><span class="ic">${I[s.i]}</span><span class="ht">${s.t}</span></summary><div class="hb">${VID[s.i]?`<video controls playsinline preload="metadata" style="width:100%;max-height:70vh;border-radius:14px;background:#000" src="videos/${VID[s.i]}.mp4"></video>`:s.h}<div class="act"><button type="button" class="sm" data-hlp="go:${s.tab}">Abrir esta aba</button></div></div></details>`).join('')}
   <div class="ver">Versão do app: ${window.__BUILD||''}</div></div>`;
  document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-hlp]');if(!b)return;const a=b.dataset.hlp;
@@ -4809,6 +4808,22 @@ body[data-tab=loans] .ln-card{padding:1rem 1.1rem!important;margin:0!important}
 .cx-top h2{margin:.25rem 0 .8rem;color:inherit;font-size:1.4rem}.cx-top em{font-style:normal;color:inherit}
 .cx-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;border-top:1px solid #ffffff2b;padding-top:.7rem}.cx-row b{display:block;font-size:1.05rem;color:var(--psecTx,#fff)}
 @media(max-width:620px){body[data-tab=loans] .ln-par [class*=grid]{grid-template-columns:repeat(3,minmax(0,1fr))!important}.lx-top b{font-size:1.35rem}.cx-row b{font-size:.9rem}}
+/* Cartões: refinamentos de layout */
+.wcx-grid{grid-template-columns:repeat(auto-fill,minmax(300px,380px))!important}
+.wcx-stats{grid-template-columns:1fr!important;gap:0!important;padding:.15rem .7rem!important;border-radius:12px;background:var(--s2)}
+.wcx-stats>div{background:none!important;display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:.5rem 0!important;border-radius:0!important}
+.wcx-stats .wcx-st2{border-top:1px solid var(--ln)}
+.wcx-stats dt{font-size:.7rem!important}
+.wcx-stats dd{margin:0!important;font-size:.88rem!important;text-align:right}
+.wcx-stats dd em{font-style:normal;font-weight:500;font-size:.72rem;color:var(--mu)}
+.wcx .wcx-actions{grid-template-columns:1fr 42px 42px!important;gap:.5rem!important}
+.wcx .wcx-actions>.wcx-btn.is-main{grid-column:1/-1!important}
+.wcx .wcx-actions>.wcx-btn.is-pay{grid-column:1!important}
+.wcx-btn.wcx-ico{display:grid;place-items:center;padding:0;width:42px;height:100%;min-height:38px}
+.wcx-btn.wcx-ico svg{width:18px;height:18px;margin:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wcx.is-selected{position:relative;border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent-soft),0 12px 28px #0003!important}
+.wcx.is-selected::after{content:'';position:absolute;left:50%;bottom:-9px;width:16px;height:16px;margin-left:-8px;background:var(--sf);border-right:1px solid var(--accent);border-bottom:1px solid var(--accent);transform:rotate(45deg);z-index:2}
+.wallet-detail{border:1px solid var(--accent-border,var(--accent))!important}
 </style>
 <script id="v20js">
 (function(){
