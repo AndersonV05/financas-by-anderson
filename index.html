@@ -3256,7 +3256,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
 #hlpAsk p{margin:0;opacity:.8;line-height:1.45;font-size:.95rem}
 #hlpAsk button{border:0;border-radius:14px;padding:.8rem 1rem;font-weight:700;font-size:1rem;cursor:pointer}
 #hlpAsk .y{background:var(--accent);color:#111}
-#hlpAsk .n{background:transparent;color:inherit;opacity:.75}
+#hlpAsk .s{background:var(--s2);color:inherit}#hlpAsk .n{background:transparent;color:inherit;opacity:.75}
 </style>
 <script>
 (function(){
@@ -3341,7 +3341,7 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
    <li>Use a <b>lupa</b> no topo para achar qualquer lançamento ou ir direto a uma configuração.</li>
    <li>Os valores aparecem em verde quando entram, vermelho quando saem e amarelo quando ainda estão pendentes.</li></ul>`]
  ];
- window.__BUILD='2026.12.20-e';
+ window.__BUILD='2026.12.20-f';
  VW.help=()=>`<div class="hlp"><div class="box hlp-intro">👋 Aqui você encontra como usar cada parte do aplicativo. Toque em um assunto para abrir.</div>${SEC.map((s,i)=>`<details${i===0?' open':''}><summary><span class="hi">${s[0]}</span><span class="ht">${s[1]}</span></summary><div class="hb">${s[2]}${s[3]?go(s[3],'Abrir '+(TABS.find(t=>t[0]===s[3])||[0,''])[1]):''}</div></details>`).join('')}<div class="hlp-ver">Versão do app: ${window.__BUILD}</div></div>`;
 
  /* entrada no menu "Mais" (celular) */
@@ -3358,10 +3358,10 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
  let seen=false;try{seen=localStorage.getItem('fin-help-seen')==='1'}catch(e){}
  function ask(){
   if(seen||document.getElementById('hlpAsk'))return;
-  const d=document.createElement('div');d.id='hlpAsk';d.innerHTML='<div class="c" role="dialog" aria-modal="true" aria-labelledby="hlpT"><div class="e">👋</div><h3 id="hlpT">Bem-vindo! Tem alguma dúvida?</h3><p>Quer ver um guia rápido de como mexer no aplicativo? Você também encontra a Ajuda depois, em Mais.</p><button type="button" class="y">Ver a ajuda</button><button type="button" class="n">Agora não</button></div>';
+  const d=document.createElement('div');d.id='hlpAsk';d.innerHTML='<div class="c" role="dialog" aria-modal="true" aria-labelledby="hlpT"><div class="e">👋</div><h3 id="hlpT">Bem-vindo! Tem alguma dúvida?</h3><p>Quer ver um guia rápido de como mexer no aplicativo? Você também encontra a Ajuda depois, em Mais.</p><button type="button" class="y">Fazer a visita guiada</button><button type="button" class="s">Ver a Ajuda</button><button type="button" class="n">Agora não</button></div>';
   document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));
   const close=()=>{seen=true;try{localStorage.setItem('fin-help-seen','1')}catch(e){}d.classList.remove('on');setTimeout(()=>d.remove(),300)};
-  d.querySelector('.y').onclick=()=>{close();goTab('help')};d.querySelector('.n').onclick=close;
+  d.querySelector('.y').onclick=()=>{close();setTimeout(()=>window.__tourStart&&window.__tourStart(),350)};d.querySelector('.s').onclick=()=>{close();goTab('help')};d.querySelector('.n').onclick=close;
   d.addEventListener('click',e=>{if(e.target===d)close()});
  }
  function ready(){const g=document.getElementById('gate'),l=document.getElementById('landing');const vis=e=>e&&e.isConnected&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden';return !vis(g)&&!vis(l)&&!!document.querySelector('#main .hx-proj,#main .hx-now')}
@@ -4049,6 +4049,384 @@ html body #bnav.bnav>button span{font-size:12.5px!important}
   }
   if(!f.elements.desc.value&&!f.elements.amount.value)setTimeout(()=>{try{f.elements.amount.focus()}catch(e){}},60);
  }
+})();
+</script>
+<style id="help-css">
+.hlp2{display:grid;gap:.75rem}
+.hlp2 .hero{padding:1.15rem 1.15rem 1rem;border-radius:18px;border:1px solid var(--ln);background:var(--s2);display:grid;gap:.75rem}
+.hlp2 .hero h2{margin:0;font-size:1.25rem;letter-spacing:-.015em}
+.hlp2 .hero p{margin:0;opacity:.72;line-height:1.5;font-size:.93rem}
+.hlp2 .cta{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.hlp2 .cta.one{grid-template-columns:1fr}
+.hlp2 .hb2{display:flex;align-items:center;justify-content:center;gap:.5rem;height:46px;border-radius:12px;border:1px solid var(--ln);background:transparent;color:inherit;font-weight:700;font-size:.93rem;cursor:pointer;padding:0 .8rem}
+.hlp2 .hb2.pri{background:var(--accent);border-color:var(--accent);color:#111;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 26%,transparent)}
+.hlp2 .hb2 svg,.hlp2 .sm svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hlp2 .spd{display:flex;align-items:center;gap:.4rem;font-size:.8rem}
+.hlp2 .spd{flex-wrap:wrap}.hlp2 .spd>span{opacity:.6;font-weight:600;flex:1 0 100%}.hlp2 .spd button{flex:1;white-space:nowrap}
+.hlp2 .spd button{border:1px solid var(--ln);background:transparent;color:inherit;border-radius:999px;padding:.3rem .7rem;font-size:.8rem;font-weight:600;cursor:pointer;opacity:.7}
+.hlp2 .spd button.on{background:var(--s2);opacity:1;border-color:var(--accent)}
+.hlp2 details{border:1px solid var(--ln);border-radius:16px;background:var(--s2);overflow:hidden;transition:border-color .25s}
+.hlp2 details.speaking{border-color:var(--accent)}
+.hlp2 summary{list-style:none;display:flex;align-items:center;gap:.75rem;padding:.9rem 1rem;cursor:pointer;font-weight:700;-webkit-tap-highlight-color:transparent}
+.hlp2 summary::-webkit-details-marker{display:none}
+.hlp2 summary .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);flex:0 0 34px}
+.hlp2 summary .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hlp2 summary .ht{flex:1}
+.hlp2 summary::after{content:'›';font-size:1.4rem;opacity:.5;transition:rotate .25s}
+.hlp2 details[open] summary::after{rotate:90deg}
+.hlp2 .hb{padding:0 1rem 1rem;line-height:1.58;font-size:.93rem}
+.hlp2 .hb h4{margin:.9rem 0 .25rem;font-size:.82rem;letter-spacing:.01em;opacity:.65;font-weight:700}
+.hlp2 .hb p{margin:.2rem 0 .55rem;opacity:.92}
+.hlp2 .hb ul,.hlp2 .hb ol{margin:.2rem 0 .65rem;padding-left:1.15rem;display:grid;gap:.3rem}
+.hlp2 .hb b{font-weight:700}
+.hlp2 .hb .tip{border-left:3px solid var(--accent);padding:.5rem .75rem;border-radius:8px;background:color-mix(in srgb,var(--accent) 10%,transparent);margin:.5rem 0 .7rem}
+.hlp2 .act{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+.hlp2 .sm{display:inline-flex;align-items:center;gap:.4rem;height:38px;padding:0 .85rem;border-radius:10px;border:1px solid var(--ln);background:transparent;color:inherit;font-weight:600;font-size:.85rem;cursor:pointer}
+.hlp2 .sm.on{background:var(--accent);border-color:var(--accent);color:#111}
+.hlp2 .ver{text-align:center;font-size:.78rem;opacity:.45;padding:.4rem 0 .2rem;font-variant-numeric:tabular-nums}
+#ttsBar{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));translate:-50% 20px;opacity:0;pointer-events:none;z-index:130;width:min(94vw,420px);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.65rem .75rem .65rem .9rem;border-radius:16px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);box-shadow:0 14px 40px #0007;transition:opacity .3s,translate .35s cubic-bezier(.3,.7,.2,1)}
+#ttsBar.on{opacity:1;translate:-50% 0;pointer-events:auto}
+#ttsBar .i{display:flex;align-items:center;gap:.7rem;min-width:0}
+#ttsBar .eq{display:flex;gap:3px;align-items:center;height:20px}
+#ttsBar .eq i{width:3px;height:100%;border-radius:2px;background:var(--accent);transform:scaleY(.3);animation:ttsq .9s ease-in-out infinite}
+#ttsBar .eq i:nth-child(2){animation-delay:-.3s}#ttsBar .eq i:nth-child(3){animation-delay:-.6s}#ttsBar .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes ttsq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#ttsBar .eq i{animation:ttsr 1.1s ease-in-out infinite!important;transform:scaleY(.7)}}
+@keyframes ttsr{0%,100%{opacity:.4}50%{opacity:1}}
+#ttsBar .t{display:grid;min-width:0;line-height:1.25}
+#ttsBar .t b{font-size:.74rem;opacity:.6;font-weight:600}
+#ttsBar .t span{font-size:.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ttsBar .a{display:flex;gap:.35rem}
+#ttsBar .a button{width:38px;height:38px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
+#ttsBar .a svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script id="help-js">
+(function(){
+ const NS='http://www.w3.org/2000/svg';
+ const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+ const I={
+  home:ic('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),
+  mic:ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>'),
+  inc:ic('<path d="M12 4v13M6 12l6 6 6-6"/><path d="M5 21h14"/>'),
+  exp:ic('<path d="M12 20V7M6 12l6-6 6 6"/><path d="M5 3h14"/>'),
+  card:ic('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>'),
+  loan:ic('<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'),
+  goal:ic('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>'),
+  users:ic('<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.3.1 4 1.5 4.5 4.3"/>'),
+  bell:ic('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>'),
+  cal:ic('<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  chart:ic('<path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/>'),
+  gear:ic('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>'),
+  eye:ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  play:ic('<path d="M7 5l12 7-12 7z"/>'),
+  spk:ic('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  stop:ic('<rect x="6" y="6" width="12" height="12" rx="2"/>'),
+  prev:ic('<path d="M15 5l-7 7 7 7"/>'),next:ic('<path d="M9 5l7 7-7 7"/>')
+ };
+ window.__HELP_ICONS=I;
+ /* ---------- conteúdo ---------- */
+ const SEC=[
+ {i:'home',t:'Início: o painel do mês',tab:'home',h:`
+  <p>É a primeira tela e resume o seu mês em poucos segundos.</p>
+  <h4>Pode gastar por dia</h4>
+  <p>O app pega o seu saldo, soma o que você ainda vai receber, tira o que ainda vai pagar e divide pelos dias que faltam para o mês acabar. O resultado é quanto você pode gastar por dia sem fechar o mês no vermelho. Se as contas já passam do que você tem, o painel muda para <b>Faltam para fechar o mês</b> e mostra quanto falta.</p>
+  <h4>Olhinho</h4>
+  <p>No canto direito do painel. Toque para esconder todos os valores da tela, bom para usar o app perto de outras pessoas. Toque de novo para mostrar. Em <b>Preferências</b> você pode ligar <b>Abrir com os valores escondidos</b>.</p>
+  <h4>Saldo atual</h4>
+  <ul><li><b>Entrou</b>: o que já caiu na conta neste mês.</li><li><b>Saiu</b>: o que você já pagou.</li><li><b>A receber</b>: receitas que ainda não chegaram.</li><li><b>A pagar</b>: despesas que ainda faltam pagar.</li></ul>
+  <p>A barra mostra a porcentagem das despesas do mês que já foram pagas.</p>
+  <h4>Atalhos</h4>
+  <p>Seis botões levam direto para Receitas, Despesas, Compartilhado, Empréstimo, Metas e Avisos. Logo abaixo, o cartão <b>Tudo em dia</b> (ou o número de avisos pendentes) abre a aba Avisos.</p>
+  <h4>Movimentações recentes</h4>
+  <p>Os últimos lançamentos. Toque no círculo ao lado para marcar como pago ou recebido, ou na linha para editar.</p>
+  <h4>Barra do topo</h4>
+  <p>O mês no centro troca o período que você está vendo. A lupa procura qualquer lançamento. A sua foto abre o menu da conta.</p>`},
+ {i:'mic',t:'Lançamento rápido, por voz ou escrita',tab:'home',h:`
+  <p>O botão redondo no canto da tela (que alterna entre um “F” e um microfone) é o jeito mais rápido de lançar. Você pode arrastá-lo para outro canto.</p>
+  <h4>Falando</h4>
+  <ol><li>Toque em <b>Falar</b> e depois no microfone.</li><li>Espere aparecer <b>Pode falar</b> e diga o que gastou, por exemplo: “gastei 48 no hambúrguer e 22 no refrigerante”.</li><li>Quando parar de falar, o app mostra uma lista para você conferir. Dá para corrigir a descrição, o valor, a categoria e a forma de pagamento, e remover um item.</li><li>Toque em <b>Salvar tudo</b>. Se errar, aparece <b>Desfazer</b>.</li></ol>
+  <h4>O que o app entende</h4>
+  <ul><li><b>Cartão:</b> diga “no cartão” ou o nome do cartão, e “em 3 vezes” para parcelar.</li><li><b>Receita:</b> diga “recebi 500 do João” ou “entrou o salário de 3000”. Em cada item você troca entre <b>Despesa</b> e <b>Receita</b>.</li><li><b>Categoria:</b> diga “na categoria lazer”, ou o app adivinha pela descrição e pelo que você já lançou antes.</li><li><b>Data:</b> “ontem” lança com a data de ontem.</li></ul>
+  <p>Se o Chrome entender uma palavra errada, edite o texto em <b>Você disse</b> e toque em reinterpretar. Quando você corrige e salva, o app aprende para a próxima vez.</p>
+  <h4>Escrevendo</h4>
+  <p>Na aba <b>Escrever</b> você digita o valor, uma descrição opcional e escolhe a categoria. <b>Mais detalhes</b> abre o formulário completo.</p>
+  <div class="tip">Se você tentar lançar algo igual a um lançamento que já existe, o app avisa antes de salvar.</div>`},
+ {i:'inc',t:'Receitas',tab:'inc',h:`
+  <p>Tudo o que entra: salário, vendas, extras.</p>
+  <h4>Como lançar uma receita</h4>
+  <ol><li>Toque em <b>+ Nova receita</b>.</li><li>Informe o valor e a descrição, a data e a categoria.</li><li>Escolha <b>Quem recebeu</b>, se você tiver mais de uma pessoa cadastrada.</li><li>Em <b>Status</b>, deixe <b>Pendente</b> se o dinheiro ainda não caiu, ou <b>Recebido</b> se já caiu.</li><li>Em <b>Periodicidade</b>, escolha <b>Única</b>, <b>Mensal</b> (sem data final) ou <b>Repetir por N meses</b>.</li><li>Salve.</li></ol>
+  <h4>Confirmar que recebeu</h4>
+  <p>Toque no <b>círculo</b> à esquerda do lançamento. Ele fica com ✓ e o valor passa de <b>A receber</b> para <b>Entrou</b>. Tocou sem querer? Toque no ✓ para desfazer.</p>
+  <h4>Acompanhar</h4>
+  <ul><li>Os três quadros <b>Recebido</b>, <b>Pendente</b> e <b>Atrasado</b> mostram os totais e, ao tocar, filtram a lista.</li><li>A busca procura por descrição ou categoria, e você ordena por mais recentes, por data ou por maior valor.</li><li><b>PDF</b> gera um arquivo com a lista do período.</li><li>Tocar na linha abre para editar ou excluir.</li></ul>`},
+ {i:'exp',t:'Despesas',tab:'exp',h:`
+  <p>Tudo o que sai: contas fixas, compras, parcelas.</p>
+  <h4>Como lançar uma despesa</h4>
+  <ol><li>Toque em <b>+ Nova despesa</b>.</li><li>Informe o valor e a descrição.</li><li>Preencha a <b>Data da compra</b> e o <b>Vencimento</b>.</li><li>Escolha a <b>Categoria</b>, <b>Quem gastou</b> e a <b>Forma de pagamento</b>.</li><li>Em <b>Divisão</b>, escolha <b>Só minha</b> ou dividir com o casal, e informe a sua parte em porcentagem.</li><li>Em <b>Status</b>, deixe <b>A pagar</b> ou marque <b>Já pago</b>.</li><li>Em <b>Periodicidade</b>, use <b>Mensal</b> para contas fixas, ou <b>Repetir por N meses</b> para parcelas.</li></ol>
+  <h4>Confirmar que pagou</h4>
+  <p>Toque no círculo à esquerda da despesa (ele traz o aviso <b>Marcar como pago</b>). A despesa vira ✓ e o valor passa de <b>A pagar</b> para <b>Saiu</b>. Toque no ✓ para desfazer.</p>
+  <h4>Acompanhar</h4>
+  <p>Os quadros <b>Já pago</b>, <b>A pagar</b> e <b>Atrasado</b> funcionam como filtros. Despesas vencidas e não pagas ficam destacadas e geram aviso. Também há busca, ordenação e <b>PDF</b>.</p>`},
+ {i:'card',t:'Cartões e faturas',tab:'cards',h:`
+  <h4>Cadastrar um cartão</h4>
+  <p>Toque em <b>Adicionar cartão</b> e informe o nome, o banco (que define a cor), a bandeira, o ícone, o limite, o <b>dia de fechamento</b> e o <b>dia de vencimento</b>. Os últimos quatro dígitos e a validade são opcionais.</p>
+  <h4>Lançar uma compra no cartão</h4>
+  <p>Dentro do cartão, adicione a compra com descrição, valor total, número de parcelas, data, categoria e quem comprou. As parcelas caem nas faturas dos meses certos.</p>
+  <h4>Acompanhar e pagar</h4>
+  <ul><li><b>Ver compras</b> lista o que foi comprado naquele cartão.</li><li>O cartão mostra o limite usado e o disponível.</li><li><b>Pagar fatura</b> dá baixa nas compras da fatura.</li><li><b>Editar</b> muda os dados do cartão, e <b>PDF</b> gera o extrato dele.</li><li><b>Compartilhar compras do mês (PDF)</b> junta as compras de todos os cartões.</li></ul>
+  <div class="tip">Em Mais > Cartões você escolhe como a tela aparece: Compacto, Padrão ou Detalhado.</div>`},
+ {i:'loan',t:'Empréstimos',tab:'loans',h:`
+  <p>Para dívidas e financiamentos que você paga em parcelas.</p>
+  <ol><li>Toque em <b>+ Novo empréstimo</b>.</li><li>Informe o nome, o valor da parcela e a quantidade de parcelas.</li><li>Informe o primeiro vencimento. As demais parcelas seguem mês a mês.</li><li>Se o empréstimo é pago no cartão, escolha em <b>Cartão utilizado</b>.</li><li>Use <b>Observações</b> para anotar o que quiser.</li></ol>
+  <p>Depois você acompanha quantas parcelas já foram pagas e quantas faltam, e marca cada parcela como paga quando pagar.</p>`},
+ {i:'goal',t:'Metas',tab:'goal',h:`
+  <p>Para juntar dinheiro para um objetivo, como uma viagem ou uma reserva.</p>
+  <ol><li>Toque em <b>+ Nova meta</b>.</li><li>Dê um nome e escolha um emoji.</li><li>Informe o <b>valor da meta</b> e quanto você <b>já guardou</b>.</li><li>Informe o <b>aporte mensal fixo</b>, que é quanto você pretende guardar por mês.</li><li>Defina o <b>prazo desejado</b>.</li></ol>
+  <p>A meta mostra o progresso em barra e quanto falta. Conforme você guarda, atualize o valor para a barra andar.</p>`},
+ {i:'users',t:'Compartilhado: contas a dois',tab:'cpl',h:`
+  <p>Para casais que dividem as finanças.</p>
+  <h4>Como compartilhar</h4>
+  <p>Pelo menu da sua conta (a sua foto, no topo), abra <b>Compartilhar finanças</b>, digite o e-mail da outra pessoa e envie o convite. Ela vê o convite ao entrar no app, ou precisa criar conta com esse e-mail. O limite é de duas contas.</p>
+  <h4>Depois de compartilhar</h4>
+  <ul><li>Cada pessoa vê os dados da outra.</li><li>Cada uma também pode <b>editar</b> os dados da outra.</li><li>Despesas marcadas para dividir com o casal aparecem aqui, com a parte de cada um e o acerto entre vocês.</li></ul>
+  <div class="tip">Se vocês mexerem ao mesmo tempo, o app avisa e deixa você escolher qual versão manter.</div>
+  <p>O compartilhamento pode ser encerrado pelo mesmo menu.</p>`},
+ {i:'bell',t:'Avisos',tab:'notif',h:`
+  <p>Mostra só o que precisa da sua atenção.</p>
+  <ul><li><b>Total a pagar</b> do mês, com o número de contas.</li><li><b>Atrasadas</b>: contas vencidas e ainda não pagas.</li><li><b>Próximos 7 dias</b>: o que vence na próxima semana.</li><li><b>Contas a pagar</b>: a lista, e você pode marcar como paga por ali mesmo.</li></ul>
+  <p>Em <b>Mais > Notificações</b> você escolhe quais alertas quer ver, como receitas atrasadas, saldo projetado negativo e quantos dias de antecedência.</p>
+  <h4>Lembrete ao abrir o app</h4>
+  <p>Uma vez por dia, ao abrir o app, aparece um cartão com as contas atrasadas, as de hoje e as de amanhã. Se você tocar em <b>Avisar no celular</b>, ele também vem como notificação do aparelho. Dá para desligar em Preferências, em <b>Lembrar de vencimentos ao abrir</b>.</p>`},
+ {i:'cal',t:'Calendário',tab:'cal',h:`
+  <p>O seu mês dia a dia.</p>
+  <ul><li>Cada dia mostra marcas do que acontece nele: <b>Despesas</b>, <b>Receitas</b>, <b>Faturas</b> e <b>Parcelamentos</b>.</li><li>Toque em um dia para ver, logo abaixo, as <b>movimentações do dia</b>.</li><li>Os botões <b>Todos</b> e <b>Eu</b> alternam entre ver os lançamentos de todas as pessoas ou só os seus.</li></ul>
+  <p>É útil para visualizar de uma vez em quais dias as contas se concentram.</p>`},
+ {i:'chart',t:'Relatórios',tab:'rep',h:`
+  <p>Gráficos e totais para entender para onde o dinheiro foi.</p>
+  <ul><li><b>Só meus</b> ou <b>Todas as pessoas</b> define de quem são os números.</li><li><b>6 meses</b> ou <b>12 meses</b> muda o período da evolução.</li><li>O gráfico de barras mostra mês a mês quanto entrou e saiu.</li><li>A lista por categoria mostra quanto cada categoria pesa, em valor e em porcentagem.</li><li><b>CSV</b> exporta os dados para planilha e <b>PDF</b> gera um relatório para imprimir ou enviar.</li></ul>`},
+ {i:'gear',t:'Mais: configurações e conta',tab:'set',h:`
+  <p>Abra pelo botão <b>Mais</b>, na barra de baixo.</p>
+  <ul><li><b>Meu perfil:</b> nome, e-mail, telefone, senha e a saída da conta.</li><li><b>Preferências:</b> paleta de cores, tamanho da tela, gráficos, abrir com valores escondidos, lembrete de vencimentos e a opção de ajudar a melhorar a voz.</li><li><b>Categorias:</b> criar, editar, reordenar e desativar categorias.</li><li><b>Cartões:</b> escolher o modelo de exibição da aba Cartões.</li><li><b>Pessoas:</b> quem aparece em cada visão e nas divisões.</li><li><b>Notificações:</b> quais avisos aparecem.</li><li><b>Sistema:</b> backup e exportação.</li></ul>
+  <h4>Backup</h4>
+  <p>Em <b>Sistema</b> você pode <b>exportar um backup</b> (arquivo com todos os dados da conta), <b>exportar CSV</b> para planilha, <b>importar backup</b> para trazer os dados de volta e <b>apagar tudo</b>. Guarde um backup de vez em quando.</p>`}
+ ];
+ /* ---------- fala ---------- */
+ const TTS={ok:('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window)};
+ let voice=null,rate=1,gen=0,cur=-1,mode='';
+ try{rate=parseFloat(localStorage.getItem('fin-tts-rate'))||1}catch(e){}
+ function pick(){try{const v=speechSynthesis.getVoices();if(!v.length)return null;
+  const br=v.filter(x=>/^pt[-_]BR/i.test(x.lang)),pool=br.length?br:v.filter(x=>/^pt/i.test(x.lang));
+  return pool.find(x=>/google/i.test(x.name))||pool.find(x=>/natural|neural|online|enhanced/i.test(x.name))||pool.find(x=>x.default)||pool[0]||null}catch(e){return null}}
+ if(TTS.ok){voice=pick();try{speechSynthesis.addEventListener('voiceschanged',()=>{voice=pick()})}catch(e){}}
+ function plain(html){
+  let s=html.replace(/<\/(li|p|h4|div)>/g,'. ').replace(/<br\s*\/?>/g,'. ').replace(/<[^>]+>/g,' ');
+  s=s.replace(/&gt;/g,' ').replace(/&amp;/g,'e').replace(/&nbsp;/g,' ').replace(/R\$\s*([\d.,]+)/g,'$1 reais');
+  s=s.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u2713\u203A\u2022\u00B7]/gu,' ').replace(/\s*>\s*/g,', ');
+  return s.replace(/\s+\./g,'.').replace(/\.{2,}/g,'.').replace(/\s+/g,' ').trim();
+ }
+ function parts(text){
+  const sents=text.split(/(?<=[.!?:;])\s+/),out=[];let b='';
+  sents.forEach(x=>{if((b+' '+x).length>170&&b){out.push(b);b=x}else b=(b?b+' ':'')+x});if(b)out.push(b);return out;
+ }
+ function say(list,done){
+  const g=++gen;let k=0;try{speechSynthesis.cancel()}catch(e){}
+  const next=()=>{if(g!==gen)return;if(k>=list.length){done&&done();return}
+   const u=new SpeechSynthesisUtterance(list[k++]);u.lang='pt-BR';if(voice)u.voice=voice;u.rate=rate;
+   u.onend=next;u.onerror=e=>{if(g!==gen)return;if(e&&(e.error==='interrupted'||e.error==='canceled'))return;next()};
+   try{speechSynthesis.speak(u)}catch(e){}};
+  setTimeout(next,80);
+ }
+ window.__speak=function(text,done){if(!TTS.ok){done&&done();return}say(parts(plain(text)),done)};
+ window.__speakStop=function(){gen++;try{speechSynthesis.cancel()}catch(e){}};
+ window.__ttsOk=TTS.ok;
+ function secText(i){return SEC[i].t+'. '+plain(SEC[i].h)}
+ function play(i,m){
+  cur=i;mode=m;ui();
+  say(parts(secText(i)),()=>{if(mode==='all'&&cur<SEC.length-1)play(cur+1,'all');else stop()});
+ }
+ function stop(){gen++;try{speechSynthesis.cancel()}catch(e){}cur=-1;mode='';ui()}
+ /* ---------- tela ---------- */
+ function bar(){let b=document.getElementById('ttsBar');if(!b){b=document.createElement('div');b.id='ttsBar';b.setAttribute('role','status');
+  b.innerHTML=`<div class="i"><span class="eq"><i></i><i></i><i></i><i></i></span><div class="t"><b>Lendo</b><span class="n"></span></div></div><div class="a"><button type="button" data-hlp="prev" aria-label="Anterior">${I.prev}</button><button type="button" data-hlp="stop" aria-label="Parar">${I.stop}</button><button type="button" data-hlp="next" aria-label="Próxima">${I.next}</button></div>`;
+  document.body.appendChild(b)}return b}
+ function ui(){
+  const b=bar(),on=cur>=0;b.classList.toggle('on',on);
+  if(on){b.querySelector('.n').textContent=SEC[cur].t}
+  document.querySelectorAll('.hlp2 details').forEach(d=>{const i=+d.dataset.i,sp=on&&i===cur;d.classList.toggle('speaking',sp);
+   const bt=d.querySelector('[data-hlp^="one:"]');if(bt){bt.classList.toggle('on',sp);bt.innerHTML=(sp?I.stop+'Parar':I.spk+'Ouvir')}
+   if(sp){d.open=true;try{d.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}});
+ }
+ window.__helpStop=stop;
+ PGM.help=['#22d3ee','Guia do aplicativo, visita guiada e narração'];
+ VW.help=()=>`<div class="hlp2"><div class="hero"><h2>Guia do aplicativo</h2><p>Aprenda o que cada parte faz, passo a passo, vendo na tela ou ouvindo a explicação.</p>
+  <div class="cta${TTS.ok?'':' one'}"><button type="button" class="hb2 pri" data-hlp="tour">${I.play}Visita guiada</button>${TTS.ok?`<button type="button" class="hb2" data-hlp="all">${I.spk}Ouvir tudo</button>`:''}</div>
+  ${TTS.ok?`<div class="spd"><span>Velocidade da voz</span>${[['Lenta',.85],['Normal',1],['Rápida',1.2]].map(x=>`<button type="button" data-hlp="rate:${x[1]}" class="${Math.abs(rate-x[1])<.01?'on':''}">${x[0]}</button>`).join('')}</div>`:''}</div>
+  ${SEC.map((s,i)=>`<details data-i="${i}"><summary><span class="ic">${I[s.i]}</span><span class="ht">${s.t}</span></summary><div class="hb">${s.h}<div class="act">${TTS.ok?`<button type="button" class="sm" data-hlp="one:${i}">${I.spk}Ouvir</button>`:''}<button type="button" class="sm" data-hlp="go:${s.tab}">Abrir esta aba</button></div></div></details>`).join('')}
+  <div class="ver">Versão do app: ${window.__BUILD||''}</div></div>`;
+ document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-hlp]');if(!b)return;const a=b.dataset.hlp;
+  if(a==='tour'){stop();window.__tourStart&&window.__tourStart()}
+  else if(a==='all'){cur>=0&&mode==='all'?stop():play(0,'all')}
+  else if(a.startsWith('one:')){const i=+a.slice(4);cur===i&&mode==='one'?stop():play(i,'one')}
+  else if(a.startsWith('go:')){stop();goTab(a.slice(3))}
+  else if(a.startsWith('rate:')){rate=parseFloat(a.slice(5));try{localStorage.setItem('fin-tts-rate',String(rate))}catch(x){}
+   document.querySelectorAll('.hlp2 .spd button').forEach(x=>x.classList.toggle('on',x===b));if(cur>=0)play(cur,mode)}
+  else if(a==='stop')stop();
+  else if(a==='next'&&cur<SEC.length-1)play(cur+1,mode==='all'?'all':'one');
+  else if(a==='prev'&&cur>0)play(cur-1,mode==='all'?'all':'one');
+ });
+ const dh=draw;draw=function(){dh.apply(this,arguments);if(V.tab!=='help'&&cur>=0)stop();else ui()};
+ window.addEventListener('pagehide',()=>{try{speechSynthesis.cancel()}catch(e){}});
+})();
+</script>
+<style id="tour-css">
+#tour{position:fixed;inset:0;z-index:1000;touch-action:none}
+#tour .tr-shield{position:absolute;inset:0}
+#tour .tr-dim{position:absolute;inset:0;background:rgba(6,10,20,.7);opacity:0;transition:opacity .35s}
+#tour.nospot .tr-dim{opacity:1}
+#tour .tr-spot{position:fixed;left:0;top:0;border-radius:16px;pointer-events:none;box-shadow:0 0 0 9999px rgba(6,10,20,.7),0 0 0 2px var(--accent);transition:left .4s cubic-bezier(.3,.7,.2,1),top .4s cubic-bezier(.3,.7,.2,1),width .4s cubic-bezier(.3,.7,.2,1),height .4s cubic-bezier(.3,.7,.2,1),opacity .3s,border-radius .3s}
+#tour.nospot .tr-spot{opacity:0}
+#tour .tr-spot::after{content:'';position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--accent);animation:trp 1.8s ease-out infinite}
+@keyframes trp{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.07,1.2);opacity:0}}
+#tour .tr-card{position:fixed;left:0;top:0;width:min(calc(100vw - 24px),360px);box-sizing:border-box;border:1px solid var(--ln);border-radius:18px;background:var(--bg);color:var(--tx);padding:.9rem 1rem 1rem;box-shadow:0 24px 60px #000b;transition:transform .42s cubic-bezier(.3,.7,.2,1),opacity .25s;display:grid;gap:.5rem}
+#tour .tr-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+#tour .tr-n{font-size:.76rem;font-weight:600;opacity:.6;font-variant-numeric:tabular-nums}
+#tour .tr-ctl{display:flex;gap:.35rem}
+#tour .tr-ic{width:34px;height:34px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.85}
+#tour .tr-ic.on{background:var(--accent);border-color:var(--accent);color:#111;opacity:1}
+#tour .tr-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tour .tr-prog{height:3px;border-radius:2px;background:var(--s2);overflow:hidden}
+#tour .tr-prog i{display:block;height:100%;border-radius:2px;background:var(--accent);transition:width .45s cubic-bezier(.3,.7,.2,1)}
+#tour h3{margin:.25rem 0 0;font-size:1.12rem;letter-spacing:-.015em}
+#tour p{margin:0;line-height:1.5;font-size:.93rem;opacity:.9}
+#tour .tr-act{display:flex;gap:.5rem;margin-top:.5rem}
+#tour .tr-act button{flex:1;height:44px;border-radius:12px;border:1px solid var(--ln);background:transparent;color:inherit;font-weight:700;font-size:.93rem;cursor:pointer}
+#tour .tr-act button.pri{background:var(--accent);border-color:var(--accent);color:#111;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 26%,transparent)}
+#tour .tr-act.col{flex-direction:column}
+#tour .tr-skip{background:none;border:0;color:inherit;opacity:.6;font-size:.85rem;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;justify-self:center;padding:.2rem}
+#tour .tr-swap{animation:trin .35s ease both}
+body:has(#tour) #dueCard,body:has(#tour) #ttsBar,body:has(#tour) #hlpAsk{display:none!important}
+@keyframes trin{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){#tour .tr-spot::after{animation:none;opacity:.5}}
+</style>
+<script id="tour-js">
+(function(){
+ const I=window.__HELP_ICONS||{};
+ const $=s=>document.querySelector(s);
+ const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+ const T=(...c)=>()=>{for(const x of c){const e=typeof x==='function'?x():$(x);if(vis(e))return e}return null};
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const STEPS=[
+  {welcome:1,title:'Visita guiada',text:'Em cerca de dois minutos você vê, passo a passo, para que serve cada parte do app. Quer acompanhar com narração?'},
+  {tab:'home',t:T('#mo','.tb'),title:'Mês e busca',text:'No topo você escolhe o mês que está vendo: todos os números mudam conforme o período. A lupa procura qualquer lançamento, e a sua foto abre o menu da conta, onde também fica o compartilhamento com outra pessoa.'},
+  {tab:'home',t:T('#main .hx-proj'),title:'Quanto você pode gastar',text:'Este é o número mais importante do app. Ele pega o seu saldo, soma o que ainda vai receber, tira o que ainda vai pagar e divide pelos dias que faltam do mês. Se o mês estiver no vermelho, aparece quanto falta para fechar.'},
+  {tab:'home',t:T('#eye2'),pad:6,title:'Esconder os valores',text:'Toque no olhinho para esconder todos os valores da tela, ideal quando há gente por perto. Toque de novo para mostrar. Em Preferências você pode deixar o app abrir sempre com os valores escondidos.'},
+  {tab:'home',t:T('#main .hx-now'),title:'Seu saldo do mês',text:'Entrou e Saiu mostram o que já aconteceu. A receber e A pagar mostram o que ainda vai acontecer. A barra indica quanto das despesas do mês você já pagou.'},
+  {tab:'home',t:T('#main nav.qa'),title:'Atalhos',text:'Seis atalhos levam direto para Receitas, Despesas, Compartilhado, Empréstimo, Metas e Avisos. Logo abaixo ficam o resumo de avisos e as últimas movimentações.'},
+  {tab:'home',t:T('#gr-fab'),pad:8,title:'Lançamento rápido',text:'O botão redondo é o jeito mais rápido de lançar. Toque, escolha Falar e diga, por exemplo, gastei 48 no hambúrguer. O app monta a lista, você confere e salva. Também dá para escrever, e você pode arrastar o botão para outro canto.'},
+  {tab:'inc',t:T('#main [data-a=add]'),title:'Receitas: lançar',text:'Toque em Nova receita, informe valor, descrição, data e categoria, e escolha se já foi recebida ou ainda está pendente. Em Periodicidade você pode repetir todo mês, por exemplo o salário.'},
+  {tab:'inc',t:T('#main [data-a=tg]','#main [data-a=xst]'),title:'Confirmar e acompanhar',text:'Quando o dinheiro cair, toque no círculo ao lado do lançamento para marcar como recebido. Os quadros Recebido, Pendente e Atrasado filtram a lista, e dá para buscar, ordenar e gerar PDF.'},
+  {tab:'exp',t:T('#main [data-a=add]'),title:'Despesas: lançar',text:'Toque em Nova despesa. Além do valor e da descrição, você informa a data da compra, o vencimento, a categoria, quem gastou e a forma de pagamento. Em Divisão, pode dividir a despesa com o casal.'},
+  {tab:'exp',t:T('#main [data-a=tg]','#main [data-a=xst]'),title:'Marcar como pago',text:'Ao pagar uma conta, toque no círculo dela: o valor sai de A pagar e vai para Saiu. Contas vencidas aparecem em Atrasado e geram avisos.'},
+  {tab:'cards',t:T('#main .wcx','#main [data-a=ac]','#main > *:nth-child(2)'),title:'Cartões e faturas',text:'Cadastre o cartão com limite, dia de fechamento e dia de vencimento. As compras e as parcelas caem na fatura certa. Aqui você vê o limite usado, abre as compras de cada cartão e paga a fatura.'},
+  {tab:'loans',t:T('#main [data-a=al]'),title:'Empréstimos',text:'Para dívidas em parcelas: informe o valor da parcela, quantas são e o primeiro vencimento. O app acompanha quantas já foram pagas e quantas faltam.'},
+  {tab:'goal',t:T('#main [data-a=ng]'),title:'Metas',text:'Defina o objetivo, o valor, quanto já guardou e o aporte mensal. A barra mostra o progresso e quanto falta para chegar lá.'},
+  {tab:'cpl',t:T('#main .box.empty','#main > *:nth-child(2)'),title:'Compartilhado',text:'Para casais. Convide a outra pessoa pelo menu da sua conta. Depois de aceito, cada um vê e pode editar os dados do outro, e as despesas divididas aparecem aqui com o acerto entre vocês.'},
+  {tab:'notif',t:T('#main .avisos'),title:'Avisos',text:'Reúne só o que precisa de atenção: o total a pagar no mês, as contas atrasadas e as que vencem nos próximos sete dias. Ao abrir o app, uma vez por dia, você também recebe um lembrete das contas de hoje e de amanhã.'},
+  {tab:'cal',t:T('#calpage'),title:'Calendário',text:'Veja o mês dia a dia. Cada dia mostra marcas de despesas, receitas, faturas e parcelamentos. Toque em um dia para ver as movimentações dele, e use Todos ou Eu para filtrar.'},
+  {tab:'rep',t:T('#main .ctl','#main > *:nth-child(2)'),title:'Relatórios',text:'Gráficos de evolução em seis ou doze meses, totais por categoria e a escolha entre só os seus números ou os de todas as pessoas. Dá para exportar em CSV para planilha ou em PDF.'},
+  {tab:'rep',t:T('#bnav [data-bn=menu]','#nav [data-tab=set]'),pad:6,title:'Mais',text:'Em Mais ficam o seu perfil, as preferências, as categorias, os cartões, as pessoas, as notificações e o sistema, onde você faz o backup dos dados. A Ajuda, com tudo isto em detalhes e com narração, também fica aqui.'},
+  {tab:'home',final:1,title:'Pronto!',text:'Agora é com você. Comece lançando uma despesa ou uma receita, e volte aqui quando quiser, em Mais, Ajuda.'}
+ ];
+ let root=null,els={},idx=0,narr=false,token=0,alive=false;
+ try{narr=localStorage.getItem('fin-tour-narr')==='1'}catch(e){}
+ const ico=n=>I[n]||'';
+ function build(){
+  root=document.createElement('div');root.id='tour';root.className='nospot';
+  root.innerHTML=`<div class="tr-shield"></div><div class="tr-dim"></div><div class="tr-spot"></div><div class="tr-card" role="dialog" aria-modal="true" aria-label="Visita guiada"></div>`;
+  document.body.appendChild(root);
+  els={spot:root.querySelector('.tr-spot'),card:root.querySelector('.tr-card')};
+  root.addEventListener('click',onClick);
+ }
+ function cardHTML(s,n){
+  const last=STEPS.length-1,pct=Math.round(n/last*100);
+  const ctl=TTS_OK()?`<button type="button" class="tr-ic${narr?' on':''}" data-tr="narr" aria-pressed="${narr}" aria-label="Narração" title="Narração">${ico('spk')}</button>`:'';
+  const close=`<button type="button" class="tr-ic" data-tr="close" aria-label="Fechar" title="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  let act;
+  if(s.welcome)act=`<div class="tr-act col"><button type="button" class="pri" data-tr="startv">${TTS_OK()?'Começar com narração':'Começar'}</button>${TTS_OK()?'<button type="button" data-tr="starts">Começar sem narração</button>':''}</div><button type="button" class="tr-skip" data-tr="close">Agora não</button>`;
+  else if(s.final)act=`<div class="tr-act"><button type="button" data-tr="help">Abrir a Ajuda</button><button type="button" class="pri" data-tr="done">Concluir</button></div>`;
+  else act=`<div class="tr-act"><button type="button" data-tr="prev">Voltar</button><button type="button" class="pri" data-tr="next">Próximo</button></div>`;
+  return `<div class="tr-swap"><div class="tr-top"><span class="tr-n">${s.welcome?'Visita guiada':'Passo '+n+' de '+last}</span><div class="tr-ctl">${s.welcome?'':ctl}${close}</div></div>${s.welcome?'':`<div class="tr-prog"><i style="width:${pct}%"></i></div>`}<h3>${s.title}</h3><p>${s.text}</p>${act}</div>`;
+ }
+ function TTS_OK(){return !!window.__ttsOk}
+ function place(rect){
+  const W=innerWidth,H=innerHeight,c=els.card,cw=c.offsetWidth,ch=c.offsetHeight;
+  let left=(W-cw)/2,top;
+  if(!rect)top=(H-ch)/2;
+  else{const below=rect.bottom+16,above=rect.top-16-ch;
+   if(below+ch<=H-12)top=below;else if(above>=12)top=above;else top=Math.max(12,H-ch-12);
+   if(W>700)left=Math.min(Math.max(12,rect.left+rect.width/2-cw/2),W-cw-12)}
+  c.style.transform=`translate(${Math.round(left)}px,${Math.round(top)}px)`;
+ }
+ let curRect=null,curTarget=null,curPad=8;
+ function spot(rect,pad){
+  const s=els.spot;
+  if(!rect){root.classList.add('nospot');return}
+  root.classList.remove('nospot');
+  s.style.left=Math.round(rect.left-pad)+'px';s.style.top=Math.round(rect.top-pad)+'px';
+  s.style.width=Math.round(rect.width+pad*2)+'px';s.style.height=Math.round(rect.height+pad*2)+'px';
+  const r=parseFloat(getComputedStyle(curTarget).borderTopLeftRadius)||12;s.style.borderRadius=Math.min(26,r+pad)+'px';
+ }
+ async function show(n){
+  const my=++token;idx=Math.max(0,Math.min(STEPS.length-1,n));const s=STEPS[idx];
+  try{window.__speakStop&&window.__speakStop()}catch(e){}
+  if(s.tab&&V.tab!==s.tab){root.classList.add('nospot');try{goTab(s.tab)}catch(e){}await sleep(650);if(my!==token)return}
+  else await sleep(60);
+  let target=s.t?s.t():null;
+  if(target){const fixed=getComputedStyle(target).position==='fixed'||target.closest('#bnav,#gr-fab');
+   if(!fixed){try{target.scrollIntoView({block:'center',behavior:'instant'})}catch(e){target.scrollIntoView()}await sleep(120);if(my!==token)return}
+   curTarget=target;curPad=s.pad==null?8:s.pad;curRect=target.getBoundingClientRect()}
+  else{curTarget=null;curRect=null}
+  els.card.innerHTML=cardHTML(s,idx);
+  spot(curRect,curPad);place(curRect?{top:curRect.top-curPad,bottom:curRect.bottom+curPad,left:curRect.left,width:curRect.width}:null);
+  if(narr&&!s.welcome&&TTS_OK()){window.__speak(s.title+'. '+s.text)}
+ }
+ function reflow(){if(!alive)return;if(curTarget&&document.contains(curTarget)){curRect=curTarget.getBoundingClientRect();spot(curRect,curPad);place({top:curRect.top-curPad,bottom:curRect.bottom+curPad,left:curRect.left,width:curRect.width})}else place(null)}
+ function setNarr(v){narr=v;try{localStorage.setItem('fin-tour-narr',v?'1':'0')}catch(e){}}
+ function end(){
+  alive=false;token++;try{window.__speakStop&&window.__speakStop()}catch(e){}
+  window.removeEventListener('resize',reflow);document.removeEventListener('keydown',onKey,true);
+  if(root){root.remove();root=null}
+  try{localStorage.setItem('fin-tour-done','1')}catch(e){}
+  try{if(V.tab!=='home')goTab('home')}catch(e){}
+ }
+ function onClick(e){
+  const b=e.target.closest('[data-tr]');if(!b)return;const a=b.dataset.tr;
+  if(a==='close'||a==='done')end();
+  else if(a==='help'){end();try{goTab('help')}catch(x){}}
+  else if(a==='startv'){setNarr(true);show(1)}
+  else if(a==='starts'){setNarr(false);show(1)}
+  else if(a==='next')show(idx+1);
+  else if(a==='prev')show(idx-1);
+  else if(a==='narr'){setNarr(!narr);b.classList.toggle('on',narr);b.setAttribute('aria-pressed',String(narr));
+   if(narr){const s=STEPS[idx];window.__speak(s.title+'. '+s.text)}else{try{window.__speakStop()}catch(x){}}}
+ }
+ function onKey(e){
+  if(!alive)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}
+  else if(e.key==='ArrowRight'&&idx>0&&idx<STEPS.length-1){e.preventDefault();show(idx+1)}
+  else if(e.key==='ArrowLeft'&&idx>1){e.preventDefault();show(idx-1)}
+ }
+ window.__tourStart=function(){
+  if(alive)return;
+  ['dlg','gr-dlg'].forEach(id=>{const d=document.getElementById(id);if(d&&d.open)try{d.close()}catch(e){}});
+  ['dueCard','hlpAsk','ttsBar'].forEach(id=>{const d=document.getElementById(id);if(d)d.classList.remove('on')});
+  try{window.__helpStop&&window.__helpStop()}catch(e){}
+  alive=true;build();window.addEventListener('resize',reflow);document.addEventListener('keydown',onKey,true);
+  try{if(V.tab!=='home')goTab('home')}catch(e){}
+  setTimeout(()=>{if(alive)show(0)},500);
+ };
+ window.__tourSteps=STEPS;
 })();
 </script>
 </body></html>
