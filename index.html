@@ -1522,10 +1522,23 @@ function buyCardHTML(p){const at=p.id?`data-a="bd" data-v="${p.id}" role="button
  const meta=[p.date?`<span class="bc-d">${p.date}</span>`:'',p.who?`<span class="bc-who">${p.who}</span>`:'',p.card?`<span class="bc-cd">${p.card}</span>`:''].filter(Boolean).join('');
  const val=`${p.inst?`<div class="bc-val">${p.inst}</div>`:''}${p.total?`<div class="bc-tot">total ${p.total}</div>`:''}`;
  return`<div class="bcard${hlc(p.id)}${p.pd?' is-paid':' is-pend'} cv-${p.detailMode||'compact'}" ${at}><div class="bc-top"><div class="bc-l">${p.ico}<div class="bc-m"><div class="bc-t">${p.desc}</div>${p.catTxt?`<div class="bc-c">${p.catTxt}</div>`:''}${meta?`<div class="bc-s">${meta}</div>`:''}</div></div><div class="bc-r">${val}<div class="bc-act">${p.status}${p.pay}</div></div></div>${(p.parcMain||p.parcSub)?`<div class="bc-bot">${p.parcMain?`<div class="bc-p">${p.parcMain}</div>`:''}${p.parcSub?`<div class="bc-sub">${p.parcSub}</div>`:''}</div>`:''}</div>`}
+
+function buyListHTML(p){const at=p.id?`data-a="bd" data-v="${p.id}" role="button" tabindex="0" aria-label="Ver detalhes da compra ${String(p.desc||'').replace(/<[^>]+>/g,'')}"`:'style="cursor:default"';
+ const subx=[p.date,p.who,p.card].filter(Boolean).length?`<span class="lr-x">${[p.date,p.who,p.card].filter(Boolean).join(' · ')}</span>`:'';
+ const sub=(p.cat||subx)?`<div class="lr-s">${p.cat?`<span class="lr-cat">${p.cat}</span>`:''}${subx}</div>`:'';
+ const parc=(p.parcMain||p.parcSub)?`<div class="lr-p">${p.parcMain||''}${p.parcSub?`<small>${p.parcSub}</small>`:''}</div>`:'';
+ const val=(p.inst||p.total)?`<div class="lr-val">${p.inst?`<b>${p.inst}</b>`:''}${p.total?`<small>${p.inst?'total ':''}${p.total}</small>`:''}</div>`:'';
+ const act=(p.status||p.pay)?`<div class="lr-act">${p.status||''}${p.pay||''}</div>`:'';
+ return`<div class="lrow${hlc(p.id)}${p.pd?' is-paid':' is-pend'} cv-${p.detailMode||'compact'}" ${at}><div class="lr-ico">${p.ico||''}</div><div class="lr-main"><div class="lr-t">${p.desc||'Compra'}</div>${sub}</div>${val}${(parc||act)?`<div class="lr-b">${parc||'<div class="lr-p"></div>'}${act}</div>`:''}</div>`}
+function buyTileHTML(p){const at=p.id?`data-a="bd" data-v="${p.id}" role="button" tabindex="0" aria-label="Ver detalhes da compra ${String(p.desc||'').replace(/<[^>]+>/g,'')}"`:'style="cursor:default"';
+ const meta=[p.date,p.who,p.card].filter(Boolean).join(' · ');
+ const val=(p.inst||p.total)?`<div class="tl-val">${p.inst?`<b>${p.inst}</b>`:''}${p.total?`<small>${p.inst?'total ':''}${p.total}</small>`:''}</div>`:'';
+ return`<div class="tile${hlc(p.id)}${p.pd?' is-paid':' is-pend'} cv-${p.detailMode||'compact'}" ${at}><div class="tl-top">${p.ico||'<span></span>'}${p.status?`<span class="tl-st">${p.status}</span>`:''}</div><div class="tl-t">${p.desc||'Compra'}</div>${p.cat?`<div class="tl-c">${p.cat}</div>`:''}${val}${p.parcMain?`<div class="tl-p">${p.parcMain}</div>`:''}${p.parcSub?`<small class="tl-ps">${p.parcSub}</small>`:''}${(meta||p.pay)?`<div class="tl-f">${meta?`<span>${meta}</span>`:'<span></span>'}${p.pay||''}</div>`:''}</div>`}
+function buyRowsHTML(rows,cfg){return cfg.fmt==='card'?`<div class="bcards">${rows.map(buyCardHTML).join('')}</div>`:cfg.fmt==='list'?`<div class="lrows">${rows.map(buyListHTML).join('')}</div>`:cfg.fmt==='tiles'?`<div class="tiles">${rows.map(buyTileHTML).join('')}</div>`:buyTableHTML(rows,cfg)}
 function buyTableHTML(rows,cfg){const sh=cfg.show,P=cfg.parc,
   showStatus=sh.status||cfg.payMode==='status',
   showPay=cfg.payMode==='button'&&sh.pay&&cfg.payBtn!=='hidden',
-  parcW=(P==='dots'||P==='icons')?'minmax(120px,1.6fr)':P==='full'?'minmax(110px,1.3fr)':'minmax(54px,.7fr)',
+  parcW=(P==='dots'||P==='icons'||P==='steps')?'minmax(120px,1.6fr)':P==='full'?'minmax(110px,1.3fr)':'minmax(54px,.7fr)',
   statW=cfg.stText==='icon'?'minmax(44px,.5fr)':cfg.stText==='short'?'minmax(70px,.8fr)':'minmax(84px,.95fr)',
   cols=[['compra','Compra','minmax(140px,1.6fr)',1]];
  if(sh.cat&&cfg.cat!=='hidden')cols.push(['cat','Categoria',cfg.cat==='color'?'minmax(96px,1fr)':'minmax(70px,.8fr)']);
@@ -1555,7 +1568,7 @@ function cvPreview(cfg){
  const base={id:'',n:6,cp:2,pd:false,late:false,paidIdx:[0,1,2],paidC:3,desc:'TikTok Shop',emoji:'🛍️',dateStr:cfg.dateMode==='due'?'10/12/2026':'14/11/2026',whoName:who,cardName:card,catName:'Casa',catE:'🏠',catC:'#d6a45d',inst:2053,total:12318,payAttr:''};
  const pending=cvParts(base,cfg);
  const paidP=cvParts({...base,n:1,cp:0,pd:true,paidIdx:[0],paidC:1,desc:'Farmácia',emoji:'💊',catName:'Remédio',catE:'💊',catC:'#e06c75',dateStr:cfg.dateMode==='due'?'13/12/2026':'13/12/2026',inst:5906,total:5906},cfg);
- const render=ps=>cfg.fmt==='card'?`<div class="bcards">${ps.map(buyCardHTML).join('')}</div>`:cfg.fmt==='list'?`<div class="wallet-purchase-list">${ps.map(p=>`<div class="wallet-purchase cv-${p.detailMode||'compact'}"><div>${p.ico}<span>${p.desc}<small>${[p.date,p.who,p.card].filter(Boolean).join(' · ')}</small></span></div><strong>${[p.inst,p.total?(p.inst?'total '+p.total:p.total):''].filter(Boolean).join(' · ')}</strong>${p.parcMain||''}${p.status||''}${p.pay||''}</div>`).join('')}</div>`:buyTableHTML(ps,cfg);
+ const render=ps=>`<div class="cv-host">${buyRowsHTML(ps,cfg)}</div>`;
  const identity=`<div class="cfg-preview-identity"><span><small>RESPONSÁVEL</small><b>${cfg.show.who?(cfg.whoMode==='avatar'?'🧑':cfg.whoMode==='both'?'🧑 '+uname:uname):'Oculto'}</b></span><span><small>CARTÃO</small><b>${cfg.show.card?(cfg.cardMode==='icon'?'💳':cfg.cardMode==='both'?'💳 Banco do Brasil':'Banco do Brasil'):'Oculto'}</b></span></div>`;
  return `<div class="cfg-preview-results"><div class="cfg-preview-state"><span class="cfg-eyebrow">COMO VAI APARECER NA LISTA</span>${render([pending,paidP])}</div></div>`;
 }
@@ -1659,11 +1672,7 @@ function vCards(){
    let rendered=shown.map(b=>cvRow(b,selected,period,cfg));
    if(filters.pst==='pend')rendered=rendered.filter(p=>!p.pd);else if(filters.pst==='paid')rendered=rendered.filter(p=>p.pd);
    else if((filters.sort||'recent')==='recent')rendered=[...rendered.filter(p=>!p.pd),...rendered.filter(p=>p.pd)];
-   const renderRows=rows=>cfg.fmt==='card'
-     ?`<div class="bcards">${rows.map(buyCardHTML).join('')}</div>`
-     :cfg.fmt==='list'
-       ?`<div class="wallet-purchase-list">${rows.map(p=>`<div class="wallet-purchase cv-${p.detailMode||'compact'}" ${p.id?`data-a="bd" data-v="${p.id}" role="button" tabindex="0"`:''}><div>${p.ico}<span><b>${p.desc||'Compra'}</b><small>${[p.date,p.who,p.card].filter(Boolean).join(' · ')}</small></span></div><strong>${[p.inst,p.total?(p.inst?'total '+p.total:p.total):''].filter(Boolean).join(' · ')}</strong>${p.parcMain?`<span>${p.parcMain}</span>`:''}${p.status||''}${p.pay||''}</div>`).join('')}</div>`
-       :buyTableHTML(rows,cfg);
+   const renderRows=rows=>`<div class="cv-host">${buyRowsHTML(rows,cfg)}</div>`;
    const selector=(key,label,options)=>`<select data-cvf="${key}"><option value="">${label}</option>${options.map(o=>`<option value="${esc(o[0])}" ${String(filters[key]||'')===String(o[0])?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
    const controls=`<div class="flt wcx-filters"><span class="k">${pl(rendered.length,'compra','compras')} em ${esc(monthName(filters.month))}</span><span class="wcx-fsp"></span>
      <select data-cvf="pst" aria-label="Situação">${[['','Todas'],['pend','Pendentes'],['paid','Pagas']].map(o=>`<option value="${o[0]}" ${(filters.pst||'')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
@@ -1778,17 +1787,26 @@ function vSet(){const a=AC(),p=a.pf,t=a.set,s=V.sub||'pr',nm=esc(p.dn||p.n),hasP
  if(s==='pr'){const sc=[[90,'Compacta'],[100,'Padrão'],[110,'Grande'],[120,'Muito grande']],cs0=+(t.screenScale||100),near=sc.reduce((m,x)=>Math.abs(x[0]-cs0)<Math.abs(m[0]-cs0)?x:m,sc[0])[0];
  b=`<div class="cfgx-h"><h2>Preferências</h2><p>Aparência e comportamento do aplicativo nesta conta.</p></div><div class="cfg-settings-grid"><section class="cfg-subpanel cfg-span-2"><div class="cfgx-sh"><h3>Paleta de cores</h3><small>Vale só para esta conta</small></div><div class="pal-list">${Object.entries(window.__PALS||{}).map(([k,P])=>{const q=P[window.__mode?window.__mode(k):P.def];return `<button type="button" class="pal-card ${(a.set.pal||'marinho')===k?'on':''}" data-pal="${k}" aria-pressed="${(a.set.pal||'marinho')===k}"><span class="pal-sw"><i style="flex:6;background:${q.bg}"></i><i style="flex:3;background:${q.sec}"></i><i style="flex:1;background:${q.acc}"></i></span><b>${P.n}</b><small>${P.d}</small></button>`}).join('')}</div></section><section class="cfg-subpanel"><div class="cfgx-sh"><h3>Tela</h3></div><label class="cfg-field">Tamanho da tela<select id="screenScale">${sc.map(x=>`<option value="${x[0]}" ${near===x[0]?'selected':''}>${x[1]} · ${x[0]}%</option>`).join('')}</select></label></section><section class="cfg-subpanel"><div class="cfgx-sh"><h3>Comportamento</h3></div>${ptog('auto','Atualização automática de parcelas','Marcar parcelas de meses anteriores como pagas')}${ptog('showCharts','Exibir gráficos','Mostrar evolução e categorias no Painel')}${ptog('startHidden','Abrir com os valores escondidos','Ao abrir o app, o olhinho já começa ativado')}${ptog('dueRemind','Lembrar de vencimentos ao abrir','Avisa das contas que vencem hoje, amanhã ou estão atrasadas')}${ptog('voiceShare','Ajudar a melhorar a voz','Envia só as palavras que você corrige, sem valores nem dados pessoais')}${window.__vzAdmin?'<button type="button" class="swrow gp" data-vzadm><span class="swl"><b>Sugestões de voz</b><i>Aprovar as correções enviadas pelos usuários</i></span><span>›</span></button>':''}</section><details class="cfg-subpanel cfg-span-2 cfgx-adv" data-adv="pr" ${V.adv&&V.adv.pr?'open':''}><summary>Avançado · formas de pagamento e status</summary><div class="cfgx-adv-in"><h4>Formas de pagamento</h4><div class="cfg-payment-grid">${Object.keys(DPE).map(k=>`<button type="button" class="cfg-payment-item" data-a="pm" data-v="${k}"><span>${pe()[k]}</span><b>${k}</b><small>Alterar ícone</small></button>`).join('')}</div><h4>Status das movimentações</h4><div class="cfg-status-grid">${[['paid','Já pago'],['pend','A pagar'],['late','Atrasado'],['rec','Recebido']].map(([k,n])=>`<button type="button" class="cfg-status-item" data-a="es" data-v="${k}"><span style="color:${a.st[k].c}">${a.st[k].e}</span><b>${n}</b><small>Editar cor e ícone</small></button>`).join('')}</div></div></details></div><div class="cfgx-reset"><button class="btn g" data-a="rsd">↺ Restaurar preferências</button><span class="k">Não apaga lançamentos, cartões ou categorias.</span></div>`}
  if(s==='ct')b=`<div class="cfgx-h cfgx-hrow"><div><h2>Categorias</h2><p>${a.cats.length} categorias · ${a.cats.filter(c=>c.on!==0).length} ativas</p></div><button class="btn" data-a="nc">${svg(IC.plus)}Nova categoria</button></div><section class="cfg-subpanel"><input type="search" class="cfgx-search" data-catq placeholder="🔍 Buscar categoria..." aria-label="Buscar categoria"><div class="cfg-category-list" id="catlist">${a.cats.map((c,i)=>`<article class="cfgx-cat ${c.on===0?'is-inactive':''}" draggable="true" data-ci="${i}" data-name="${esc(c.n.toLowerCase())}"><span class="cfgx-grip" title="Arraste para reordenar">⠿</span><span class="cfgx-cico" style="background:${c.c}22;border-color:${c.c}55">${c.e}</span><b class="cfgx-cn">${esc(c.n)}</b><i class="cfgx-cdot" style="background:${c.c}"></i><label class="swrow cfgx-tg" title="${c.on===0?'Inativa':'Ativa'}"><input type="checkbox" class="swck" data-cat-on="${i}" ${c.on===0?'':'checked'}><span class="swt"></span></label><span class="cfgx-arrows"><button class="tag" data-a="cu" data-v="${i}" title="Subir">↑</button><button class="tag" data-a="cdn" data-v="${i}" title="Descer">↓</button></span><button class="tag" data-a="cx" data-v="${i}">Editar</button></article>`).join('')}</div></section>`;
- if(s==='cd'){const cs=S.cards.filter(c=>String(c.owner??'')===String(V.acc)),d=cvDraft(),dirty=cvDirty(),seg=(k,opts)=>`<div class="seg">${opts.map(o=>`<button type="button" class="${d[k]===o[0]?'on':''}" data-a="cvset" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`,tog=(k,lbl,sb)=>`<label class="swrow"><span class="swl"><b>${lbl}</b>${sb?`<i>${sb}</i>`:''}</span><input type="checkbox" class="swck" ${d.show[k]?'checked':''} data-cvtog="${k}"><span class="swt"></span></label>`,grp=(tt,sb,ct2)=>`<div class="vrow"><div class="vl"><b>${tt}</b>${sb?`<div class="k">${sb}</div>`:''}</div>${ct2}</div>`;
-  const presets=[['compact','Compacto','Lista enxuta, só o essencial'],['standard','Padrão','Tabela completa'],['detailed','Detalhado','Cartões com tudo visível']];
-  b=`<div class="cfgx-h"><h2>Cartões</h2><p>Como as compras e parcelas aparecem na aba Cartões. Tudo é salvo automaticamente.</p></div><div class="cfg-cv-layout"><section class="cfg-subpanel cfg-card-preview cfgx-prev"><div class="cfgx-sh"><h3>Pré-visualização</h3><small>pendentes primeiro, pagas por último</small></div>${cvPreview(d)}</section><div class="cfgx-opts"><section class="cfg-subpanel"><div class="cfgx-sh"><h3>Modelo</h3><small>Comece por um modelo pronto</small></div><div class="cfgx-presets">${presets.map(p=>`<button type="button" class="cfgx-preset ${cvPresetOn(p[0])?'on':''}" data-a="cvpreset" data-v="${p[0]}"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('')}</div></section><details class="cfg-subpanel cfgx-adv" data-adv="cd" ${V.adv&&V.adv.cd?'open':''}><summary>Personalizar</summary><div class="cfgx-adv-in">`
-  +grp('Formato','Cartões, lista compacta ou tabela',seg('fmt',[['card','Cartões'],['list','Lista'],['table','Tabela']]))
-  +grp('Parcelas','Como mostrar o progresso',seg('parc',[['dots','● Bolinhas'],['icons','✓ / × Ícones'],['progress','Barra de progresso'],['num','Número 3/12'],['full','Texto'],['hidden','Ocultar']]))
-  +grp('Categorias','Etiqueta colorida, ícone, contorno ou texto',seg('cat',[['color','Coloridas'],['icon','Só ícone'],['outline','Contorno'],['simple','Simples'],['hidden','Ocultar']]))
-  +grp('Status · estilo','Aparência do selo de status',seg('stStyle',[['fill','Preenchido'],['line','Contorno'],['iconbg','Ícone em destaque'],['text','Só texto']]))
-  +grp('Status · texto','Quanto texto mostrar',seg('stText',[['full','Completo'],['short','Curto'],['icontext','Ícone + texto'],['icon','Só ícone']]))
-  +grp('Forma de registrar pagamentos','Botão dedicado “Pagar” ou tocar no próprio status',seg('payMode',[['button','Botão Pagar'],['status','Status clicável']]))
-  +(d.payMode==='button'?grp('Botão pagar','Como aparece o botão de pagamento',seg('payBtn',[['gold','Dourado'],['line','Contorno'],['icon','Ícone'],['check','Checkbox'],['menu','Menu de ações']])):'')
-  +grp('Valores','Como exibir os valores',seg('amountMode',[['installment','Parcela'],['total','Total'],['both','Parcela + total']]))+grp('Data','Data principal exibida',seg('dateMode',[['purchase','Compra'],['due','Vencimento']]))+grp('Responsável','Identificação da pessoa',seg('whoMode',[['name','Nome'],['avatar','Avatar'],['both','Avatar + nome']]))+grp('Cartão','Identificação do cartão',seg('cardMode',[['name','Nome'],['icon','Ícone'],['both','Ícone + nome']]))+grp('Informações secundárias','Densidade das informações',seg('detailMode',[['compact','Compacta'],['detailed','Detalhada']]))+`<div class="cfg-visible-head"><div><h3>Informações da compra</h3><p>Escolha o que ficará visível em cada lançamento.</p></div><span>☷</span></div><div class="swgrid cfg-visible-grid">${tog('ico','Emoji / ícone')}${tog('desc','Descrição')}${tog('date','Data')}${tog('who','Responsável')}${tog('card','Nome do cartão')}${tog('inst','Valor da parcela')}${tog('total','Valor total')}${tog('rem','Parcelas restantes')}${tog('period','Info do período')}${tog('status','Status',d.payMode==='status'?'sempre visível no modo clicável':'')}</div>`
+ if(s==='cd'){const cs=S.cards.filter(c=>String(c.owner??'')===String(V.acc)),d=cvDraft(),dirty=cvDirty(),seg=(k,opts)=>`<div class="seg">${opts.map(o=>`<button type="button" class="${d[k]===o[0]?'on':''}" data-a="cvset" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`,tog=(k,lbl,sb)=>`<label class="swrow"><span class="swl"><b>${lbl}</b>${sb?`<i>${sb}</i>`:''}</span><input type="checkbox" class="swck" ${d.show[k]?'checked':''} data-cvtog="${k}"><span class="swt"></span></label>`,grp=(tt,sb,ct2)=>`<div class="cfgg"><div class="cfgg-l"><b>${tt}</b>${sb?`<small>${sb}</small>`:''}</div>${ct2}</div>`,sec=(n,tt,sb,c,inner)=>`<div class="cfgsec" style="--sc:${c}"><div class="cfgsec-h"><span class="cfgsec-n">${n}</span><div><b>${tt}</b><small>${sb}</small></div></div>${inner}</div>`;
+  const presets=[['compact','Compacto','Lista enxuta e limpa'],['standard','Padrão','Tabela completa'],['detailed','Detalhado','Cartões com tudo visível']];
+  b=`<div class="cfgx-h"><h2>Cartões</h2><p>Como as compras e parcelas aparecem na aba Cartões. Tudo é salvo automaticamente.</p></div><div class="cfg-cv-layout${d.fmt==='table'?' has-t':''}"><section class="cfg-subpanel cfg-card-preview cfgx-prev"><div class="cfgx-sh"><h3>Pré-visualização</h3><small>pendentes primeiro, pagas por último</small></div>${cvPreview(d)}</section><div class="cfgx-opts"><section class="cfg-subpanel"><div class="cfgx-sh"><h3>Modelo</h3><small>Comece por um modelo pronto</small></div><div class="cfgx-presets">${presets.map(p=>`<button type="button" class="cfgx-preset ${cvPresetOn(p[0])?'on':''}" data-a="cvpreset" data-v="${p[0]}"><b>${p[1]}</b><small>${p[2]}</small></button>`).join('')}</div></section><details class="cfg-subpanel cfgx-adv" data-adv="cd" ${V.adv&&V.adv.cd?'open':''}><summary>Personalizar</summary><div class="cfgx-adv-in">`
+  +sec(1,'Aparência','Formato da lista, parcelas e categorias','#5b8def',
+     grp('Formato','Como cada compra é desenhada',seg('fmt',[['card','Cartões'],['list','Lista'],['tiles','Mosaico'],['table','Tabela']]))
+    +grp('Parcelas','Como mostrar o progresso',seg('parc',[['dots','● Bolinhas'],['icons','✓ / × Ícones'],['progress','Barra'],['steps','▰▰▱ Etapas'],['ring','◔ Anel'],['num','Número 3/12'],['full','Texto'],['hidden','Ocultar']]))
+    +grp('Categorias','Etiqueta colorida, ícone, contorno ou texto',seg('cat',[['color','Coloridas'],['icon','Só ícone'],['outline','Contorno'],['simple','Simples'],['hidden','Ocultar']])))
+  +sec(2,'Status e pagamento','Selo de status e botão de pagar','#e0a43a',
+     grp('Status · estilo','Aparência do selo',seg('stStyle',[['fill','Preenchido'],['line','Contorno'],['iconbg','Ícone em destaque'],['text','Só texto']]))
+    +grp('Status · texto','Quanto texto mostrar',seg('stText',[['full','Completo'],['short','Curto'],['icontext','Ícone + texto'],['icon','Só ícone']]))
+    +grp('Registrar pagamentos','Botão dedicado ou tocar no próprio status',seg('payMode',[['button','Botão Pagar'],['status','Status clicável']]))
+    +(d.payMode==='button'?grp('Botão pagar','Como aparece o botão',seg('payBtn',[['gold','Dourado'],['line','Contorno'],['icon','Ícone'],['check','Checkbox'],['menu','Menu de ações']])):''))
+  +sec(3,'Valores e identificação','O que aparece em cada compra','#34c38f',
+     grp('Valores','Como exibir os valores',seg('amountMode',[['installment','Parcela'],['total','Total'],['both','Parcela + total']]))
+    +grp('Data','Data principal exibida',seg('dateMode',[['purchase','Compra'],['due','Vencimento']]))
+    +grp('Responsável','Identificação da pessoa',seg('whoMode',[['name','Nome'],['avatar','Avatar'],['both','Avatar + nome']]))
+    +grp('Cartão','Identificação do cartão',seg('cardMode',[['name','Nome'],['icon','Ícone'],['both','Ícone + nome']]))
+    +grp('Informações secundárias','Densidade das informações',seg('detailMode',[['compact','Compacta'],['detailed','Detalhada']])))
+  +sec(4,'Informações da compra','Escolha o que fica visível em cada lançamento','#a78bfa',
+     `<div class="swgrid cfg-visible-grid">${tog('ico','Emoji / ícone')}${tog('desc','Descrição')}${tog('date','Data')}${tog('who','Responsável')}${tog('card','Nome do cartão')}${tog('inst','Valor da parcela')}${tog('total','Valor total')}${tog('rem','Parcelas restantes')}${tog('period','Info do período')}${tog('status','Status',d.payMode==='status'?'sempre visível no modo clicável':'')}</div>`)
   +`</div></details><div class="cfgx-reset"><button class="btn g s" data-a="cvreset">↺ Restaurar padrão</button><button class="btn s" data-a="gocards">Gerenciar cartões →</button><span class="k">✓ Salvo automaticamente</span></div></div></div>`}
  if(s==='ps')b=`<section class="people-hero"><div><span class="people-kicker">ORGANIZAÇÃO DOS INDICADORES</span><h2>Quem participa de cada visão?</h2><p>Defina onde cada pessoa deve aparecer. Os controles são independentes: ocultar alguém no Painel não apaga seus lançamentos, compras ou faturas.</p></div><button class="btn people-add" data-a="npe">${svg(IC.plus)}Nova pessoa</button></section><div class="people-toolbar"><div><b>${S.people.length} participante${S.people.length===1?'':'s'}</b><span>Preferências desta conta · ${esc(AC().pf.dn||AC().pf.n)}</span></div><div class="people-legend"><i></i> Incluído <i class="off"></i> Oculto</div></div><div class="people-directory">${S.people.map(pp=>{const pref=pp.showByOwner&&pp.showByOwner[V.acc],legacy=typeof pref==='boolean'?pref:null,flags={panel:legacy===null?(!pref||pref.panel!==false):legacy,charts:legacy===null?(!pref||pref.charts!==false):legacy,reports:legacy===null?(!pref||pref.reports!==false):legacy},toggle=(scope,label,desc,ico)=>`<label class="people-toggle"><span class="people-toggle-icon">${ico}</span><span class="people-toggle-copy"><b>${label}</b><small>${desc}</small></span><input type="checkbox" class="swck" data-person-scope="${pp.id}" data-scope="${scope}" ${flags[scope]?'checked':''}><span class="swt"></span></label>`;return `<article class="people-card"><div class="people-cardhead"><span class="people-avatar" style="--person-color:${pp.c||'#d6a45d'}">${pp.e||'🧑'}</span><div class="people-identity"><b>${esc(pp.name)}</b><small>${pp.id==='eu'?'Titular desta conta':'Pessoa cadastrada'}</small></div><div class="people-count">${Object.values(flags).filter(Boolean).length}/3 <small>áreas ativas</small></div><button class="tag people-edit" data-a="epe" data-v="${pp.id}">Editar</button></div><div class="people-toggles">${toggle('panel','Painel','Resumo e indicadores','⌂')}${toggle('charts','Gráficos','Evolução e comparativos','▥')}${toggle('reports','Relatórios','Análises e totais','▤')}</div></article>`}).join('')}</div>`;
  if(s==='nt'){const N=AC().set.n||{},on1=k=>N[k]===1,row=(k,ic,t,d,def)=>`<label class="nts-row"><span class="nts-ico">${svg(IC[ic]||IC.notif)}</span><span class="nts-tx"><b>${t}</b><small>${d}</small></span><input type="checkbox" class="nts-sw" data-nt="${k}" ${(def?nt(V.acc,k):on1(k))?'checked':''}></label>`,fd=+N.fatd||5,sd=+N.soond||3,sel=(k,cur,opts)=>`<select class="nts-sel" data-ntv="${k}" aria-label="Antecedência">${opts.map(([v,l])=>`<option value="${v}" ${+cur===v?'selected':''}>${l}</option>`).join('')}</select>`;
@@ -1856,7 +1874,7 @@ const cvDraft=()=>{if(!V.cvd){V.cvd=JSON.parse(JSON.stringify(cvSaved()));V.cvd.
 const cvDirty=()=>JSON.stringify(cvSaved())!==JSON.stringify(cvDraft());
 function cvAuto(){AC().set.cv=JSON.parse(JSON.stringify(cvDraft()));save()}
 const _all1={ico:1,desc:1,date:1,who:1,cat:1,card:1,inst:1,prog:1,rem:1,period:1,total:1,status:1,pay:1};
-const CVP={compact:{fmt:'list',parc:'progress',cat:'icon',stStyle:'iconbg',stText:'icon',amountMode:'installment',dateMode:'purchase',whoMode:'name',cardMode:'icon',detailMode:'compact',show:{..._all1,date:0,who:0,card:0,rem:0,period:0,total:0}},standard:{fmt:'table',parc:'dots',cat:'color',stStyle:'fill',stText:'full',amountMode:'both',dateMode:'purchase',whoMode:'name',cardMode:'name',detailMode:'compact',show:{..._all1}},detailed:{fmt:'card',parc:'dots',cat:'color',stStyle:'fill',stText:'full',amountMode:'both',dateMode:'purchase',whoMode:'both',cardMode:'both',detailMode:'detailed',show:{..._all1}}};
+const CVP={compact:{fmt:'list',parc:'steps',cat:'icon',stStyle:'iconbg',stText:'icon',amountMode:'installment',dateMode:'purchase',whoMode:'name',cardMode:'icon',detailMode:'compact',show:{..._all1,date:0,who:0,card:0,rem:0,period:0,total:0}},standard:{fmt:'table',parc:'dots',cat:'color',stStyle:'fill',stText:'full',amountMode:'both',dateMode:'purchase',whoMode:'name',cardMode:'name',detailMode:'compact',show:{..._all1}},detailed:{fmt:'card',parc:'dots',cat:'color',stStyle:'fill',stText:'full',amountMode:'both',dateMode:'purchase',whoMode:'both',cardMode:'both',detailMode:'detailed',show:{..._all1}}};
 const cvPresetOn=n=>{const p=CVP[n],d=cvDraft();if(d.preset&&CVP[d.preset])return d.preset===n;return Object.keys(p).every(k=>k==='show'?Object.keys(p.show).every(x=>!!d.show[x]===!!p.show[x]):d[k]===p[k])};
 const whoN=b=>{const p=S.people.find(x=>x.id===b.person);return p?((p.e||'🧑')+' '+p.name):''};
 function cvParts(d,cfg){const sh=cfg.show,stm2=AC(V.acc).st,sObj=d.pd?stm2.paid:(d.late?stm2.late:stm2.pend),sFull=d.pd?'Pago':(d.late?'Atrasado':'Pendente'),sShort=d.pd?'Pago':'Pend.',sTxt=cfg.stText==='icon'?sObj.e:cfg.stText==='icontext'?(sObj.e+' '+sFull):cfg.stText==='short'?(sObj.e+' '+sShort):(sObj.e+' '+sFull);
@@ -1871,6 +1889,8 @@ function cvParts(d,cfg){const sh=cfg.show,stm2=AC(V.acc).st,sObj=d.pd?stm2.paid:
   if(cfg.parc==='dots'){const mx=cfg.max||12;let dots;if(d.n<=mx)dots=[...Array(d.n).keys()].map(i=>`<i class="${d.paidIdx.includes(i)?'on':''}"></i>`).join('');else{const on=Math.round(d.paidC/d.n*mx);dots=[...Array(mx).keys()].map(i=>`<i class="${i<on?'on':''}"></i>`).join('')+`<span class="pdmore">+${d.n-mx}</span>`}parcMain=`<span class="pdots">${dots}</span>`}
   else if(cfg.parc==='icons'){const mx=Math.min(d.n,cfg.max||12);parcMain=`<span class="picons">${[...Array(mx).keys()].map(i=>`<i class="${d.paidIdx.includes(i)?'is-paid':'is-pending'}" title="${i+1}ª parcela · ${d.paidIdx.includes(i)?'paga':'pendente'}" aria-label="${i+1}ª parcela ${d.paidIdx.includes(i)?'paga':'pendente'}">${d.paidIdx.includes(i)?'✓':(i+1)}</i>`).join('')}${d.n>mx?`<small>+${d.n-mx}</small>`:''}</span>`}
   else if(cfg.parc==='progress'){const pct=d.n?Math.round(d.paidC/d.n*100):0;parcMain=`<span class="cv-progress"><i><b style="width:${pct}%"></b></i><small>${d.paidC}/${d.n} · ${pct}%</small></span>`}
+  else if(cfg.parc==='ring'){const pc=d.n?d.paidC/d.n:0,C=97.39;parcMain=`<span class="pring" title="${d.paidC} de ${d.n} pagas"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.5"/><circle class="v" cx="18" cy="18" r="15.5" stroke-dasharray="${(C*pc).toFixed(2)} ${C}"/></svg><b>${d.paidC}/${d.n}</b></span>`}
+  else if(cfg.parc==='steps'){const mx=24,k=Math.min(d.n,mx),on=d.n<=mx?null:Math.round(d.paidC/d.n*mx);parcMain=`<span class="psteps" title="${d.paidC} de ${d.n} pagas"><span>${[...Array(k).keys()].map(i=>`<i class="${(on===null?d.paidIdx.includes(i):i<on)?'on':''}${on===null&&i===d.cp&&!d.pd?' cur':''}"></i>`).join('')}</span><small>${d.paidC}/${d.n}</small></span>`}
   else if(cfg.parc==='num')parcMain=`<b>${d.cp+1}/${d.n}</b>`;
   else{const rm=d.n-d.paidC;parcMain=`<b>${d.paidC}/${d.n} pagas</b>`;parcSub=d.n===1?'À vista':`${rm===0?'Quitada':rm+(rm===1?' pendente':' pendentes')} · parcela ${d.cp+1} de ${d.n}`}
   if(cfg.parc!=='full'){const ex=[],rm=d.n-d.paidC;if(d.n===1){if(sh.rem||sh.period)ex.push('À vista')}else{if(sh.period)ex.push(`Parcela ${d.cp+1} de ${d.n}`);if(sh.rem)ex.push(rm===0?'Quitada':`${rm} ${rm===1?'restante':'restantes'}`)}parcSub=ex.join(' · ')}
@@ -1955,7 +1975,9 @@ const A={cardpdf:()=>{const r=rg(),s=V.acc,cards=S.cards.filter(c=>c.owner===s);
  eph:()=>form('Foto de perfil',[{k:'photo',l:'Sua foto',t:'photo'}],AC().pf,o=>{AC().pf.photo=o.photo;applySet()},null),
  ep:()=>form('Editar nome de exibição',[{k:'dn',l:'Nome de exibição'}],AC().pf,o=>{AC().pf.dn=o.dn.trim();applySet()},null),
  es:v=>form('Status',[{k:'e',l:'Emoji',t:'emoji'},{k:'c',l:'Cor',t:'color'}],AC().st[v],o=>Object.assign(AC().st[v],o)),
- sub:v=>{V.sub=v;draw()},cvw:(v,id,k)=>{AC().set[k]=v;save();draw();toast('Aparência atualizada')},cvpreset:v=>{const p=JSON.parse(JSON.stringify(CVP[v])),d=cvDraft();Object.assign(d,p);d.preset=v;cvAuto();draw();toast('Modelo aplicado')},gocards:()=>{V.tab='cards';anim=1;draw()},
+ sub:v=>{V.sub=v;draw()},cvw:(v,id,k)=>{AC().set[k]=v;save();draw();toast('Aparência atualizada')},cvpreset:v=>{const d=cvDraft(),cur=(d.preset&&CVP[d.preset])?d.preset:(['compact','standard','detailed'].find(cvPresetOn)||null);d.mem=d.mem||{};
+  if(cur){const snap=JSON.parse(JSON.stringify(d));delete snap.mem;delete snap.preset;d.mem[cur]=snap}
+  const nx=JSON.parse(JSON.stringify(d.mem[v]||CVP[v])),mem=d.mem;Object.assign(d,nx);d.show=nx.show||d.show;d.mem=mem;d.preset=v;cvAuto();draw();toast('Modelo aplicado')},gocards:()=>{V.tab='cards';anim=1;draw()},
  cvset:(v,id,k)=>{const d=cvDraft();d[k]=v;if(k==='amountMode'){d.show.inst=v==='total'?0:1;d.show.total=v==='installment'?0:1}cvAuto();draw()},cvtog:(v,id,k)=>{const d=cvDraft();d.show[k]=d.show[k]?0:1;draw()},cvsave:()=>{AC().set.cv=JSON.parse(JSON.stringify(cvDraft()));save();draw();toast('Preferências salvas')},cvreset:()=>{V.cvd=JSON.parse(JSON.stringify(CVD));cvAuto();draw();toast('Padrão restaurado')},cvfclr:()=>{if(V.cvf){V.cvf.person='';V.cvf.cat=''}draw()},thm:v=>{AC().set.accent=v;save();applySet();draw()},pm:v=>pickEmoji(e=>{(AC().pe=AC().pe||{...DPE})[v]=e;save();draw()},PSUG[v]),cm:v=>{const c=AC().cats[v];pickEmoji(e=>{c.e=e;save();draw()},SUG[c.n])},
  npe:()=>personF(null),epe:v=>personF(S.people.find(x=>x.id===v)),pvis:(v)=>{const pp=S.people.find(x=>x.id===v);if(!pp||pp.id==='eu')return;pp.showByOwner=pp.showByOwner||{};pp.showByOwner[V.acc]=pp.showByOwner[V.acc]===false;save();draw();toast(pp.showByOwner[V.acc]?'Pessoa incluída nos gráficos, Painel e Relatórios':'Pessoa ocultada dos gráficos, Painel e Relatórios')},nc:()=>catF(null),cx:v=>catF(AC().cats[v],+v),cu:v=>{v=+v;const c=AC().cats;if(v>0){[c[v-1],c[v]]=[c[v],c[v-1]];save();draw()}},cdn:v=>{v=+v;const c=AC().cats;if(v<c.length-1){[c[v+1],c[v]]=[c[v],c[v+1]];save();draw()}},
  cp:()=>{const t=document.getElementById('bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Backup copiado')},
@@ -4436,6 +4458,10 @@ body:has(#tour) #dueCard,body:has(#tour) #ttsBar,body:has(#tour) #hlpAsk{display
  window.__tourSteps=STEPS;
 })();
 </script>
+<script>
+(function(){function fit(){document.querySelectorAll('.cfgx-prev .tbwrap').forEach(function(w){w.style.zoom=1;var t=w.querySelector('.tbl2');if(!t)return;var need=Math.max(parseInt(t.style.minWidth)||0,t.scrollWidth,w.scrollWidth),av=w.clientWidth;if(av>0&&need>av)w.style.zoom=Math.max(.5,av/need).toFixed(3)})}
+window.fitCvPreview=fit;var d0=window.draw;if(typeof d0==='function'){window.draw=function(){var r=d0.apply(this,arguments);try{fit()}catch(e){}return r}}})();
+</script>
 </body></html>
 
 <style>
@@ -4870,6 +4896,96 @@ body[data-tab=loans] .ln-card{padding:1rem 1.1rem!important;margin:0!important}
 @media(max-width:760px){.wallet-detail{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
  .wcx-filters{flex-wrap:wrap}.wcx-filters .k{flex:1 0 100%}.wcx-fsp{display:none}.wcx-filters select{flex:1 1 40%;max-width:none!important}}
 .tb{background:color-mix(in srgb,var(--bg) 95%,transparent)!important}
+/* ===== Compras: lista, mosaico, parcelas novas ===== */
+.cv-host{container-type:inline-size;min-width:0}
+.lrows{display:grid;gap:.5rem}
+.lr-b{display:contents}.lr-ico{grid-column:1;grid-row:1}.lr-main{grid-column:2;grid-row:1}.lr-b>.lr-p{grid-column:3;grid-row:1}.lr-val{grid-column:4;grid-row:1}.lr-b>.lr-act{grid-column:5;grid-row:1}
+.lrow{display:grid;grid-template-columns:auto minmax(0,1.7fr) minmax(104px,1fr) minmax(84px,auto) auto;align-items:center;gap:.4rem .85rem;padding:.7rem .9rem;border-radius:14px;border:1px solid color-mix(in srgb,var(--tx) 14%,transparent);background:color-mix(in srgb,var(--tx) 6%,var(--bg));box-shadow:0 1px 2px #0003}
+.lrow.is-pend{border-left:4px solid var(--wr)}
+.lrow.is-paid{background:color-mix(in srgb,var(--tx) 3%,var(--bg));box-shadow:none}
+.lrow.is-paid .lr-t,.lrow.is-paid .lr-val{opacity:.75}
+.lr-ico:empty{display:none}
+.lr-t{font-weight:800;font-size:.95rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr-t b{font-weight:800}
+.lr-s{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .5rem;margin-top:.15rem;font-size:.72rem;color:color-mix(in srgb,var(--tx) 70%,transparent)}
+.lr-x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lr-cat .cbadge{font-size:.68rem}
+.lr-val{display:grid;justify-items:end;line-height:1.15;text-align:right}
+.lr-val b{font-size:1rem;font-weight:800;white-space:nowrap}
+.lr-val small{font-size:.66rem;color:var(--mu);font-weight:600;white-space:nowrap}
+.lr-p{display:grid;gap:.25rem;min-width:0;align-content:center}
+.lr-p small{font-size:.68rem;font-weight:700;color:color-mix(in srgb,var(--tx) 70%,transparent)}
+.lr-p .cv-progress{min-width:0;width:100%}.lr-p .cv-progress>i{flex:1;width:auto;height:6px}
+.lr-act{display:flex;align-items:center;justify-content:flex-end;gap:.4rem}
+.lr-act .pyb{padding:.32rem .7rem!important;font-size:.72rem!important;border-radius:9px!important;width:auto!important;min-width:0!important;flex:none}
+.lr-act .cst{font-size:.72rem}
+.lrow.cv-compact{padding:.55rem .8rem}
+.lrow.cv-compact .lr-x,.lrow.cv-compact .lr-p small{display:none}
+@container (max-width:580px){
+ .lrow{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i m v" "b b b";gap:.55rem .7rem}
+ .lrow>.lr-ico{grid-area:i;grid-column:auto;grid-row:auto}.lrow>.lr-main{grid-area:m;grid-column:auto;grid-row:auto}.lrow>.lr-val{grid-area:v;grid-column:auto;grid-row:auto}
+ .lr-b{grid-area:b;display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding-top:.55rem;border-top:1px dashed color-mix(in srgb,var(--tx) 18%,transparent)}
+ .lr-b>.lr-p{grid-column:auto;grid-row:auto;flex:1 1 auto}.lr-b>.lr-act{grid-column:auto;grid-row:auto;flex:none}
+ .lrow.cv-compact .lr-b{border-top:0;padding-top:0}
+ .lrow.cv-compact{gap:.35rem .7rem}
+}
+:root[data-theme=light] .lrow{background:#fff;border-color:#c3ccdb;box-shadow:0 1px 2px #0f172a14,0 6px 16px -8px #0f172a2e}
+:root[data-theme=light] .lrow.is-pend{border-left:4px solid #d9921f}
+:root[data-theme=light] .lrow.is-paid{background:#f4f6fa;box-shadow:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:.6rem}
+.tile{display:flex;flex-direction:column;gap:.35rem;min-width:0;padding:.75rem .8rem;border-radius:16px;border:1px solid color-mix(in srgb,var(--tx) 14%,transparent);background:color-mix(in srgb,var(--tx) 6%,var(--bg));box-shadow:0 1px 2px #0003}
+.tile.is-pend{border-top:4px solid var(--wr)}
+.tile.is-paid{background:color-mix(in srgb,var(--tx) 3%,var(--bg));box-shadow:none}
+.tile.is-paid .tl-t,.tile.is-paid .tl-val{opacity:.75}
+.tl-top{display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap;min-width:0}.tl-st{min-width:0;max-width:100%}.tl-st .cst{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tl-st .cst{font-size:.66rem}
+.tl-t{font-weight:800;font-size:.92rem;line-height:1.2;overflow-wrap:anywhere}.tl-t b{font-weight:800}
+.tl-c .cbadge{font-size:.64rem}
+.tl-val{display:grid;line-height:1.15}.tl-val b{font-size:1.1rem;font-weight:800}.tl-val small{font-size:.66rem;color:var(--mu);font-weight:600}
+.tl-p{padding-top:.4rem;border-top:1px dashed color-mix(in srgb,var(--tx) 18%,transparent)}
+.tl-p .cv-progress{min-width:0;width:100%}.tl-p .cv-progress>i{flex:1;width:auto}
+.tl-p .picons i{width:20px;height:20px;font-size:.64rem}
+.tl-ps{font-size:.68rem;font-weight:700;color:color-mix(in srgb,var(--tx) 70%,transparent)}
+.tl-f{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .4rem;font-size:.68rem;color:var(--mu);margin-top:auto}.tl-f>span{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}.tl-f .pyb{margin-left:auto}
+.tl-f .pyb{padding:.28rem .6rem!important;font-size:.68rem!important;border-radius:8px!important}
+.tile.cv-compact .tl-f span,.tile.cv-compact .tl-ps{display:none}
+:root[data-theme=light] .tile{background:#fff;border-color:#c3ccdb;box-shadow:0 1px 2px #0f172a14,0 6px 16px -8px #0f172a2e}
+:root[data-theme=light] .tile.is-pend{border-top:4px solid #d9921f}
+:root[data-theme=light] .tile.is-paid{background:#f4f6fa;box-shadow:none}
+/* parcelas: anel e etapas */
+.pring{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;flex:none}
+.pring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.pring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.pring .t{stroke:color-mix(in srgb,var(--tx) 16%,transparent)}.pring .v{stroke:var(--ok)}
+.pring b{position:relative;font-size:.56rem;font-weight:800;letter-spacing:-.02em}
+.psteps{display:flex;align-items:center;gap:.5rem;width:100%;min-width:90px}
+.psteps>span{display:flex;gap:2px;flex:1;min-width:0}
+.psteps i{flex:1;height:8px;border-radius:3px;background:color-mix(in srgb,var(--tx) 16%,transparent)}
+.psteps i.on{background:var(--ok)}
+.psteps i.cur{box-shadow:0 0 0 2px color-mix(in srgb,var(--wr) 75%,transparent);background:color-mix(in srgb,var(--wr) 45%,transparent)}
+.psteps small{font-size:.7rem;font-weight:800;color:var(--tx);white-space:nowrap}
+/* ===== Preferências: seções e grupos bem separados ===== */
+.cfgx-adv-in{padding-top:.2rem!important}
+.cfgsec{--sc:#5b8def;margin:1.1rem 0 0;padding:0 0 .2rem;border-radius:16px}
+.cfgsec-h{display:flex;align-items:center;gap:.7rem;padding:.7rem .85rem;margin-bottom:.55rem;border-radius:14px;background:color-mix(in srgb,var(--sc) 16%,transparent);border:1px solid color-mix(in srgb,var(--sc) 40%,transparent)}
+.cfgsec-n{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--sc);color:#0b1220;font-weight:900;font-size:.85rem;flex:none}
+.cfgsec-h b{display:block;font-size:.95rem}.cfgsec-h small{display:block;font-size:.7rem;color:var(--mu);margin-top:.1rem}
+.cfgg{display:grid;gap:.55rem;margin:0 0 .55rem .55rem;padding:.8rem .9rem;border-radius:14px;border:1px solid color-mix(in srgb,var(--tx) 14%,transparent);border-left:4px solid var(--sc);background:color-mix(in srgb,var(--tx) 5%,var(--bg))}
+.cfgg-l b{display:block;font-size:.86rem}.cfgg-l small{display:block;font-size:.7rem;color:var(--mu);margin-top:.1rem}
+.cfgg .seg{background:none;padding:0;gap:.35rem;display:flex;flex-wrap:wrap}
+.cfgg .seg button{border:1px solid color-mix(in srgb,var(--tx) 18%,transparent)!important;background:color-mix(in srgb,var(--tx) 4%,transparent)!important;border-radius:10px!important;padding:.45rem .75rem!important;font-size:.76rem!important}
+.cfgg .seg button.on{background:color-mix(in srgb,var(--sc) 24%,transparent)!important;border-color:var(--sc)!important;box-shadow:0 0 0 1px var(--sc) inset}
+.cfgsec .swgrid{margin:0 0 .55rem .55rem;border-left:4px solid var(--sc)!important;border-radius:14px!important}
+:root[data-theme=light] .cfgg{background:#fff;border-color:#cdd5e2}
+:root[data-theme=light] .cfgsec-h{background:color-mix(in srgb,var(--sc) 14%,#fff)}
+:root[data-theme=light] .cfgg .seg button{background:#f6f8fb!important;border-color:#c3ccdb!important}
+:root[data-theme=light] .cfgg .seg button.on{background:color-mix(in srgb,var(--sc) 22%,#fff)!important;border-color:var(--sc)!important}
+/* pré-visualização */
+.cfg-preview-state{overflow:hidden}
+.cfgx-prev .tbwrap{zoom:1}
+.cfgx-prev .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cfgx-prev .tbwrap{overflow-x:auto}
+@media(min-width:1100px){.cfg-cv-layout.has-t{grid-template-columns:minmax(0,1fr) 600px!important}}
 </style>
 <script id="v20js">
 (function(){
